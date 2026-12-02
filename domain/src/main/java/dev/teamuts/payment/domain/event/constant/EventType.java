@@ -1,6 +1,7 @@
 package dev.teamuts.payment.domain.event.constant;
 
 import dev.teamuts.payment.domain.event.message.PaymentEventMessage;
+import dev.teamuts.payment.domain.event.message.PaymentRefundEventMessage;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.shared.event.BaseEventMessage;
 import java.util.*;
@@ -13,7 +14,8 @@ import lombok.NonNull;
 @Getter
 @AllArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public enum EventType {
-  PAY_ORDER("payment-order-pay", PaymentEventMessage.class),
+  PAYMENT_COMPLETED("payment-pay-completed", PaymentEventMessage.class),
+  PAYMENT_REFUNDED("payment-pay-refunded", PaymentRefundEventMessage.class),
   ;
 
   private final String topic;
@@ -24,7 +26,8 @@ public enum EventType {
           .collect(Collectors.toUnmodifiableMap(EventType::getMessageClass, Function.identity()));
 
   /** All event types related to {@link Payment} */
-  private static final EnumSet<EventType> PAYMENT_EVENT_TYPES = EnumSet.of(EventType.PAY_ORDER);
+  private static final EnumSet<EventType> PAYMENT_EVENT_TYPES =
+      EnumSet.of(EventType.PAYMENT_COMPLETED);
 
   public static EventType fromMessage(@NonNull BaseEventMessage message) {
     Class<? extends BaseEventMessage> messageClass = message.getClass();

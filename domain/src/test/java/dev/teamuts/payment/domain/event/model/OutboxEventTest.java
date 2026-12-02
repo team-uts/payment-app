@@ -31,7 +31,7 @@ class OutboxEventTest {
 
     assertThat(result.getId()).isNull();
     assertThat(result.getSourceType()).isEqualTo(ModelSourceType.LOGIC);
-    assertThat(result.getEventType()).isEqualTo(EventType.PAY_ORDER);
+    assertThat(result.getEventType()).isEqualTo(EventType.PAYMENT_COMPLETED);
     assertThat(result.getStatus()).isEqualTo(OutboxEventStatus.INIT);
 
     JsonNode payload = AppObjectMapperConfig.baseObjectMapper().readTree(result.getPayload());
@@ -56,7 +56,7 @@ class OutboxEventTest {
   void copyPreservesPersistedEvent() {
     long id = 42L;
     OutboxEvent event =
-        OutboxEvent.fromDatabase(id, EventType.PAY_ORDER, "{}", OutboxEventStatus.INIT);
+        OutboxEvent.fromDatabase(id, EventType.PAYMENT_COMPLETED, "{}", OutboxEventStatus.INIT);
 
     OutboxEvent copy = event.copy();
 

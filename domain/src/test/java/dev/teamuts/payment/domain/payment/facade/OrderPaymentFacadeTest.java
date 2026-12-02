@@ -340,10 +340,10 @@ class OrderPaymentFacadeTest {
             POINT_AMOUNT);
     OutboxEvent firstEvent =
         OutboxEvent.fromDatabase(
-            101L, EventType.PAY_ORDER, "{\"payment_id\":10}", OutboxEventStatus.INIT);
+            101L, EventType.PAYMENT_COMPLETED, "{\"payment_id\":10}", OutboxEventStatus.INIT);
     OutboxEvent secondEvent =
         OutboxEvent.fromDatabase(
-            102L, EventType.PAY_ORDER, "{\"payment_id\":11}", OutboxEventStatus.INIT);
+            102L, EventType.PAYMENT_COMPLETED, "{\"payment_id\":11}", OutboxEventStatus.INIT);
     firstPayment.linkOutboxEvent(firstEvent);
     secondPayment.linkOutboxEvent(secondEvent);
     Payments payments = Payments.of(List.of(firstPayment, secondPayment));
@@ -380,7 +380,7 @@ class OrderPaymentFacadeTest {
         paymentFor(
             order, PaymentStatus.COMPLETED, TOTAL_AMOUNT.subtract(POINT_AMOUNT), BigDecimal.ZERO);
     firstPayment.linkOutboxEvent(
-        OutboxEvent.fromDatabase(101L, EventType.PAY_ORDER, "{}", OutboxEventStatus.INIT));
+        OutboxEvent.fromDatabase(101L, EventType.PAYMENT_COMPLETED, "{}", OutboxEventStatus.INIT));
     Payment secondPayment =
         PaymentFixtureFactory.createSingle(
             11L,
