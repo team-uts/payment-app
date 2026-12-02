@@ -10,6 +10,7 @@ import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.event.BaseEventMessage;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import lombok.*;
 
 @Getter
@@ -29,6 +30,7 @@ public class PaymentEventMessage extends BaseEventMessage {
   private Currency currency;
   private PaymentMethodType payMethodType;
   private PgProviderType pgProvider;
+  private ZonedDateTime pgCompletedAt;
 
   public static PaymentEventMessage of(Order order, Payment payment) {
     return PaymentEventMessage.builder()
@@ -44,6 +46,7 @@ public class PaymentEventMessage extends BaseEventMessage {
         .currency(payment.getCurrency())
         .payMethodType(payment.getPayMethodType())
         .pgProvider(payment.getPgProvider())
+        .pgCompletedAt(payment.getPgCompletedAt())
         .build();
   }
 }

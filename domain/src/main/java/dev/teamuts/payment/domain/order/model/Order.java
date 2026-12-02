@@ -146,17 +146,18 @@ public class Order extends BaseIdentifiableModel<Long> {
     // change order status based on the payments
     this.status = payments.resolveOrderStatus();
     // insert the payment into order.
-    insertPaymentsIfEmpty(payments, false);
+    this.injectPaymentsIfEmpty(payments);
   }
 
-  public void insertPaymentsIfEmpty(Payments payments, boolean passCheck) {
+  public void injectPaymentsIfEmpty(Payments payments) {
     this.checkPersisted();
 
-    if (this.payments.isNotEmpty()) {
+    if (hasPayments()) {
       return;
     }
 
-    if (!passCheck && payments.resolveOrderStatus() != this.status) {
+    // compare order status and payments resolved status
+    if (payments.resolveOrderStatus() != this.status) {
       throw OrderException.of(
           OrderErrorCode.PAYMENTS_STATUS_NOT_MATCH_ORDER_STATUS,
           this.getId(),
@@ -167,8 +168,12 @@ public class Order extends BaseIdentifiableModel<Long> {
     this.payments = payments;
   }
 
+  public boolean hasPayments() {
+    return !hasNoPayments();
+  }
+
   public boolean hasNoPayments() {
-    return this.payments.isEmpty();
+    return this.payments == null || this.payments.isEmpty();
   }
 
   public <R> List<R> mapPayments(Function<Payment, R> mapper) {

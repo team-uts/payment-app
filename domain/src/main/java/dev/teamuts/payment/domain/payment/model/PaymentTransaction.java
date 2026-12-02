@@ -14,8 +14,10 @@ import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import dev.teamuts.shared.domain.model.Money;
+import dev.teamuts.shared.utils.AppTimeUtils;
 import dev.teamuts.shared.utils.StringUtils;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -33,6 +35,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private Money amount;
   private PgProviderType pgProvider;
   private String pgTransactionId;
+  private ZonedDateTime pgCompletedAt;
   private String pgResponseCode;
   private String pgErrorCode;
   private String pgErrorMessage;
@@ -59,6 +62,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Money amount,
       PgProviderType pgProvider,
       String pgTransactionId,
+      ZonedDateTime pgCompletedAt,
       String pgResponseCode,
       String pgErrorCode,
       String pgErrorMessage,
@@ -76,6 +80,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     this.amount = amount;
     this.pgProvider = pgProvider;
     this.pgTransactionId = pgTransactionId;
+    this.pgCompletedAt = pgCompletedAt;
     this.pgResponseCode = pgResponseCode;
     this.pgErrorCode = pgErrorCode;
     this.pgErrorMessage = pgErrorMessage;
@@ -141,6 +146,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Currency currency,
       PgProviderType pgProvider,
       String pgTransactionId,
+      ZonedDateTime pgCompletedAt,
       String pgResponseCode,
       String pgErrorCode,
       String pgErrorMessage,
@@ -160,6 +166,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .amount(Money.of(amount, currency))
         .pgProvider(pgProvider)
         .pgTransactionId(pgTransactionId)
+        .pgCompletedAt(pgCompletedAt)
         .pgResponseCode(pgResponseCode)
         .pgErrorCode(pgErrorCode)
         .pgErrorMessage(pgErrorMessage)
@@ -198,6 +205,11 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     this.detailMessage = StringUtils.truncate(pgResult.getPgOperationName(), MAX_DETAIL_MSG_LENGTH);
 
     this.status = pgResult.getDomainStatus();
+
+    // only when the transaction is completed
+    if (isCompleted()) {
+      this.pgCompletedAt = AppTimeUtils.getNowTime();
+    }
   }
 
   public void updateWithAppException(Exception e) {

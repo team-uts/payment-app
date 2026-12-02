@@ -66,8 +66,9 @@ public class OrderPaymentFacade {
 
       // if the order needs to get payments, retrieve them and insert into order
       if (order.hasNoPayments()) {
+        // retrieve payments with outbox events
         Payments payments = paymentService.getPaymentsWithOutboxEvent(order);
-        order.insertPaymentsIfEmpty(payments, true);
+        order.injectPaymentsIfEmpty(payments);
       }
 
       // publish events for all completed orders

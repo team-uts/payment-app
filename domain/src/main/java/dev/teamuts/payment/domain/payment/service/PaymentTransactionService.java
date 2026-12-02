@@ -36,6 +36,11 @@ public class PaymentTransactionService {
   }
 
   @AppTransactional
+  public PaymentTransactions getTransactions(Payment payment) {
+    return paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
+  }
+
+  @AppTransactional
   public void updateWithPGResult(PaymentTransaction transaction, ExtPgPaymentTransaction pgResult) {
     transaction.updatePGTransactionInfo(pgResult);
 

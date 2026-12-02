@@ -349,7 +349,7 @@ class OrderPaymentFacadeTest {
     Payments payments = Payments.of(List.of(firstPayment, secondPayment));
 
     if (paymentsAlreadyLoaded) {
-      order.insertPaymentsIfEmpty(payments, false);
+      order.injectPaymentsIfEmpty(payments);
     } else {
       when(paymentService.getPaymentsWithOutboxEvent(order)).thenReturn(payments);
     }
@@ -390,7 +390,7 @@ class OrderPaymentFacadeTest {
             BigDecimal.ZERO,
             POINT_AMOUNT);
     Payments payments = Payments.of(List.of(firstPayment, secondPayment));
-    order.insertPaymentsIfEmpty(payments, false);
+    order.injectPaymentsIfEmpty(payments);
 
     assertThatCode(() -> orderPaymentFacade.publishCompletedPayOrderEvent(order))
         .doesNotThrowAnyException();

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS `payment_transactions`
     currency                CHAR(3)             NOT NULL COMMENT 'currency type (AUD)',
     pg_provider             VARCHAR(32)         NOT NULL COMMENT 'PG provider',
     pg_transaction_id       VARCHAR(64)         NULL     COMMENT 'PG transaction ID',
+    pg_completed_at         DATETIME(6)         NULL     COMMENT 'PG completed at',
     pg_response_code        VARCHAR(255)        NULL     COMMENT 'PG response code',
     pg_error_code           VARCHAR(255)        NULL     COMMENT 'PG error code',
     pg_error_message        VARCHAR(255)        NULL     COMMENT 'PG error message',

@@ -26,6 +26,7 @@ public class PaymentTransactionConverter {
         entity.getCurrency(),
         entity.getPgProvider(),
         entity.getPgTransactionId(),
+        entity.getPgCompletedAt(),
         entity.getPgResponseCode(),
         entity.getPgErrorCode(),
         entity.getPgErrorMessage(),

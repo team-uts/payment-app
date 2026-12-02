@@ -15,7 +15,9 @@ import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import dev.teamuts.shared.domain.model.Money;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -206,6 +208,10 @@ public class Payment extends BaseIdentifiableModel<Long> {
     return !hasPointAmount();
   }
 
+  public boolean hasPayTransactions() {
+    return !hasNoPayTransactions();
+  }
+
   public boolean hasNoPayTransactions() {
     return this.transactions == null || this.transactions.isEmpty();
   }
@@ -213,13 +219,18 @@ public class Payment extends BaseIdentifiableModel<Long> {
   /** {@link PaymentTransactions} status > {@link PaymentStatus} status */
   public void integrateTransactions(PaymentTransactions transactions) {
     this.status = transactions.resolvePaymentStatus();
-    this.transactions = transactions;
+
+    injectTransactionsOnlyIfEmpty(transactions);
   }
 
-  public void checkValidTransactions() {
-    if (hasNoPayTransactions() || this.status != transactions.resolvePaymentStatus()) {
+  public void injectTransactionsOnlyIfEmpty(PaymentTransactions transactions) {
+    this.checkPersisted();
+
+    if (hasPayTransactions() || this.status != transactions.resolvePaymentStatus()) {
       throw PaymentException.of(PaymentErrorCode.INVALID_TRANSACTIONS, this.getId());
     }
+
+    this.transactions = transactions;
   }
 
   public void checkValidOutboxEvent() {
@@ -275,5 +286,19 @@ public class Payment extends BaseIdentifiableModel<Long> {
 
   public OutboxEvent getOutboxEvent() {
     return this.outboxEvent.copy();
+  }
+
+  public ZonedDateTime getPgCompletedAt() {
+    if (hasNoPayTransactions()) {
+      return null;
+    }
+
+    return this.transactions.getPgCompletedAtOrNull();
+  }
+
+  public void loadPayTransactionsIfEmpty(Function<Payment, PaymentTransactions> action) {
+    if (hasNoPayTransactions()) {
+      injectTransactionsOnlyIfEmpty(action.apply(this));
+    }
   }
 }

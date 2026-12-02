@@ -12,6 +12,7 @@ import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.shared.domain.constant.Currency;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -76,6 +77,9 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
 
   @Column(name = "pg_transaction_id")
   private String pgTransactionId;
+
+  @Column(name = "pg_completed_at")
+  private ZonedDateTime pgCompletedAt;
 
   @Column(name = "pg_response_code")
   private String pgResponseCode;

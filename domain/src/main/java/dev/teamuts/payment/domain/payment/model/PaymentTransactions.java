@@ -6,10 +6,8 @@ import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.error.PaymentTransactionErrorCode;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentStatusRuleResolver;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModelCollection;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.time.ZonedDateTime;
+import java.util.*;
 import java.util.function.Consumer;
 
 public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, PaymentTransaction> {
@@ -88,5 +86,23 @@ public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, P
     }
 
     return paymentIds.getFirst();
+  }
+
+  /**
+   * It currently returns one {@code pgCompletedAt} from the completed transactions.<br>
+   * In the future, they may require multiple {@code pgCompletedAt} values<br>
+   * in a single {@link Payment}.
+   */
+  public ZonedDateTime getPgCompletedAtOrNull() {
+    if (elements().isEmpty()) {
+      return null;
+    }
+
+    // currently assume there is at most one getPgCompletedAt value.
+    return elements().stream()
+        .map(PaymentTransaction::getPgCompletedAt)
+        .filter(Objects::nonNull)
+        .findFirst()
+        .orElse(null);
   }
 }
