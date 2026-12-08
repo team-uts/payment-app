@@ -7,12 +7,12 @@ spring:
     producer:
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
     properties:
       enable.idempotence: true
       max.in.flight.requests.per.connection: 5
       transaction.timeout.ms: 30000
-      # retry options
+      # retry optionsf
       request.timeout.ms: 30000
       delivery.timeout.ms: 120000
       # batch options (compression)

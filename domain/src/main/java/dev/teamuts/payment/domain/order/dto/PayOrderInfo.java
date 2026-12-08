@@ -16,7 +16,7 @@ public record PayOrderInfo(
     return new PayOrderInfo(
         order.getExtOrderNum(),
         order.getStatus(),
-        order.getAmount().getAmount(),
+        order.getAmount().getValue(),
         order.getAmount().getCurrency(),
         order.getServiceType());
   }

@@ -123,8 +123,8 @@ public class Order extends BaseIdentifiableModel<Long> {
       throw OrderException.of(
           OrderErrorCode.HAVE_NO_REMAINING_AMOUNT,
           this.getId(),
-          this.amount.getAmount(),
-          amount.getAmount());
+          this.amount.getValue(),
+          amount.getValue());
     }
 
     return this.amount.minus(amount);

@@ -2,18 +2,23 @@ package dev.teamuts.payment.infra.event.adapter;
 
 import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.event.port.infra.EventMessageProducePort;
+import dev.teamuts.shared.data.AppObjectMapperConfig;
 import dev.teamuts.shared.domain.annotation.InfraAdapter;
-import dev.teamuts.shared.event.BaseEventMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @InfraAdapter
 @RequiredArgsConstructor
 public class KafkaEventMessageProduceAdapter implements EventMessageProducePort {
-  private final KafkaTemplate<String, BaseEventMessage> kafkaTemplate;
+  private final KafkaTemplate<String, String> kafkaTemplate;
+
+  private static final ObjectMapper objectMapper = AppObjectMapperConfig.baseObjectMapper();
 
   @Override
   public void produce(OutboxEvent outboxEvent) {
-    kafkaTemplate.send(outboxEvent.getEventType().getTopic(), outboxEvent.getEventMessage()).join();
+    String eventJson = objectMapper.writeValueAsString(outboxEvent.getEventMessage());
+
+    kafkaTemplate.send(outboxEvent.getEventType().getTopic(), eventJson).join();
   }
 }

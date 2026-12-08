@@ -70,7 +70,7 @@ public class OrderJpaEntity extends BaseTimeEntity {
         .extOrderNum(order.getExtOrderNum())
         .serviceType(order.getServiceType())
         .memberId(order.getMemberId())
-        .amount(order.getAmount().getAmount())
+        .amount(order.getAmount().getValue())
         .currency(order.getAmount().getCurrency())
         .status(order.getStatus())
         .build();

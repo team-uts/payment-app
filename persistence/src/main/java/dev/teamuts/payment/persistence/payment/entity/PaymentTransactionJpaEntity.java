@@ -110,7 +110,7 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .payMethodType(paymentTransaction.getPayMethodType())
         .serviceType(paymentTransaction.getServiceType())
         .paymentType(paymentTransaction.getPaymentType())
-        .amount(paymentTransaction.getAmount().getAmount())
+        .amount(paymentTransaction.getAmount().getValue())
         .currency(paymentTransaction.getAmount().getCurrency())
         .pgProvider(paymentTransaction.getPgProvider())
         .pgTransactionId(paymentTransaction.getPgTransactionId())
