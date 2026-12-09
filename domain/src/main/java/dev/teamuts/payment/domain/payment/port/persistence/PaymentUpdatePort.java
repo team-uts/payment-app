@@ -6,4 +6,6 @@ public interface PaymentUpdatePort {
   void updateStatus(Payment payment);
 
   void updateOutboxEvent(Payment payment);
+
+  void updatePaymentAmountsAndMethod(Payment payment);
 }

@@ -126,7 +126,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .payMethodType(payment.getPayMethodType())
         .serviceType(payment.getServiceType())
         .paymentType(payment.getPaymentType())
-        .amount(payment.getPointAmount())
+        .amount(Money.fromPoint(payment.getPointAmount()))
         .pgProvider(PgProviderType.NONE)
         .status(PaymentTransactionStatus.INIT)
         .sequenceType(PaySequenceType.POINT)

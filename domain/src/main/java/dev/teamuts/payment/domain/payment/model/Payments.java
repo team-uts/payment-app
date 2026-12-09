@@ -4,6 +4,7 @@ import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.order.constant.OrderStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModelCollection;
+import dev.teamuts.shared.domain.model.Money;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -81,12 +82,21 @@ public class Payments extends BaseIdentifiableModelCollection<Long, Payment> {
       return OrderStatus.PAYMENT_PENDING;
     }
 
+    // Only for the first payment status
     return switch (sortedPayments.get(firstNotCompletedIndex).getStatus()) {
+      case PaymentStatus.INIT -> OrderStatus.INIT;
       case PaymentStatus.PROCESSING, PaymentStatus.PENDING -> OrderStatus.PAYMENT_PENDING;
       case PaymentStatus.FAILED -> OrderStatus.FAILED;
       case PaymentStatus.CANCELED -> OrderStatus.CANCELED;
       case PaymentStatus.COMPLETED ->
           throw new IllegalStateException("The current step must not be COMPLETED");
     };
+  }
+
+  public Money getTotalAmount() {
+    return elements().stream()
+        .map(Payment::getTotalAmount)
+        .reduce(Money::plus)
+        .orElseThrow(() -> new IllegalStateException("No payments to total"));
   }
 }

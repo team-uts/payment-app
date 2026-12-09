@@ -35,6 +35,9 @@ public class PaymentProcessor {
     PaymentTransactions transactions =
         paymentTransactionService.getTransactionsOrCreateInit(payment);
 
+    // INIT >> PROCESSING
+    paymentService.readyForProcess(payment);
+
     // **IMPORTANT** process transaction list in PaySequenceType sequence
     transactions.processInSequence(paymentTransactionExecutor::executeProcessing);
 

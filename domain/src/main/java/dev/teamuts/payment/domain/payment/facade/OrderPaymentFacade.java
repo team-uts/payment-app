@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Propagation;
 @Service
 @RequiredArgsConstructor
 public class OrderPaymentFacade {
-  private final InitPaymentFacade initPaymentFacade;
+  private final InitPaymentExecutor initPaymentExecutor;
   private final PaymentProcessor paymentProcessor;
   private final OrderService orderService;
   private final PaymentService paymentService;
@@ -41,10 +41,10 @@ public class OrderPaymentFacade {
     }
 
     // Retrieve or Create Payment (PROCESSING)
-    Payments payments = initPaymentFacade.getProcessingPaymentsOrCreate(order, paymentRequests);
+    Payments payments = initPaymentExecutor.getPaymentsOrCreateInit(order, paymentRequests);
 
     // Prepare Order for Payment process
-    orderService.prepareForPayment(order);
+    orderService.prepareForPayment(order, payments);
 
     // Process each payment
     payments.processEachPayment(paymentProcessor::processPayment);

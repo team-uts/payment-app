@@ -13,4 +13,16 @@ public enum OrderStatus {
   FAILED(true);
 
   private final boolean isFinal;
+
+  public boolean isInit() {
+    return this == OrderStatus.INIT;
+  }
+
+  public boolean isNotInit() {
+    return this != OrderStatus.INIT;
+  }
+
+  public boolean isPaymentPending() {
+    return this == OrderStatus.PAYMENT_PENDING;
+  }
 }

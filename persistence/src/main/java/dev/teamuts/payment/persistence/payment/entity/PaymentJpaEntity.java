@@ -108,4 +108,11 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   public void updateOutboxEvent(OutboxEventJpaEntity outboxEvent) {
     this.outboxEvent = outboxEvent;
   }
+
+  public void updatePaymentAmountsAndMethod(Payment payment) {
+    this.payAmount = payment.getPayAmount().getValue();
+    this.pointAmount = payment.getPointAmount().getValue();
+    this.payMethodId = payment.getPayMethodId();
+    this.payMethodType = payment.getPayMethodType();
+  }
 }

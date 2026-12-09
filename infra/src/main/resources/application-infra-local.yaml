@@ -3,7 +3,19 @@ spring:
     producer:
       bootstrap-servers: localhost:9092
 
+  http:
+    # common http client settings for all services
+    clients:
+      connect-timeout: 500ms
+      read-timeout: 2s
+
 stripe:
   secret-key: "${STRIPE_SECRET_KEY}"
   connect-timeout-in-sec: 2
   read-timeout-in-sec: 60
+
+services:
+  point:
+    base-url: http://localhost:8081
+    connect-timeout: 1s
+    read-timeout: 4s

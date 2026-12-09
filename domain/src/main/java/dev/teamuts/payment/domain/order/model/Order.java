@@ -20,6 +20,7 @@ import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
 @DomainModel
 @Getter
@@ -28,7 +29,7 @@ public class Order extends BaseIdentifiableModel<Long> {
   private AppServiceType serviceType;
   private Long memberId;
   private Money amount;
-  private OrderStatus status;
+  @Delegate private OrderStatus status;
 
   @Getter(AccessLevel.NONE)
   private Payments payments;
@@ -90,10 +91,6 @@ public class Order extends BaseIdentifiableModel<Long> {
 
   public boolean isNotTheSameMember(Long memberId) {
     return !isTheSameMember(memberId);
-  }
-
-  public boolean isPaymentPending() {
-    return this.status == OrderStatus.PAYMENT_PENDING;
   }
 
   public boolean cannotProcessPayment() {
@@ -191,5 +188,17 @@ public class Order extends BaseIdentifiableModel<Long> {
     payments.forEach(Payment::checkValidOutboxEvent);
 
     payments.processOutboxEventForEachPayment(consumer);
+  }
+
+  public void updateAmountIfChanged(Money totalAmount) {
+    checkPersisted();
+
+    if (isNotInit()) {
+      return;
+    }
+
+    if (amount.isNotEqual(totalAmount)) {
+      this.amount = totalAmount;
+    }
   }
 }

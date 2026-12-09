@@ -12,7 +12,7 @@ import dev.teamuts.payment.domain.payment.port.persistence.PaymentReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentStorePort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentUpdatePort;
 import dev.teamuts.shared.data.annotation.AppTransactional;
-import dev.teamuts.shared.domain.model.Money;
+import dev.teamuts.shared.domain.model.Point;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,23 +23,19 @@ public class PaymentService {
   private final PaymentStorePort paymentStorePort;
   private final PaymentUpdatePort paymentUpdatePort;
 
-  public Payment getProcessingPaymentOrCreate(
+  @AppTransactional
+  public Payment getAnyPaymentOrCreateInit(
       Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
-    Payment payment =
-        paymentReaderPort
-            .retrievePaymentByOrderIdAndServiceType(
-                order.getId(), order.getServiceType(), paymentMethod.getMethodType())
-            .orElseGet(() ->
-                createProcessing(
-                    order,
-                    paymentMethod,
-                    paymentRequest.getPointAmount(),
-                    paymentRequest.getPaymentType()));
-
-    // check if the payment is still in processing status.
-    payment.checkProcessingStatus();
-
-    return payment;
+    return paymentReaderPort
+        .retrievePaymentByOrderIdAndServiceType(
+            order.getId(), order.getServiceType(), paymentMethod.getMethodType())
+        .orElseGet(() ->
+            // If the payment doesn't exist, create a new Payment (PROCESSING)
+            createInit(
+                order,
+                paymentMethod,
+                paymentRequest.getPointAmount(),
+                paymentRequest.getPaymentType()));
   }
 
   public Payments getPaymentsWithOutboxEvent(Order order) {
@@ -59,14 +55,20 @@ public class PaymentService {
     paymentUpdatePort.updateStatus(payment);
   }
 
-  private Payment createProcessing(
-      Order order, PaymentMethod paymentMethod, Money pointAmount, PaymentType paymentType) {
+  private Payment createInit(
+      Order order, PaymentMethod paymentMethod, Point pointAmount, PaymentType paymentType) {
     Payment newPayment =
         paymentMethod.isPointType()
-            ? Payment.processingOnlyPoint(order, pointAmount, paymentType)
-            : Payment.processing(order, paymentMethod, pointAmount, paymentType);
+            ? Payment.initOnlyPoint(order, pointAmount, paymentType)
+            : Payment.init(order, paymentMethod, pointAmount, paymentType);
 
     return paymentStorePort.store(newPayment);
+  }
+
+  @AppTransactional
+  public void readyForProcess(Payment payment) {
+    payment.processing();
+    paymentUpdatePort.updateStatus(payment);
   }
 
   @AppTransactional
@@ -74,5 +76,17 @@ public class PaymentService {
     payment.linkOutboxEvent(event);
 
     paymentUpdatePort.updateOutboxEvent(payment);
+  }
+
+  @AppTransactional
+  public void updatePaymentIfRequestChanged(Payment payment, PaymentRequest paymentRequest) {
+    // If the payment request is the same as the existing payment, no update is needed
+    if (paymentRequest.isSameWith(payment)) {
+      return;
+    }
+
+    payment.updateFromPaymentRequest(paymentRequest);
+
+    paymentUpdatePort.updatePaymentAmountsAndMethod(payment);
   }
 }

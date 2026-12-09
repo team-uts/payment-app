@@ -27,6 +27,13 @@ public class PayOrderUseCase {
   private final OrderPaymentFacade orderPaymentFacade;
   private final OrderFacade orderFacade;
 
+  /**
+   * {@code memberId} and external order number ({@code command.extOrderNum}) are used as the lock
+   * key to prevent duplicate payment processing for the same order.
+   *
+   * @param memberId the ID of the member making the payment
+   * @param command the command containing payment details (including {@code extOrderNum})
+   */
   @TryLock(
       group = PaymentLockGroup.PAY_ORDER_NAME,
       keyPaths = {

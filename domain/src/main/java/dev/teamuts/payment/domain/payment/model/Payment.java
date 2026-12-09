@@ -8,12 +8,15 @@ import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.error.PaymentErrorCode;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
+import dev.teamuts.payment.domain.payment.model.sub.PaymentAmounts;
+import dev.teamuts.payment.domain.payment.model.sub.PaymentRequest;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import dev.teamuts.shared.domain.model.Money;
+import dev.teamuts.shared.domain.model.Point;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -21,6 +24,7 @@ import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.experimental.Delegate;
 import org.springframework.util.Assert;
 
 @DomainModel
@@ -30,9 +34,12 @@ public class Payment extends BaseIdentifiableModel<Long> {
   private Long memberId;
   private AppServiceType serviceType;
   private PaymentType paymentType;
-  private PaymentStatus status;
-  private Money payAmount;
-  private Money pointAmount;
+
+  @Delegate private PaymentStatus status;
+
+  @Delegate(excludes = PaymentAmounts.AmountComparable.class)
+  private PaymentAmounts amounts;
+
   private Long payMethodId;
   private PaymentMethodType payMethodType;
   private PgProviderType pgProvider;
@@ -52,8 +59,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      Money payAmount,
-      Money pointAmount,
+      PaymentAmounts amounts,
       Long payMethodId,
       PaymentMethodType payMethodType,
       PgProviderType pgProvider,
@@ -65,8 +71,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.serviceType = serviceType;
     this.paymentType = paymentType;
     this.status = status;
-    this.payAmount = payAmount;
-    this.pointAmount = pointAmount;
+    this.amounts = amounts;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
     this.pgProvider = pgProvider;
@@ -74,12 +79,15 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.transactions = transactions;
   }
 
-  public static Payment processing(
-      Order order, PaymentMethod paymentMethod, Money pointAmount, PaymentType paymentType) {
+  public static Payment init(
+      Order order, PaymentMethod paymentMethod, Point pointAmount, PaymentType paymentType) {
     Assert.notNull(order, "order cannot be null");
     Assert.notNull(paymentMethod, "paymentMethod cannot be null");
+    Assert.notNull(pointAmount, "pointAmount cannot be null");
 
-    if (order.hasLessAmountThan(pointAmount)) {
+    Money pointMoneyAmount = Money.fromPoint(pointAmount);
+
+    if (order.hasLessAmountThan(pointMoneyAmount)) {
       throw PaymentException.of(PaymentErrorCode.CANNOT_BE_GENERATED, order.getExtOrderNum());
     }
 
@@ -89,22 +97,20 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
         .paymentType(paymentType)
-        .status(PaymentStatus.PROCESSING)
-        .payAmount(order.getRemainingAmount(pointAmount))
-        .pointAmount(pointAmount)
+        .status(PaymentStatus.INIT)
+        .amounts(PaymentAmounts.of(order.getRemainingAmount(pointMoneyAmount), pointAmount))
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
         .pgProvider(paymentMethod.getPgProvider())
         .build();
   }
 
-  public static Payment processingOnlyPoint(
-      Order order, Money pointAmount, PaymentType paymentType) {
+  public static Payment initOnlyPoint(Order order, Point pointAmount, PaymentType paymentType) {
     // TODO: need refactoring
     Assert.notNull(order, "order cannot be null");
     Assert.notNull(pointAmount, "pointAmount cannot be null");
 
-    if (order.hasNotEqualAmount(pointAmount) && pointAmount.isGreaterThanZero()) {
+    if (order.hasNotEqualAmount(Money.fromPoint(pointAmount)) && pointAmount.isGreaterThanZero()) {
       throw PaymentException.of(
           PaymentErrorCode.ONLY_FOR_POINT_CANNOT_BE_GENERATED, order.getExtOrderNum());
     }
@@ -115,10 +121,9 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
         .paymentType(paymentType)
-        .status(PaymentStatus.PROCESSING)
-        .payAmount(Money.zero(order.getAmount().getCurrency()))
-        .pointAmount(pointAmount)
-        .payMethodId(null)
+        .status(PaymentStatus.INIT)
+        .amounts(PaymentAmounts.of(Money.zero(order.getAmount().getCurrency()), pointAmount))
+        .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
         .pgProvider(PgProviderType.NONE)
         .build();
@@ -146,8 +151,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .paymentType(paymentType)
         .status(status)
         .pgProvider(pgProvider)
-        .payAmount(Money.of(payAmount, currency))
-        .pointAmount(Money.of(pointAmount, currency))
+        .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
         .build();
@@ -177,35 +181,12 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .paymentType(paymentType)
         .status(status)
         .pgProvider(pgProvider)
-        .payAmount(Money.of(payAmount, currency))
-        .pointAmount(Money.of(pointAmount, currency))
+        .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
         .outboxEvent(outboxEvent)
         .transactions(PaymentTransactions.ofOrEmpty(transactions))
         .build();
-  }
-
-  public void checkProcessingStatus() {
-    if (this.status != PaymentStatus.PROCESSING) {
-      throw PaymentException.of(PaymentErrorCode.NOT_PROCESSING_STATUS, this.getId());
-    }
-  }
-
-  public boolean hasPayAmount() {
-    return payAmount.isGreaterThanZero();
-  }
-
-  public boolean hasPointAmount() {
-    return pointAmount.isGreaterThanZero();
-  }
-
-  public boolean hasNoPayAmount() {
-    return !hasPayAmount();
-  }
-
-  public boolean hasNoPointAmount() {
-    return !hasPointAmount();
   }
 
   public boolean hasPayTransactions() {
@@ -241,28 +222,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
     }
   }
 
-  public boolean isProcessing() {
-    return status == PaymentStatus.PROCESSING;
-  }
-
-  public boolean isNotCompleted() {
-    return status != PaymentStatus.COMPLETED;
-  }
-
-  public boolean isFinalized() {
-    return this.status.isFinal();
-  }
-
   public boolean cannotProcessPayTransaction() {
     return hasNoPayAmount() && hasNoPointAmount();
-  }
-
-  public Currency getCurrency() {
-    if (this.payAmount.hasNotSameCurrency(this.pointAmount)) {
-      throw PaymentException.of(PaymentErrorCode.HAS_NOT_SAME_CURRENCY, this.getId());
-    }
-
-    return this.payAmount.getCurrency();
   }
 
   /** payment -> outbox event link */
@@ -300,5 +261,22 @@ public class Payment extends BaseIdentifiableModel<Long> {
     if (hasNoPayTransactions()) {
       injectTransactionsOnlyIfEmpty(action.apply(this));
     }
+  }
+
+  public void updateFromPaymentRequest(PaymentRequest paymentRequest) {
+    checkPersisted();
+
+    this.amounts = paymentRequest.getAmounts();
+    this.payMethodId = paymentRequest.getPayMethodId();
+  }
+
+  public void processing() {
+    checkPersisted();
+
+    if (this.status != PaymentStatus.INIT) {
+      throw PaymentException.of(PaymentErrorCode.CANNOT_UPDATE_STATUS, this.getId());
+    }
+
+    this.status = PaymentStatus.PROCESSING;
   }
 }

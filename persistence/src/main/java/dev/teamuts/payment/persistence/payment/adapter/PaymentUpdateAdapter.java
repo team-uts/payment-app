@@ -44,4 +44,14 @@ public class PaymentUpdateAdapter implements PaymentUpdatePort {
 
     entity.updateOutboxEvent(outboxEventEntity);
   }
+
+  @Override
+  public void updatePaymentAmountsAndMethod(Payment payment) {
+    PaymentJpaEntity entity =
+        paymentRepository
+            .findLockById(payment.getId())
+            .orElseThrow(() -> PersistenceException.notFound(payment));
+
+    entity.updatePaymentAmountsAndMethod(payment);
+  }
 }

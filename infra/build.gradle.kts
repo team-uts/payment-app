@@ -15,4 +15,6 @@ dependencies {
   implementation(libs.stripe.java)
   // event streaming (kafka)
   implementation(libs.spring.boot.starter.kafka)
+
+  implementation(libs.spring.boot.starter.restclient)
 }

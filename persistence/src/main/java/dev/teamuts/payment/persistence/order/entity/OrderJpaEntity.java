@@ -8,6 +8,7 @@ import dev.teamuts.payment.domain.order.constant.OrderStatus;
 import dev.teamuts.payment.domain.order.model.Order;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.shared.domain.constant.Currency;
+import dev.teamuts.shared.domain.model.Money;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import lombok.AccessLevel;
@@ -78,5 +79,11 @@ public class OrderJpaEntity extends BaseTimeEntity {
 
   public void updateStatus(OrderStatus status) {
     this.status = status;
+  }
+
+  public void updateStatusAndAmount(OrderStatus status, Money amount) {
+    this.status = status;
+    this.amount = amount.getValue();
+    this.currency = amount.getCurrency();
   }
 }

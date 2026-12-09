@@ -38,14 +38,16 @@ public class OrderService {
   }
 
   @AppTransactional
-  public void prepareForPayment(Order order) {
-    if (order.isPaymentPending()) {
+  public void prepareForPayment(Order order, Payments payments) {
+    if (order.isNotInit()) {
       return;
     }
 
+    order.updateAmountIfChanged(payments.getTotalAmount());
+
     order.paymentPending();
 
-    orderUpdatePort.updateStatus(order);
+    orderUpdatePort.updateStatusAndAmount(order);
   }
 
   @AppTransactional

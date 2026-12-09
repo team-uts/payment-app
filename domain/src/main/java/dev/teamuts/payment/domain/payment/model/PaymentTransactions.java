@@ -37,7 +37,7 @@ public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, P
    * @return new INIT transactions for every applicable sequence type
    */
   public static PaymentTransactions initFromPayment(Payment payment) {
-    if (!payment.isProcessing()) {
+    if (payment.isNotInit()) {
       throw PaymentException.of(PaymentTransactionErrorCode.CANNOT_GENERATE_TXS, payment.getId());
     }
 
