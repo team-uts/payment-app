@@ -37,4 +37,8 @@ public class PaymentRequest {
   public boolean hasOnlyPointUsage() {
     return hasNoPayAmount() && hasPointAmount();
   }
+
+  public boolean hasNotOnlyPointUsage() {
+    return !hasOnlyPointUsage();
+  }
 }

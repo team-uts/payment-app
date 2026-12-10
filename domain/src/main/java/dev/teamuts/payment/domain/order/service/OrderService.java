@@ -39,6 +39,7 @@ public class OrderService {
 
   @AppTransactional
   public void prepareForPayment(Order order, Payments payments) {
+    // only when the order is in INIT status
     if (order.isNotInit()) {
       return;
     }

@@ -28,14 +28,15 @@ public class PaymentMethodQueryRepositoryImpl implements PaymentMethodQueryRepos
                 paymentMethodJpaEntity.defaultMethod,
                 paymentMethodJpaEntity.status,
                 Projections.constructor(
-                    PaymentMethodListRow.CardDetailRow.class,
-                    cardJpaEntity.id,
-                    cardJpaEntity.memberId,
-                    cardJpaEntity.brand,
-                    cardJpaEntity.lastFour,
-                    cardJpaEntity.expiryMonth,
-                    cardJpaEntity.expiryYear,
-                    cardJpaEntity.status)))
+                        PaymentMethodListRow.CardDetailRow.class,
+                        cardJpaEntity.id,
+                        cardJpaEntity.memberId,
+                        cardJpaEntity.brand,
+                        cardJpaEntity.lastFour,
+                        cardJpaEntity.expiryMonth,
+                        cardJpaEntity.expiryYear,
+                        cardJpaEntity.status)
+                    .skipNulls()))
         .from(paymentMethodJpaEntity)
         .leftJoin(cardJpaEntity)
         .on(cardJpaEntity.payMethodId.eq(paymentMethodJpaEntity.id))

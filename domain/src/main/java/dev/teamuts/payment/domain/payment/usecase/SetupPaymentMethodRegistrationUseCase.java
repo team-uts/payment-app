@@ -32,7 +32,7 @@ public class SetupPaymentMethodRegistrationUseCase {
     // get PG Account from database
     PgAccount pgAccount =
         pgAccountService
-            .getPGAccountByMemberIdNullable(command.memberId())
+            .getPGAccountOrNull(command.memberId(), command.pgProvider())
             .orElseGet(
                 // if not present, create new PG Account in both pgProvider and database
                 () ->

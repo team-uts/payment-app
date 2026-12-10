@@ -57,7 +57,8 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
             PaymentTransaction::needsPgAssociation,
             tx -> {
               // 3-1. Retrieve PGAccount to create new PG tx
-              PgAccount pgAccount = pgAccountService.getPGAccountByMemberId(tx.getMemberId());
+              PgAccount pgAccount =
+                  pgAccountService.getPGAccountByMemberId(tx.getMemberId(), tx.getPgProvider());
 
               // 3-2. Retrieve PaymentMethod to create new PG tx
               PaymentMethod paymentMethod =

@@ -54,7 +54,7 @@ public class OrderJpaEntity extends BaseTimeEntity {
   @Column(name = "member_id", nullable = false, updatable = false)
   private Long memberId;
 
-  @Column(name = "amount", nullable = false, updatable = false)
+  @Column(name = "amount", nullable = false)
   private BigDecimal amount;
 
   @Enumerated(EnumType.STRING)

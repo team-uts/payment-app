@@ -29,9 +29,14 @@ public class InitPaymentExecutor {
         paymentRequests.mapToList(request -> {
           beforePaymentCreation(order, request);
 
-          Payment payment = getPaymentOrCreateInit(order, request);
+          // resolve the payment method to create and process new Payment
+          PaymentMethod actualPaymentMethod = getPaymentMethod(order, request);
 
-          afterPaymentCreation(order, payment, request);
+          // get or create the payment if not exists.
+          Payment payment =
+              paymentService.getAnyPaymentOrCreateInit(order, actualPaymentMethod, request);
+
+          afterPaymentCreation(order, payment, actualPaymentMethod, request);
 
           return payment;
         });
@@ -46,32 +51,34 @@ public class InitPaymentExecutor {
     }
   }
 
-  /** Create each Payment (INIT) - main payment generation logic */
-  private Payment getPaymentOrCreateInit(Order order, PaymentRequest paymentRequest) {
-    // Case 1.
-    // If it has only point usage, retrieve or create Payment (INIT) with Point PaymentMethod
+  private PaymentMethod getPaymentMethod(Order order, PaymentRequest paymentRequest) {
+    // If it has only point usage, return Point PaymentMethod
     if (paymentRequest.hasOnlyPointUsage()) {
-      return paymentService.getAnyPaymentOrCreateInit(
-          order, PaymentMethod.point(order.getMemberId()), paymentRequest);
+      return PaymentMethod.point(order.getMemberId());
     }
 
-    // Case 2.
-    // If it is the usual case, retrieve PaymentMethod to create and process new Payment
+    // Retrieve PaymentMethod to create and process new Payment
     PaymentMethod paymentMethod =
         paymentMethodService.getActivePaymentMethodById(paymentRequest.getPayMethodId());
 
-    // Validate PaymentMethod
     paymentMethod.checkIfBelongsToMember(order.getMemberId());
 
-    // Retrieve or Create Payment
-    return paymentService.getAnyPaymentOrCreateInit(order, paymentMethod, paymentRequest);
+    return paymentMethod;
   }
 
-  private void afterPaymentCreation(Order order, Payment payment, PaymentRequest request) {
+  /**
+   * processing after the payment creation.
+   *
+   * @param payment could be newly created or retrieved from the existing payment.
+   * @param paymentMethod the actual payment method retrieved from the {@link PaymentRequest} data
+   * @param paymentRequest the actual payment request.
+   */
+  private void afterPaymentCreation(
+      Order order, Payment payment, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     if (order.isInit() && payment.isInit()) {
-      // when the request is changed after the payment was created,
-      // update the payment with the new request
-      paymentService.updatePaymentIfRequestChanged(payment, request);
+      // when the paymentRequest is changed after the payment was created,
+      // update the payment with the new paymentRequest and the actual paymentMethod.
+      paymentService.updatePaymentIfRequestChanged(payment, paymentMethod, paymentRequest);
     }
   }
 }

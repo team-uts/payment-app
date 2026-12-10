@@ -121,4 +121,8 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
   public boolean isPointType() {
     return this.methodType == PaymentMethodType.POINT;
   }
+
+  public boolean isNotPointType() {
+    return !isPointType();
+  }
 }

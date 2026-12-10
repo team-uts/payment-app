@@ -18,8 +18,8 @@ import lombok.NoArgsConstructor;
     name = "pg_accounts",
     uniqueConstraints = {
       @UniqueConstraint(
-          name = PREFIX_UNIQUE + "_pga_memberid",
-          columnNames = {"member_id"})
+          name = PREFIX_UNIQUE + "_pga_memberid_pgprovider",
+          columnNames = {"member_id", "pg_provider"}),
     })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

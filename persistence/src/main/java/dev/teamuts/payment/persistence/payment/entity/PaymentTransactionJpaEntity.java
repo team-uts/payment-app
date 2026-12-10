@@ -125,12 +125,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
 
   public void updatePGTransactionInfo(
       String pgTransactionId,
+      ZonedDateTime pgCompletedAt,
       String pgResponseCode,
       String pgErrorCode,
       String pgErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status) {
     this.pgTransactionId = pgTransactionId;
+    this.pgCompletedAt = pgCompletedAt;
     this.pgResponseCode = pgResponseCode;
     this.pgErrorCode = pgErrorCode;
     this.pgErrorMessage = pgErrorMessage;

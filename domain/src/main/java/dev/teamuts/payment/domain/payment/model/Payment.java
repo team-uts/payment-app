@@ -15,8 +15,6 @@ import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
-import dev.teamuts.shared.domain.model.Money;
-import dev.teamuts.shared.domain.model.Point;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -79,15 +77,13 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.transactions = transactions;
   }
 
-  public static Payment init(
-      Order order, PaymentMethod paymentMethod, Point pointAmount, PaymentType paymentType) {
+  public static Payment initPay(
+      Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     Assert.notNull(order, "order cannot be null");
+    Assert.notNull(paymentRequest, "paymentRequest cannot be null");
     Assert.notNull(paymentMethod, "paymentMethod cannot be null");
-    Assert.notNull(pointAmount, "pointAmount cannot be null");
 
-    Money pointMoneyAmount = Money.fromPoint(pointAmount);
-
-    if (order.hasLessAmountThan(pointMoneyAmount)) {
+    if (order.hasLessAmountThan(paymentRequest.getTotalAmount())) {
       throw PaymentException.of(PaymentErrorCode.CANNOT_BE_GENERATED, order.getExtOrderNum());
     }
 
@@ -96,21 +92,22 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .orderId(order.getId())
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
-        .paymentType(paymentType)
+        .paymentType(paymentRequest.getPaymentType())
         .status(PaymentStatus.INIT)
-        .amounts(PaymentAmounts.of(order.getRemainingAmount(pointMoneyAmount), pointAmount))
+        .amounts(paymentRequest.getAmounts())
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
         .pgProvider(paymentMethod.getPgProvider())
         .build();
   }
 
-  public static Payment initOnlyPoint(Order order, Point pointAmount, PaymentType paymentType) {
+  public static Payment initOnlyPoint(Order order, PaymentRequest paymentRequest) {
     // TODO: need refactoring
     Assert.notNull(order, "order cannot be null");
-    Assert.notNull(pointAmount, "pointAmount cannot be null");
+    Assert.notNull(paymentRequest, "paymentRequest cannot be null");
 
-    if (order.hasNotEqualAmount(Money.fromPoint(pointAmount)) && pointAmount.isGreaterThanZero()) {
+    if (order.hasLessAmountThan(paymentRequest.getTotalAmount())
+        && paymentRequest.hasNotOnlyPointUsage()) {
       throw PaymentException.of(
           PaymentErrorCode.ONLY_FOR_POINT_CANNOT_BE_GENERATED, order.getExtOrderNum());
     }
@@ -120,9 +117,9 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .orderId(order.getId())
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
-        .paymentType(paymentType)
+        .paymentType(paymentRequest.getPaymentType())
         .status(PaymentStatus.INIT)
-        .amounts(PaymentAmounts.of(Money.zero(order.getAmount().getCurrency()), pointAmount))
+        .amounts(paymentRequest.getAmounts())
         .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
         .pgProvider(PgProviderType.NONE)
@@ -263,11 +260,18 @@ public class Payment extends BaseIdentifiableModel<Long> {
     }
   }
 
-  public void updateFromPaymentRequest(PaymentRequest paymentRequest) {
+  public void updateFromPaymentRequest(PaymentRequest paymentRequest, PaymentMethod paymentMethod) {
     checkPersisted();
+
+    // if the payment method is not point type, check the persistence state.
+    if (paymentMethod.isNotPointType()) {
+      paymentMethod.checkPersisted();
+    }
 
     this.amounts = paymentRequest.getAmounts();
     this.payMethodId = paymentRequest.getPayMethodId();
+    this.payMethodType = paymentMethod.getMethodType();
+    this.pgProvider = paymentMethod.getPgProvider();
   }
 
   public void processing() {

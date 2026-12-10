@@ -17,12 +17,12 @@ public class PgAccountService {
   private final PGAccountStorePort pgAccountStorePort;
   private final ExtPGServiceProvider pgServiceProvider;
 
-  public Optional<PgAccount> getPGAccountByMemberIdNullable(Long memberId) {
-    return pgAccountReaderPort.retrievePGAccountOptionalByMemberId(memberId);
+  public Optional<PgAccount> getPGAccountOrNull(Long memberId, PgProviderType pgProvider) {
+    return pgAccountReaderPort.retrieveOneOrNullByUnique(memberId, pgProvider);
   }
 
-  public PgAccount getPGAccountByMemberId(Long memberId) {
-    return pgAccountReaderPort.retrievePGAccountByMemberId(memberId);
+  public PgAccount getPGAccountByMemberId(Long memberId, PgProviderType pgProvider) {
+    return pgAccountReaderPort.retrieveOneByUnique(memberId, pgProvider);
   }
 
   @AppTransactional

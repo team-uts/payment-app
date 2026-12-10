@@ -1,7 +1,7 @@
 package dev.teamuts.payment.persistence.payment.adapter;
 
 import dev.teamuts.payment.domain.order.constant.AppServiceType;
-import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
+import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.model.Payments;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentReaderPort;
@@ -24,10 +24,10 @@ public class PaymentReaderAdapter implements PaymentReaderPort {
   private final OutboxEventConverter outboxEventConverter;
 
   @Override
-  public Optional<Payment> retrievePaymentByOrderIdAndServiceType(
-      Long orderId, AppServiceType serviceType, PaymentMethodType payMethodType) {
+  public Optional<Payment> retrievePaymentByOrderIdAndServiceTypeAndPaymentType(
+      Long orderId, AppServiceType serviceType, PaymentType paymentType) {
     return paymentRepository
-        .findByOrderIdAndServiceTypeAndPayMethodType(orderId, serviceType, payMethodType)
+        .findByOrderIdAndServiceTypeAndPaymentType(orderId, serviceType, paymentType)
         .map(paymentConverter::convertToDomainModel);
   }
 

@@ -68,6 +68,7 @@ public class OrderPaymentFacade {
       if (order.hasNoPayments()) {
         // retrieve payments with outbox events
         Payments payments = paymentService.getPaymentsWithOutboxEvent(order);
+
         order.injectPaymentsIfEmpty(payments);
       }
 

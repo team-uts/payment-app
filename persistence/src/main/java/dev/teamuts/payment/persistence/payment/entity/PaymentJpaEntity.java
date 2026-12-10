@@ -112,7 +112,9 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   public void updatePaymentAmountsAndMethod(Payment payment) {
     this.payAmount = payment.getPayAmount().getValue();
     this.pointAmount = payment.getPointAmount().getValue();
+    this.currency = payment.getCurrency();
     this.payMethodId = payment.getPayMethodId();
     this.payMethodType = payment.getPayMethodType();
+    this.pgProvider = payment.getPgProvider();
   }
 }

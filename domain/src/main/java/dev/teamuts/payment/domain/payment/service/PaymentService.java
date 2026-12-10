@@ -2,7 +2,6 @@ package dev.teamuts.payment.domain.payment.service;
 
 import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.order.model.Order;
-import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
@@ -12,7 +11,6 @@ import dev.teamuts.payment.domain.payment.port.persistence.PaymentReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentStorePort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentUpdatePort;
 import dev.teamuts.shared.data.annotation.AppTransactional;
-import dev.teamuts.shared.domain.model.Point;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,15 +25,18 @@ public class PaymentService {
   public Payment getAnyPaymentOrCreateInit(
       Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     return paymentReaderPort
-        .retrievePaymentByOrderIdAndServiceType(
-            order.getId(), order.getServiceType(), paymentMethod.getMethodType())
-        .orElseGet(() ->
-            // If the payment doesn't exist, create a new Payment (PROCESSING)
-            createInit(
-                order,
-                paymentMethod,
-                paymentRequest.getPointAmount(),
-                paymentRequest.getPaymentType()));
+        // retrieve the payment by orderId, serviceType, and paymentType
+        .retrievePaymentByOrderIdAndServiceTypeAndPaymentType(
+            order.getId(), order.getServiceType(), paymentRequest.getPaymentType())
+        .orElseGet(() -> {
+          // If the payment doesn't exist, create a new Payment (PROCESSING)
+          Payment newPayment =
+              paymentMethod.isPointType()
+                  ? Payment.initOnlyPoint(order, paymentRequest)
+                  : Payment.initPay(order, paymentMethod, paymentRequest);
+
+          return paymentStorePort.store(newPayment);
+        });
   }
 
   public Payments getPaymentsWithOutboxEvent(Order order) {
@@ -55,16 +56,6 @@ public class PaymentService {
     paymentUpdatePort.updateStatus(payment);
   }
 
-  private Payment createInit(
-      Order order, PaymentMethod paymentMethod, Point pointAmount, PaymentType paymentType) {
-    Payment newPayment =
-        paymentMethod.isPointType()
-            ? Payment.initOnlyPoint(order, pointAmount, paymentType)
-            : Payment.init(order, paymentMethod, pointAmount, paymentType);
-
-    return paymentStorePort.store(newPayment);
-  }
-
   @AppTransactional
   public void readyForProcess(Payment payment) {
     payment.processing();
@@ -79,14 +70,25 @@ public class PaymentService {
   }
 
   @AppTransactional
-  public void updatePaymentIfRequestChanged(Payment payment, PaymentRequest paymentRequest) {
+  public void updatePaymentIfRequestChanged(
+      Payment payment, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     // If the payment request is the same as the existing payment, no update is needed
     if (paymentRequest.isSameWith(payment)) {
       return;
     }
 
-    payment.updateFromPaymentRequest(paymentRequest);
+    payment.updateFromPaymentRequest(paymentRequest, paymentMethod);
 
     paymentUpdatePort.updatePaymentAmountsAndMethod(payment);
+  }
+
+  private Payment createInit(
+      Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
+    Payment newPayment =
+        paymentMethod.isPointType()
+            ? Payment.initOnlyPoint(order, paymentRequest)
+            : Payment.initPay(order, paymentMethod, paymentRequest);
+
+    return paymentStorePort.store(newPayment);
   }
 }

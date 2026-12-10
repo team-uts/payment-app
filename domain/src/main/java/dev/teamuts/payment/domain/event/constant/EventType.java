@@ -27,7 +27,7 @@ public enum EventType {
 
   /** All event types related to {@link Payment} */
   private static final EnumSet<EventType> PAYMENT_EVENT_TYPES =
-      EnumSet.of(EventType.PAYMENT_COMPLETED);
+      EnumSet.of(PAYMENT_COMPLETED, PAYMENT_REFUNDED);
 
   public static EventType fromMessage(@NonNull BaseEventMessage message) {
     Class<? extends BaseEventMessage> messageClass = message.getClass();
