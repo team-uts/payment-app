@@ -7,11 +7,10 @@ import dev.teamuts.payment.domain.order.model.Order;
 import dev.teamuts.payment.domain.order.port.persistence.OrderReaderPort;
 import dev.teamuts.payment.domain.order.port.persistence.OrderStorePort;
 import dev.teamuts.payment.domain.order.port.persistence.OrderUpdatePort;
-import dev.teamuts.payment.domain.payment.model.Payment;
+import dev.teamuts.payment.domain.payment.model.Payments;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 
 @Service
 @RequiredArgsConstructor
@@ -20,13 +19,13 @@ public class OrderService {
   private final OrderStorePort orderStorePort;
   private final OrderUpdatePort orderUpdatePort;
 
-  @AppTransactional(propagation = Propagation.REQUIRES_NEW)
+  @AppTransactional
   public Order getPaymentOrderOrCreateInit(Long memberId, PayOrderCommand command) {
     Order order =
         orderReaderPort
-            .retrieveByExtOrderNumNullable(command.extOrderNum())
+            .retrieveOrNullByUnique(command.extOrderNum(), command.serviceType())
             .orElseGet(() -> {
-              Order newOrder = Order.initPayment(memberId, command);
+              Order newOrder = Order.init(memberId, command);
 
               return orderStorePort.store(newOrder);
             });
@@ -38,19 +37,24 @@ public class OrderService {
     return order;
   }
 
-  @AppTransactional(propagation = Propagation.REQUIRES_NEW)
-  public void prepareForPayment(Order order) {
-    if (order.isPaymentPending()) {
+  @AppTransactional
+  public void prepareForPayment(Order order, Payments payments) {
+    // only when the order is in INIT status
+    if (order.isNotInit()) {
       return;
     }
 
+    order.updateAmountIfChanged(payments.getTotalAmount());
+
     order.paymentPending();
 
-    orderUpdatePort.updateStatus(order);
+    orderUpdatePort.updateStatusAndAmount(order);
   }
 
-  public void updateStatusWithPayment(Order order, Payment payment) {
-    order.updateStatus(payment.resolveOrderStatus());
+  @AppTransactional
+  public void applyPaymentResults(Order order, Payments payments) {
+    // update order status based on the payment status
+    order.applyNewPayments(payments);
 
     orderUpdatePort.updateStatus(order);
   }

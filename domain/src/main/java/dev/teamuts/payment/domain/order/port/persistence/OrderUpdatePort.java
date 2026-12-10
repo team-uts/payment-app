@@ -4,4 +4,6 @@ import dev.teamuts.payment.domain.order.model.Order;
 
 public interface OrderUpdatePort {
   void updateStatus(Order order);
+
+  void updateStatusAndAmount(Order order);
 }

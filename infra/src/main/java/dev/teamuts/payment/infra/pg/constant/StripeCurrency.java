@@ -35,6 +35,6 @@ public enum StripeCurrency {
   }
 
   public Long getTransactionAmount(Money amount) {
-    return amount.getAmount().movePointRight(decimalScale).longValueExact();
+    return amount.getValue().movePointRight(decimalScale).longValueExact();
   }
 }

@@ -1,15 +1,22 @@
 package dev.teamuts.payment.domain.point.service;
 
-import dev.teamuts.shared.domain.model.Money;
+import dev.teamuts.payment.domain.point.error.PointErrorCode;
+import dev.teamuts.payment.domain.point.error.PointException;
+import dev.teamuts.payment.domain.point.port.infra.PointApiPort;
+import dev.teamuts.shared.domain.model.Point;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class PointService {
-  public void checkPointStatus(Long memberId, Money pointAmount) {
-    // TODO: if the order has any point usage, validate the point status of the member.
-  }
+  private final PointApiPort pointApiPort;
 
-  public void usePoint() {}
+  public void validatePointUsage(Long memberId, Point pointAmount) {
+    if (pointApiPort.validatePointUsage(memberId, pointAmount)) {
+      return;
+    }
+
+    throw PointException.of(PointErrorCode.NOT_AVAILABLE_POINT_USAGE, memberId, pointAmount);
+  }
 }

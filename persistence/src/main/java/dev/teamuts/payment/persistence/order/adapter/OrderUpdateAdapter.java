@@ -24,4 +24,14 @@ public class OrderUpdateAdapter implements OrderUpdatePort {
 
     entity.updateStatus(order.getStatus());
   }
+
+  @Override
+  public void updateStatusAndAmount(Order order) {
+    OrderJpaEntity entity =
+        orderRepository
+            .findLockById(order.getId())
+            .orElseThrow(() -> PersistenceException.notFound(order));
+
+    entity.updateStatusAndAmount(order.getStatus(), order.getAmount());
+  }
 }

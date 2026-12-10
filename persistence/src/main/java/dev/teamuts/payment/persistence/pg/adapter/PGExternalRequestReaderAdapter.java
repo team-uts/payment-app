@@ -1,6 +1,6 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.domain.pg.error.PgExternalRequestErrorCode;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
 import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestReaderPort;
@@ -19,13 +19,14 @@ public class PGExternalRequestReaderAdapter implements PGExternalRequestReaderPo
   private final PGExternalRequestConverter pgExternalRequestConverter;
 
   /**
-   * Be careful not to lock by these parameters, because there may be multiple records with the same
-   * parameters. This could cause a deadlock because the pgRequestId is not unique, and the same
-   * pgRequestId can be used for multiple requests, which can lead to gap lock or unintended lock.
+   * Be careful not to lock by these parameters,<br>
+   * because there may be multiple records with the same parameters.<br>
+   * This could cause a deadlock because the pgRequestId is not unique, and the same pgRequestId can
+   * be used for multiple requests, which can lead to gap lock or unintended lock.
    */
   @Override
   public PGExternalRequest retrieveSingleByParameters(
-      String pgRequestId, PGProviderType pgProvider, Long memberId, String extOperation) {
+      String pgRequestId, PgProviderType pgProvider, Long memberId, String extOperation) {
     return pgExternalRequestRepository
         .findTopByPgRequestIdAndMemberIdAndPgProviderAndExtOperationOrderByIdDesc(
             pgRequestId, memberId, pgProvider, extOperation)
@@ -37,9 +38,9 @@ public class PGExternalRequestReaderAdapter implements PGExternalRequestReaderPo
   }
 
   @Override
-  public Optional<PGExternalRequest> retrieveSingleByParametersNullable(
+  public Optional<PGExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
-      PGProviderType pgProvider,
+      PgProviderType pgProvider,
       Long memberId,
       String extOperation,
       String extDetailedMessage) {

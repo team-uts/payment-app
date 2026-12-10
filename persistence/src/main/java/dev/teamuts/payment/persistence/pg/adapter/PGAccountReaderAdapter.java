@@ -1,7 +1,8 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.domain.pg.error.PgAccountErrorCode;
-import dev.teamuts.payment.domain.pg.model.PGAccount;
+import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.persistence.PGAccountReaderPort;
 import dev.teamuts.payment.persistence.pg.mapper.PGAccountConverter;
 import dev.teamuts.payment.persistence.pg.repository.PGAccountRepository;
@@ -18,16 +19,16 @@ public class PGAccountReaderAdapter implements PGAccountReaderPort {
   private final PGAccountConverter pgAccountConverter;
 
   @Override
-  public Optional<PGAccount> retrievePGAccountOptionalByMemberId(Long memberId) {
+  public Optional<PgAccount> retrieveOneOrNullByUnique(Long memberId, PgProviderType pgProvider) {
     return pgAccountRepository
-        .findByMemberId(memberId)
+        .findByMemberIdAndPgProvider(memberId, pgProvider)
         .map(pgAccountConverter::covertToDomainModel);
   }
 
   @Override
-  public PGAccount retrievePGAccountByMemberId(Long memberId) {
+  public PgAccount retrieveOneByUnique(Long memberId, PgProviderType pgProvider) {
     return pgAccountRepository
-        .findByMemberId(memberId)
+        .findByMemberIdAndPgProvider(memberId, pgProvider)
         .map(pgAccountConverter::covertToDomainModel)
         .orElseThrow(() ->
             BusinessException.of(

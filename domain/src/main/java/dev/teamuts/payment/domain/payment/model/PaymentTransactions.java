@@ -4,18 +4,16 @@ import dev.teamuts.payment.domain.payment.constant.PaySequenceType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.error.PaymentTransactionErrorCode;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import dev.teamuts.payment.domain.payment.model.sub.PaymentStatusRuleResolver;
+import dev.teamuts.shared.domain.model.BaseIdentifiableModelCollection;
+import java.time.ZonedDateTime;
+import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class PaymentTransactions {
-  private List<PaymentTransaction> transactions;
+public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, PaymentTransaction> {
+  private PaymentTransactions(List<PaymentTransaction> transactions) {
+    super(transactions);
+  }
 
   public static PaymentTransactions ofOrEmpty(List<PaymentTransaction> paymentTransactions) {
     return new PaymentTransactions(
@@ -39,7 +37,7 @@ public class PaymentTransactions {
    * @return new INIT transactions for every applicable sequence type
    */
   public static PaymentTransactions initFromPayment(Payment payment) {
-    if (!payment.isProcessing()) {
+    if (payment.isNotInit()) {
       throw PaymentException.of(PaymentTransactionErrorCode.CANNOT_GENERATE_TXS, payment.getId());
     }
 
@@ -60,7 +58,7 @@ public class PaymentTransactions {
   }
 
   public void processInSequence(Consumer<PaymentTransaction> processor) {
-    for (PaymentTransaction transaction : transactions) {
+    for (PaymentTransaction transaction : elements()) {
       processor.accept(transaction);
 
       // if the tx is not completed, stop processing the next txs.
@@ -70,19 +68,41 @@ public class PaymentTransactions {
     }
   }
 
-  public <E> List<E> mapToList(Function<PaymentTransaction, E> mapper) {
-    return transactions.stream().map(mapper).toList();
-  }
-
   public PaymentStatus resolvePaymentStatus() {
-    return PaymentStatusRuleResolver.resolve(transactions);
+    return PaymentStatusRuleResolver.resolve(elements());
   }
 
-  public boolean isEmpty() {
-    return transactions.isEmpty();
+  public Long getCommonPaymentId() {
+    if (elements().isEmpty()) {
+      throw new IllegalStateException("PaymentTransactions is empty");
+    }
+
+    List<Long> paymentIds =
+        elements().stream().map(PaymentTransaction::getPaymentId).distinct().toList();
+
+    if (paymentIds.size() > 1) {
+      throw new IllegalStateException(
+          "PaymentTransactions contains different paymentIds: " + paymentIds);
+    }
+
+    return paymentIds.getFirst();
   }
 
-  public boolean isNotEmpty() {
-    return !isEmpty();
+  /**
+   * It currently returns one {@code pgCompletedAt} from the completed transactions.<br>
+   * In the future, they may require multiple {@code pgCompletedAt} values<br>
+   * in a single {@link Payment}.
+   */
+  public ZonedDateTime getPgCompletedAtOrNull() {
+    if (elements().isEmpty()) {
+      return null;
+    }
+
+    // currently assume there is at most one getPgCompletedAt value.
+    return elements().stream()
+        .map(PaymentTransaction::getPgCompletedAt)
+        .filter(Objects::nonNull)
+        .findFirst()
+        .orElse(null);
   }
 }

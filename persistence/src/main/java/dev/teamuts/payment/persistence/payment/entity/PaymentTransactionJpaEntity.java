@@ -1,21 +1,18 @@
 package dev.teamuts.payment.persistence.payment.entity;
 
+import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
+
 import dev.teamuts.payment.domain.order.constant.AppServiceType;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
+import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.shared.domain.constant.Currency;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,7 +22,14 @@ import org.hibernate.annotations.DynamicUpdate;
 
 @DynamicUpdate
 @Entity
-@Table(catalog = "payment", name = "payment_transactions")
+@Table(
+    catalog = "payment",
+    name = "payment_transactions",
+    indexes = {
+      @Index(name = PREFIX_INDEX + "_pt_memberid", columnList = "member_id"),
+      @Index(name = PREFIX_INDEX + "_pt_paymentid", columnList = "payment_id"),
+      @Index(name = PREFIX_INDEX + "_pt_orderid", columnList = "order_id"),
+    })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -38,8 +42,9 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "member_id", nullable = false)
   private Long memberId;
 
-  @Column(name = "payment_id", nullable = false)
-  private Long paymentId;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "payment_id", referencedColumnName = "id")
+  private PaymentJpaEntity payment;
 
   @Column(name = "order_id", nullable = false)
   private Long orderId;
@@ -47,13 +52,17 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "payment_method_id")
   private Long payMethodId;
 
-  @Column(name = "payment_method_type", nullable = false)
   @Enumerated(EnumType.STRING)
+  @Column(name = "payment_method_type", nullable = false)
   private PaymentMethodType payMethodType;
 
-  @Column(name = "service_type", nullable = false)
   @Enumerated(EnumType.STRING)
+  @Column(name = "service_type", nullable = false)
   private AppServiceType serviceType;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "payment_type", nullable = false)
+  private PaymentType paymentType;
 
   @Column(name = "amount", nullable = false)
   private BigDecimal amount;
@@ -62,12 +71,15 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "currency", columnDefinition = "CHAR(3)", nullable = false, length = 3)
   private Currency currency;
 
-  @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGProviderType pgProvider;
+  @Column(name = "pg_provider", nullable = false)
+  private PgProviderType pgProvider;
 
   @Column(name = "pg_transaction_id")
   private String pgTransactionId;
+
+  @Column(name = "pg_completed_at")
+  private ZonedDateTime pgCompletedAt;
 
   @Column(name = "pg_response_code")
   private String pgResponseCode;
@@ -81,23 +93,25 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "detail_message")
   private String detailMessage;
 
-  @Column(name = "status", nullable = false)
   @Enumerated(EnumType.STRING)
+  @Column(name = "status", nullable = false)
   private PaymentTransactionStatus status;
 
   @Column(name = "seq", nullable = false)
   private Integer sequence;
 
-  public static PaymentTransactionJpaEntity newEntity(PaymentTransaction paymentTransaction) {
+  public static PaymentTransactionJpaEntity newEntity(
+      PaymentTransaction paymentTransaction, PaymentJpaEntity payment) {
     return PaymentTransactionJpaEntity.builder()
         .memberId(paymentTransaction.getMemberId())
-        .paymentId(paymentTransaction.getPaymentId())
+        .payment(payment)
         .orderId(paymentTransaction.getOrderId())
         .payMethodId(paymentTransaction.getPayMethodId())
         .payMethodType(paymentTransaction.getPayMethodType())
         .serviceType(paymentTransaction.getServiceType())
-        .amount(paymentTransaction.getAmount().getAmount())
-        .currency(paymentTransaction.getCurrency())
+        .paymentType(paymentTransaction.getPaymentType())
+        .amount(paymentTransaction.getAmount().getValue())
+        .currency(paymentTransaction.getAmount().getCurrency())
         .pgProvider(paymentTransaction.getPgProvider())
         .pgTransactionId(paymentTransaction.getPgTransactionId())
         .pgResponseCode(paymentTransaction.getPgResponseCode())
@@ -111,12 +125,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
 
   public void updatePGTransactionInfo(
       String pgTransactionId,
+      ZonedDateTime pgCompletedAt,
       String pgResponseCode,
       String pgErrorCode,
       String pgErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status) {
     this.pgTransactionId = pgTransactionId;
+    this.pgCompletedAt = pgCompletedAt;
     this.pgResponseCode = pgResponseCode;
     this.pgErrorCode = pgErrorCode;
     this.pgErrorMessage = pgErrorMessage;

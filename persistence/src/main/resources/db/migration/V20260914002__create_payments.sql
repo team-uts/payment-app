@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS `payments`
     member_id               BIGINT UNSIGNED     NOT NULL COMMENT 'member ID',
 
     service_type            VARCHAR(32)         NOT NULL COMMENT 'app service type',
+    payment_type            VARCHAR(32)         NOT NULL COMMENT 'payment type',
     status                  VARCHAR(32)         NOT NULL COMMENT 'payment status',
 
     pay_amount              DECIMAL(15, 2)      NOT NULL COMMENT 'actual payment amount through pg',
@@ -15,8 +16,10 @@ CREATE TABLE IF NOT EXISTS `payments`
     payment_method_type     VARCHAR(32)         NOT NULL COMMENT 'payment method (CARD)',
     pg_provider             VARCHAR(32)         NOT NULL COMMENT 'PG provider',
 
-    created_at              DATETIME(6)         NOT NULL,
-    updated_at              DATETIME(6)         NULL
+    outbox_event_id         BIGINT UNSIGNED     NULL     COMMENT 'associated outbox event ID',
+
+    created_at              DATETIME(6)         NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at              DATETIME(6)         NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE INDEX ix_p_orderid ON payments (order_id);

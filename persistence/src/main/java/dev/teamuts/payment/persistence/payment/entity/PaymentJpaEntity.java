@@ -1,21 +1,19 @@
 package dev.teamuts.payment.persistence.payment.entity;
 
+import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
+
 import dev.teamuts.payment.domain.order.constant.AppServiceType;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
+import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.Payment;
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
+import dev.teamuts.payment.persistence.event.entity.OutboxEventJpaEntity;
 import dev.teamuts.shared.domain.constant.Currency;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,7 +23,13 @@ import org.hibernate.annotations.DynamicUpdate;
 
 @DynamicUpdate
 @Entity
-@Table(catalog = "payment", name = "payments")
+@Table(
+    catalog = "payment",
+    name = "payments",
+    indexes = {
+      @Index(name = PREFIX_INDEX + "_p_orderid", columnList = "order_id"),
+      @Index(name = PREFIX_INDEX + "_p_memberid", columnList = "member_id"),
+    })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,12 +45,16 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   @Column(name = "member_id", nullable = false)
   private Long memberId;
 
-  @Column(name = "service_type", nullable = false)
   @Enumerated(EnumType.STRING)
+  @Column(name = "service_type", nullable = false)
   private AppServiceType serviceType;
 
-  @Column(name = "status", nullable = false)
   @Enumerated(EnumType.STRING)
+  @Column(name = "payment_type", nullable = false)
+  private PaymentType paymentType;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "status", nullable = false)
   private PaymentStatus status;
 
   @Column(name = "pay_amount", nullable = false)
@@ -62,22 +70,30 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   @Column(name = "payment_method_id")
   private Long payMethodId;
 
-  @Column(name = "payment_method_type", nullable = false)
   @Enumerated(EnumType.STRING)
+  @Column(name = "payment_method_type", nullable = false)
   private PaymentMethodType payMethodType;
 
-  @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGProviderType pgProvider;
+  @Column(name = "pg_provider", nullable = false)
+  private PgProviderType pgProvider;
+
+  @OneToMany(mappedBy = "payment", fetch = FetchType.LAZY)
+  private List<PaymentTransactionJpaEntity> transactions;
+
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "outbox_event_id", comment = "associated outbox event ID")
+  private OutboxEventJpaEntity outboxEvent;
 
   public static PaymentJpaEntity fromDomain(Payment model) {
     return PaymentJpaEntity.builder()
         .orderId(model.getOrderId())
         .memberId(model.getMemberId())
         .serviceType(model.getServiceType())
+        .paymentType(model.getPaymentType())
         .status(model.getStatus())
-        .payAmount(model.getPayAmount().getAmount())
-        .pointAmount(model.getPointAmount().getAmount())
+        .payAmount(model.getPayAmount().getValue())
+        .pointAmount(model.getPointAmount().getValue())
         .currency(model.getCurrency())
         .payMethodId(model.getPayMethodId())
         .payMethodType(model.getPayMethodType())
@@ -87,5 +103,18 @@ public class PaymentJpaEntity extends BaseTimeEntity {
 
   public void updateStatus(PaymentStatus status) {
     this.status = status;
+  }
+
+  public void updateOutboxEvent(OutboxEventJpaEntity outboxEvent) {
+    this.outboxEvent = outboxEvent;
+  }
+
+  public void updatePaymentAmountsAndMethod(Payment payment) {
+    this.payAmount = payment.getPayAmount().getValue();
+    this.pointAmount = payment.getPointAmount().getValue();
+    this.currency = payment.getCurrency();
+    this.payMethodId = payment.getPayMethodId();
+    this.payMethodType = payment.getPayMethodType();
+    this.pgProvider = payment.getPgProvider();
   }
 }

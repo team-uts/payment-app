@@ -1,8 +1,10 @@
 package dev.teamuts.payment.persistence.pg.entity;
 
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
+
 import dev.teamuts.payment.domain.pg.constant.PGRequestStatus;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,6 +13,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -21,7 +24,13 @@ import org.hibernate.annotations.DynamicUpdate;
 
 @DynamicUpdate
 @Entity
-@Table(catalog = "payment", name = "pg_external_requests")
+@Table(
+    catalog = "payment",
+    name = "pg_external_requests",
+    indexes = {
+      @Index(name = PREFIX_INDEX + "_pger_memberid", columnList = "member_id"),
+      @Index(name = PREFIX_INDEX + "_pger_pgrequestid", columnList = "pg_request_id"),
+    })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -44,7 +53,7 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGProviderType pgProvider;
+  private PgProviderType pgProvider;
 
   @Column(name = "request_type", nullable = false)
   @Enumerated(EnumType.STRING)
@@ -67,7 +76,7 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
-      PGProviderType pgProvider,
+      PgProviderType pgProvider,
       PGRequestType requestType,
       String extOperation,
       String extDetailedMessage,

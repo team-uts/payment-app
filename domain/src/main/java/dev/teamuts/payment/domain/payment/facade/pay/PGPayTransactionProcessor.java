@@ -6,17 +6,19 @@ import dev.teamuts.payment.domain.payment.facade.pay.helper.PayTransactionHelper
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.payment.service.PaymentMethodService;
-import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
-import dev.teamuts.payment.domain.pg.model.PGAccount;
-import dev.teamuts.payment.domain.pg.service.PGAccountService;
+import dev.teamuts.payment.domain.pg.model.PgAccount;
+import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
+import dev.teamuts.payment.domain.pg.service.PgAccountService;
+import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 
 @Component
 @RequiredArgsConstructor
 public class PGPayTransactionProcessor implements PayTransactionProcessor {
   private final PayTransactionHelperProcessor payTransactionHelperProcessor;
-  private final PGAccountService pgAccountService;
+  private final PgAccountService pgAccountService;
   private final PaymentMethodService paymentMethodService;
 
   @Override
@@ -25,12 +27,15 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
   }
 
   /**
-   * Ultimately, this process aims to confirm the payment. 1. check the previously created PG tx. 2.
-   * create new PG tx. 3. confirm the PG tx. >> require to handle ReadTimeout error (PENDING)
+   * Ultimately, this process aims to confirm the payment.<br>
+   * 1. check the previously created PG tx.<br>
+   * 2. create new PG tx.<br>
+   * 3. confirm the PG tx. >> require to handle ReadTimeout error (PENDING)
    *
    * @param transaction the payment transaction to process
    */
   @Override
+  @AppTransactional(propagation = Propagation.NOT_SUPPORTED)
   public void pay(PaymentTransaction transaction) {
     // 1. retrieve tx from PG to check if the transaction is already created.
     // if the tx is already associated with PG, then execute synchronization with PG again.
@@ -49,10 +54,11 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
         .stopWhen(PaymentTransaction::cannotContinueProcessingPgPay)
         // 3. In case app tx is not associated with PG tx
         .runIf(
-            PaymentTransaction::requiresPgAssociation,
+            PaymentTransaction::needsPgAssociation,
             tx -> {
               // 3-1. Retrieve PGAccount to create new PG tx
-              PGAccount pgAccount = pgAccountService.getPGAccountByMemberId(tx.getMemberId());
+              PgAccount pgAccount =
+                  pgAccountService.getPGAccountByMemberId(tx.getMemberId(), tx.getPgProvider());
 
               // 3-2. Retrieve PaymentMethod to create new PG tx
               PaymentMethod paymentMethod =

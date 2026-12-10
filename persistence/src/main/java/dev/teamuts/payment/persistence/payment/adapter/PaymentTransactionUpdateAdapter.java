@@ -24,6 +24,7 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
 
     entity.updatePGTransactionInfo(
         transaction.getPgTransactionId(),
+        transaction.getPgCompletedAt(),
         transaction.getPgResponseCode(),
         transaction.getPgErrorCode(),
         transaction.getPgErrorMessage(),

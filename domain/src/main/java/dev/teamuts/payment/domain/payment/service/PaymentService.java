@@ -1,13 +1,16 @@
 package dev.teamuts.payment.domain.payment.service;
 
+import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.order.model.Order;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
+import dev.teamuts.payment.domain.payment.model.Payments;
+import dev.teamuts.payment.domain.payment.model.sub.PaymentRequest;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentStorePort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentUpdatePort;
-import dev.teamuts.shared.domain.model.Money;
+import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,20 +21,34 @@ public class PaymentService {
   private final PaymentStorePort paymentStorePort;
   private final PaymentUpdatePort paymentUpdatePort;
 
-  public Payment getProcessingPaymentOrCreate(
-      Order order, PaymentMethod paymentMethod, Money pointAmount) {
-    Payment payment =
-        paymentReaderPort
-            .retrievePaymentByOrderIdAndServiceType(
-                order.getId(), order.getServiceType(), paymentMethod.getMethodType())
-            .orElseGet(() -> createProcessing(order, paymentMethod, pointAmount));
+  @AppTransactional
+  public Payment getAnyPaymentOrCreateInit(
+      Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
+    return paymentReaderPort
+        // retrieve the payment by orderId, serviceType, and paymentType
+        .retrievePaymentByOrderIdAndServiceTypeAndPaymentType(
+            order.getId(), order.getServiceType(), paymentRequest.getPaymentType())
+        .orElseGet(() -> {
+          // If the payment doesn't exist, create a new Payment (PROCESSING)
+          Payment newPayment =
+              paymentMethod.isPointType()
+                  ? Payment.initOnlyPoint(order, paymentRequest)
+                  : Payment.initPay(order, paymentMethod, paymentRequest);
 
-    // check if the payment is still in processing status.
-    payment.checkProcessingStatus();
-
-    return payment;
+          return paymentStorePort.store(newPayment);
+        });
   }
 
+  public Payments getPaymentsWithOutboxEvent(Order order) {
+    Payments payments = paymentReaderPort.retrieveAllByOrderIdWithOutboxEvent(order.getId());
+
+    // validate all the payment transactions
+    payments.forEach(Payment::checkValidOutboxEvent);
+
+    return payments;
+  }
+
+  @AppTransactional
   public void integrateTransactions(Payment payment, PaymentTransactions transactions) {
     payment.integrateTransactions(transactions);
 
@@ -39,11 +56,38 @@ public class PaymentService {
     paymentUpdatePort.updateStatus(payment);
   }
 
-  private Payment createProcessing(Order order, PaymentMethod paymentMethod, Money pointAmount) {
+  @AppTransactional
+  public void readyForProcess(Payment payment) {
+    payment.processing();
+    paymentUpdatePort.updateStatus(payment);
+  }
+
+  @AppTransactional
+  public void linkOutboxEvent(Payment payment, OutboxEvent event) {
+    payment.linkOutboxEvent(event);
+
+    paymentUpdatePort.updateOutboxEvent(payment);
+  }
+
+  @AppTransactional
+  public void updatePaymentIfRequestChanged(
+      Payment payment, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
+    // If the payment request is the same as the existing payment, no update is needed
+    if (paymentRequest.isSameWith(payment)) {
+      return;
+    }
+
+    payment.updateFromPaymentRequest(paymentRequest, paymentMethod);
+
+    paymentUpdatePort.updatePaymentAmountsAndMethod(payment);
+  }
+
+  private Payment createInit(
+      Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     Payment newPayment =
         paymentMethod.isPointType()
-            ? Payment.processingOnlyPoint(order, pointAmount)
-            : Payment.processing(order, paymentMethod, pointAmount);
+            ? Payment.initOnlyPoint(order, paymentRequest)
+            : Payment.initPay(order, paymentMethod, paymentRequest);
 
     return paymentStorePort.store(newPayment);
   }

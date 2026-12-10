@@ -2,20 +2,20 @@ package dev.teamuts.payment.domain.payment.model;
 
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
+import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
 @DomainModel
-@Builder(access = AccessLevel.PRIVATE, toBuilder = true)
 @Getter
 public class PaymentMethod extends BaseIdentifiableModel<Long> {
   private Long memberId;
-  private PGProviderType pgProvider;
+  private PgProviderType pgProvider;
   private String providerToken;
   private PaymentMethodType methodType;
   private Boolean defaultMethod;
@@ -24,23 +24,44 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
   @Getter(AccessLevel.NONE)
   private PaymentMethodDetail detail;
 
-  public static PaymentMethod newActiveMethod(ExtPGPaymentMethodDto extPGPaymentMethod) {
-    PaymentMethodBuilder builder =
-        PaymentMethod.builder()
-            .memberId(extPGPaymentMethod.getMemberId())
-            .pgProvider(extPGPaymentMethod.getPgProvider())
-            .providerToken(extPGPaymentMethod.getPgPaymentMethodId())
-            .methodType(extPGPaymentMethod.getDetail().methodType())
-            .defaultMethod(true) // TODO: Set defaultMethod based on business logic
-            .status(PaymentMethodStatus.ACTIVE);
+  @Builder(access = AccessLevel.PRIVATE, toBuilder = true)
+  private PaymentMethod(
+      @Builder.ObtainVia(method = "getId") Long id,
+      @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
+      Long memberId,
+      PgProviderType pgProvider,
+      String providerToken,
+      PaymentMethodType methodType,
+      Boolean defaultMethod,
+      PaymentMethodStatus status,
+      PaymentMethodDetail detail) {
+    super(id, sourceType);
+    this.memberId = memberId;
+    this.pgProvider = pgProvider;
+    this.providerToken = providerToken;
+    this.methodType = methodType;
+    this.defaultMethod = defaultMethod;
+    this.status = status;
+    this.detail = detail;
+  }
 
-    return builder.build();
+  public static PaymentMethod newActiveMethod(ExtPGPaymentMethodDto extPGPaymentMethod) {
+    return PaymentMethod.builder()
+        .sourceType(ModelSourceType.LOGIC)
+        .memberId(extPGPaymentMethod.getMemberId())
+        .pgProvider(extPGPaymentMethod.getPgProvider())
+        .providerToken(extPGPaymentMethod.getPgPaymentMethodId())
+        .methodType(extPGPaymentMethod.getDetail().methodType())
+        .defaultMethod(true) // TODO: Set defaultMethod based on business logic
+        .status(PaymentMethodStatus.ACTIVE)
+        .build();
   }
 
   public static PaymentMethod point(Long memberId) {
     return PaymentMethod.builder()
+        .sourceType(ModelSourceType.LOGIC)
         .memberId(memberId)
-        .pgProvider(PGProviderType.NONE)
+        .pgProvider(PgProviderType.NONE)
         .providerToken(null)
         .methodType(PaymentMethodType.POINT)
         .defaultMethod(false)
@@ -51,26 +72,23 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
   public static PaymentMethod fromDatabase(
       Long id,
       Long memberId,
-      PGProviderType pgProvider,
+      PgProviderType pgProvider,
       String providerToken,
       PaymentMethodType methodType,
       Boolean defaultMethod,
       PaymentMethodStatus status,
       PaymentMethodDetail detail) {
-    PaymentMethod pm =
-        PaymentMethod.builder()
-            .memberId(memberId)
-            .pgProvider(pgProvider)
-            .providerToken(providerToken)
-            .methodType(methodType)
-            .defaultMethod(defaultMethod)
-            .status(status)
-            .detail(detail)
-            .build();
-
-    pm.setId(id);
-
-    return pm;
+    return PaymentMethod.builder()
+        .id(id)
+        .sourceType(ModelSourceType.DATABASE)
+        .memberId(memberId)
+        .pgProvider(pgProvider)
+        .providerToken(providerToken)
+        .methodType(methodType)
+        .defaultMethod(defaultMethod)
+        .status(status)
+        .detail(detail)
+        .build();
   }
 
   public void updateDetail(PaymentMethodDetail newDetail) {
@@ -102,5 +120,9 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
 
   public boolean isPointType() {
     return this.methodType == PaymentMethodType.POINT;
+  }
+
+  public boolean isNotPointType() {
+    return !isPointType();
   }
 }

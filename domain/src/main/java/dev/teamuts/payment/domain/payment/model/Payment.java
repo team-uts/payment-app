@@ -1,82 +1,128 @@
 package dev.teamuts.payment.domain.payment.model;
 
+import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.order.constant.AppServiceType;
-import dev.teamuts.payment.domain.order.constant.OrderStatus;
 import dev.teamuts.payment.domain.order.model.Order;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
+import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.error.PaymentErrorCode;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import dev.teamuts.payment.domain.payment.model.sub.PaymentAmounts;
+import dev.teamuts.payment.domain.payment.model.sub.PaymentRequest;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
+import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
-import dev.teamuts.shared.domain.model.Money;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.experimental.Delegate;
 import org.springframework.util.Assert;
 
 @DomainModel
-@Builder(access = AccessLevel.PRIVATE, toBuilder = true)
 @Getter
 public class Payment extends BaseIdentifiableModel<Long> {
   private Long orderId;
   private Long memberId;
   private AppServiceType serviceType;
-  private PaymentStatus status;
-  private Money payAmount;
-  private Money pointAmount;
+  private PaymentType paymentType;
+
+  @Delegate private PaymentStatus status;
+
+  @Delegate(excludes = PaymentAmounts.AmountComparable.class)
+  private PaymentAmounts amounts;
+
   private Long payMethodId;
   private PaymentMethodType payMethodType;
-  private PGProviderType pgProvider;
+  private PgProviderType pgProvider;
+
+  @Getter(AccessLevel.NONE)
+  private OutboxEvent outboxEvent;
 
   @Getter(AccessLevel.NONE)
   private PaymentTransactions transactions;
 
-  public static Payment processing(Order order, PaymentMethod paymentMethod, Money pointAmount) {
-    // TODO: need refactoring
+  @Builder(access = AccessLevel.PRIVATE, toBuilder = true)
+  private Payment(
+      @Builder.ObtainVia(method = "getId") Long id,
+      @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
+      Long orderId,
+      Long memberId,
+      AppServiceType serviceType,
+      PaymentType paymentType,
+      PaymentStatus status,
+      PaymentAmounts amounts,
+      Long payMethodId,
+      PaymentMethodType payMethodType,
+      PgProviderType pgProvider,
+      OutboxEvent outboxEvent,
+      PaymentTransactions transactions) {
+    super(id, sourceType);
+    this.orderId = orderId;
+    this.memberId = memberId;
+    this.serviceType = serviceType;
+    this.paymentType = paymentType;
+    this.status = status;
+    this.amounts = amounts;
+    this.payMethodId = payMethodId;
+    this.payMethodType = payMethodType;
+    this.pgProvider = pgProvider;
+    this.outboxEvent = outboxEvent;
+    this.transactions = transactions;
+  }
+
+  public static Payment initPay(
+      Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     Assert.notNull(order, "order cannot be null");
+    Assert.notNull(paymentRequest, "paymentRequest cannot be null");
     Assert.notNull(paymentMethod, "paymentMethod cannot be null");
 
-    if (order.hasLessAmountThan(pointAmount)) {
+    if (order.hasLessAmountThan(paymentRequest.getTotalAmount())) {
       throw PaymentException.of(PaymentErrorCode.CANNOT_BE_GENERATED, order.getExtOrderNum());
     }
 
     return Payment.builder()
+        .sourceType(ModelSourceType.LOGIC)
         .orderId(order.getId())
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
-        .status(PaymentStatus.PROCESSING)
-        .payAmount(order.getRemainingAmount(pointAmount))
-        .pointAmount(pointAmount)
+        .paymentType(paymentRequest.getPaymentType())
+        .status(PaymentStatus.INIT)
+        .amounts(paymentRequest.getAmounts())
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
         .pgProvider(paymentMethod.getPgProvider())
         .build();
   }
 
-  public static Payment processingOnlyPoint(Order order, Money pointAmount) {
+  public static Payment initOnlyPoint(Order order, PaymentRequest paymentRequest) {
     // TODO: need refactoring
     Assert.notNull(order, "order cannot be null");
-    Assert.notNull(pointAmount, "pointAmount cannot be null");
+    Assert.notNull(paymentRequest, "paymentRequest cannot be null");
 
-    if (order.hasNotEqualAmount(pointAmount) && pointAmount.isGreaterThanZero()) {
+    if (order.hasLessAmountThan(paymentRequest.getTotalAmount())
+        && paymentRequest.hasNotOnlyPointUsage()) {
       throw PaymentException.of(
           PaymentErrorCode.ONLY_FOR_POINT_CANNOT_BE_GENERATED, order.getExtOrderNum());
     }
 
     return Payment.builder()
+        .sourceType(ModelSourceType.LOGIC)
         .orderId(order.getId())
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
-        .status(PaymentStatus.PROCESSING)
-        .payAmount(Money.zero(order.getCurrency()))
-        .pointAmount(pointAmount)
-        .payMethodId(null)
+        .paymentType(paymentRequest.getPaymentType())
+        .status(PaymentStatus.INIT)
+        .amounts(paymentRequest.getAmounts())
+        .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
-        .pgProvider(PGProviderType.NONE)
+        .pgProvider(PgProviderType.NONE)
         .build();
   }
 
@@ -85,75 +131,156 @@ public class Payment extends BaseIdentifiableModel<Long> {
       Long orderId,
       Long memberId,
       AppServiceType serviceType,
+      PaymentType paymentType,
       PaymentStatus status,
-      PGProviderType pgProvider,
+      PgProviderType pgProvider,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
       Long payMethodId,
       PaymentMethodType payMethodType) {
-    Payment payment =
-        Payment.builder()
-            .orderId(orderId)
-            .memberId(memberId)
-            .serviceType(serviceType)
-            .status(status)
-            .pgProvider(pgProvider)
-            .payAmount(Money.of(payAmount, currency))
-            .pointAmount(Money.of(pointAmount, currency))
-            .payMethodId(payMethodId)
-            .payMethodType(payMethodType)
-            .build();
-
-    payment.setId(id);
-
-    return payment;
+    return Payment.builder()
+        .id(id)
+        .sourceType(ModelSourceType.DATABASE)
+        .orderId(orderId)
+        .memberId(memberId)
+        .serviceType(serviceType)
+        .paymentType(paymentType)
+        .status(status)
+        .pgProvider(pgProvider)
+        .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
+        .payMethodId(payMethodId)
+        .payMethodType(payMethodType)
+        .build();
   }
 
-  public void checkProcessingStatus() {
-    if (this.status != PaymentStatus.PROCESSING) {
-      throw PaymentException.of(PaymentErrorCode.NOT_PROCESSING_STATUS, this.getId());
-    }
+  public static Payment fromDatabaseWithAllAssociations(
+      Long id,
+      Long orderId,
+      Long memberId,
+      AppServiceType serviceType,
+      PaymentType paymentType,
+      PaymentStatus status,
+      PgProviderType pgProvider,
+      BigDecimal payAmount,
+      BigDecimal pointAmount,
+      Currency currency,
+      Long payMethodId,
+      PaymentMethodType payMethodType,
+      OutboxEvent outboxEvent,
+      List<PaymentTransaction> transactions) {
+    return Payment.builder()
+        .id(id)
+        .sourceType(ModelSourceType.DATABASE)
+        .orderId(orderId)
+        .memberId(memberId)
+        .serviceType(serviceType)
+        .paymentType(paymentType)
+        .status(status)
+        .pgProvider(pgProvider)
+        .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
+        .payMethodId(payMethodId)
+        .payMethodType(payMethodType)
+        .outboxEvent(outboxEvent)
+        .transactions(PaymentTransactions.ofOrEmpty(transactions))
+        .build();
   }
 
-  public boolean hasPayAmount() {
-    return payAmount.isGreaterThanZero();
+  public boolean hasPayTransactions() {
+    return !hasNoPayTransactions();
   }
 
-  public boolean hasPointAmount() {
-    return pointAmount.isGreaterThanZero();
+  public boolean hasNoPayTransactions() {
+    return this.transactions == null || this.transactions.isEmpty();
   }
 
-  public boolean hasNoPayAmount() {
-    return !hasPayAmount();
-  }
-
-  public boolean hasNoPointAmount() {
-    return !hasPointAmount();
-  }
-
+  /** {@link PaymentTransactions} status > {@link PaymentStatus} status */
   public void integrateTransactions(PaymentTransactions transactions) {
     this.status = transactions.resolvePaymentStatus();
+
+    injectTransactionsOnlyIfEmpty(transactions);
+  }
+
+  public void injectTransactionsOnlyIfEmpty(PaymentTransactions transactions) {
+    this.checkPersisted();
+
+    if (hasPayTransactions() || this.status != transactions.resolvePaymentStatus()) {
+      throw PaymentException.of(PaymentErrorCode.INVALID_TRANSACTIONS, this.getId());
+    }
+
     this.transactions = transactions;
   }
 
-  public boolean isProcessing() {
-    return status == PaymentStatus.PROCESSING;
+  public void checkValidOutboxEvent() {
+    if (this.outboxEvent == null
+        || this.outboxEvent.isNotPersisted()
+        || this.outboxEvent.isNotPaymentEvent()) {
+      throw PaymentException.of(PaymentErrorCode.INVALID_OUTBOX_EVENT, this.getId());
+    }
   }
 
   public boolean cannotProcessPayTransaction() {
-    return this.status.isFinal() || (hasNoPayAmount() && hasNoPointAmount());
+    return hasNoPayAmount() && hasNoPointAmount();
   }
 
-  public OrderStatus resolveOrderStatus() {
-    return status.getOrderStatus();
-  }
+  /** payment -> outbox event link */
+  public void linkOutboxEvent(OutboxEvent event) {
+    checkPersisted();
 
-  public Currency getCurrency() {
-    if (this.payAmount.hasNotSameCurrency(this.pointAmount)) {
-      throw PaymentException.of(PaymentErrorCode.HAS_NOT_SAME_CURRENCY, this.getId());
+    // if it is not completed, cannot link outbox event to prevent publication later.
+    if (this.isNotCompleted()) {
+      throw PaymentException.of(PaymentErrorCode.CANNOT_UPDATE_OUTBOX_EVENT, this.getId());
     }
 
-    return this.payAmount.getCurrency();
+    this.outboxEvent = event;
+
+    // check after linking
+    checkValidOutboxEvent();
+  }
+
+  public Long getOutboxEventId() {
+    return this.outboxEvent.getId();
+  }
+
+  public OutboxEvent getOutboxEvent() {
+    return this.outboxEvent.copy();
+  }
+
+  public ZonedDateTime getPgCompletedAt() {
+    if (hasNoPayTransactions()) {
+      return null;
+    }
+
+    return this.transactions.getPgCompletedAtOrNull();
+  }
+
+  public void loadPayTransactionsIfEmpty(Function<Payment, PaymentTransactions> action) {
+    if (hasNoPayTransactions()) {
+      injectTransactionsOnlyIfEmpty(action.apply(this));
+    }
+  }
+
+  public void updateFromPaymentRequest(PaymentRequest paymentRequest, PaymentMethod paymentMethod) {
+    checkPersisted();
+
+    // if the payment method is not point type, check the persistence state.
+    if (paymentMethod.isNotPointType()) {
+      paymentMethod.checkPersisted();
+    }
+
+    this.amounts = paymentRequest.getAmounts();
+    this.payMethodId = paymentRequest.getPayMethodId();
+    this.payMethodType = paymentMethod.getMethodType();
+    this.pgProvider = paymentMethod.getPgProvider();
+  }
+
+  public void processing() {
+    checkPersisted();
+
+    if (this.status != PaymentStatus.INIT) {
+      throw PaymentException.of(PaymentErrorCode.CANNOT_UPDATE_STATUS, this.getId());
+    }
+
+    this.status = PaymentStatus.PROCESSING;
   }
 }

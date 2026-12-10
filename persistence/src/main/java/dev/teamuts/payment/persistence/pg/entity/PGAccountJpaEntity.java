@@ -1,16 +1,11 @@
 package dev.teamuts.payment.persistence.pg.entity;
 
-import dev.teamuts.payment.domain.pg.constant.PGAccountStatus;
-import dev.teamuts.payment.domain.pg.constant.PGProviderType;
+import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_UNIQUE;
+
+import dev.teamuts.payment.domain.pg.constant.PgAccountStatus;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +13,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(catalog = "payment", name = "pg_accounts")
+@Table(
+    catalog = "payment",
+    name = "pg_accounts",
+    uniqueConstraints = {
+      @UniqueConstraint(
+          name = PREFIX_UNIQUE + "_pga_memberid_pgprovider",
+          columnNames = {"member_id", "pg_provider"}),
+    })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,14 +38,14 @@ public class PGAccountJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGProviderType pgProvider;
+  private PgProviderType pgProvider;
 
   @Column(name = "status", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGAccountStatus status;
+  private PgAccountStatus status;
 
   public static PGAccountJpaEntity newEntity(
-      Long memberId, String pgAccountId, PGProviderType pgProvider, PGAccountStatus status) {
+      Long memberId, String pgAccountId, PgProviderType pgProvider, PgAccountStatus status) {
     return PGAccountJpaEntity.builder()
         .memberId(memberId)
         .pgAccountId(pgAccountId)

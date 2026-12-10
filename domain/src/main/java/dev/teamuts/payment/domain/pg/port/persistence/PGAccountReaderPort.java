@@ -1,10 +1,11 @@
 package dev.teamuts.payment.domain.pg.port.persistence;
 
-import dev.teamuts.payment.domain.pg.model.PGAccount;
+import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.model.PgAccount;
 import java.util.Optional;
 
 public interface PGAccountReaderPort {
-  Optional<PGAccount> retrievePGAccountOptionalByMemberId(Long memberId);
+  Optional<PgAccount> retrieveOneOrNullByUnique(Long memberId, PgProviderType pgProvider);
 
-  PGAccount retrievePGAccountByMemberId(Long memberId);
+  PgAccount retrieveOneByUnique(Long memberId, PgProviderType pgProvider);
 }

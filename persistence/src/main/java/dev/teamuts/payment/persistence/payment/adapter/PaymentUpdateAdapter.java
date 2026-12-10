@@ -1,7 +1,10 @@
 package dev.teamuts.payment.persistence.payment.adapter;
 
+import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentUpdatePort;
+import dev.teamuts.payment.persistence.event.entity.OutboxEventJpaEntity;
+import dev.teamuts.payment.persistence.event.repository.OutboxEventRepository;
 import dev.teamuts.payment.persistence.payment.entity.PaymentJpaEntity;
 import dev.teamuts.payment.persistence.payment.repository.PaymentRepository;
 import dev.teamuts.shared.data.PersistenceException;
@@ -14,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 @AppTransactional
 public class PaymentUpdateAdapter implements PaymentUpdatePort {
   private final PaymentRepository paymentRepository;
+  private final OutboxEventRepository outboxEventRepository;
 
   @Override
   public void updateStatus(Payment payment) {
@@ -23,5 +27,31 @@ public class PaymentUpdateAdapter implements PaymentUpdatePort {
             .orElseThrow(() -> PersistenceException.notFound(payment));
 
     entity.updateStatus(payment.getStatus());
+  }
+
+  @Override
+  public void updateOutboxEvent(Payment payment) {
+    PaymentJpaEntity entity =
+        paymentRepository
+            .findLockById(payment.getId())
+            .orElseThrow(() -> PersistenceException.notFound(payment));
+
+    OutboxEventJpaEntity outboxEventEntity =
+        outboxEventRepository
+            .findById(payment.getOutboxEventId())
+            .orElseThrow(
+                () -> PersistenceException.notFound(OutboxEvent.class, payment.getOutboxEventId()));
+
+    entity.updateOutboxEvent(outboxEventEntity);
+  }
+
+  @Override
+  public void updatePaymentAmountsAndMethod(Payment payment) {
+    PaymentJpaEntity entity =
+        paymentRepository
+            .findLockById(payment.getId())
+            .orElseThrow(() -> PersistenceException.notFound(payment));
+
+    entity.updatePaymentAmountsAndMethod(payment);
   }
 }
