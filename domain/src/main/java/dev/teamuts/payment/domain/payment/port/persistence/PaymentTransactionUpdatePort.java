@@ -6,4 +6,6 @@ public interface PaymentTransactionUpdatePort {
   void updatePGTransactionInfo(PaymentTransaction transaction);
 
   void updateDetailMessage(PaymentTransaction transaction);
+
+  void updateStatus(PaymentTransaction transaction);
 }

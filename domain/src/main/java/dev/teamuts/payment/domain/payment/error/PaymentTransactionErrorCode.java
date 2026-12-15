@@ -12,7 +12,7 @@ public enum PaymentTransactionErrorCode implements ErrorCode {
   CANNOT_GENERATE_WITH_NO_PAY_AMOUNT("PAYTX-0021", HttpStatus.BAD_REQUEST),
   CANNOT_GENERATE_WITH_NO_POINT_AMOUNT("PAYTX-0022", HttpStatus.BAD_REQUEST),
   CANNOT_GENERATE_TXS("PAYTX-0023", HttpStatus.BAD_REQUEST),
-  ;
+  CANNOT_BE_READY("PAYTX-0024", HttpStatus.BAD_REQUEST);
 
   private final String code;
   private final HttpStatus httpStatus;

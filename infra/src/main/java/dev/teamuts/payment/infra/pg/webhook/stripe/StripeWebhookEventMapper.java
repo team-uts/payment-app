@@ -2,9 +2,9 @@ package dev.teamuts.payment.infra.pg.webhook.stripe;
 
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
-import dev.teamuts.payment.domain.common.exception.InfraErrorCode;
-import dev.teamuts.payment.domain.common.exception.InfraException;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.infra.common.error.InfraErrorCode;
+import dev.teamuts.payment.infra.common.error.InfraException;
 import dev.teamuts.payment.infra.pg.constant.StripeWebhookEventType;
 import dev.teamuts.payment.infra.pg.dto.StripeWebhookPayload;
 import dev.teamuts.shared.utils.provider.ProviderService;

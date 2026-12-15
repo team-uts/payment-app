@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 @Getter
-public class ExtPgApiException extends ApiInternalException {
+public class ExtPaymentApiException extends ApiInternalException {
   private final Long transactionId;
   private final String pgResponseCode;
   private final String pgErrorCode;
@@ -15,7 +15,7 @@ public class ExtPgApiException extends ApiInternalException {
   private final String pgOperationName;
 
   @Builder(access = AccessLevel.PRIVATE)
-  private ExtPgApiException(
+  private ExtPaymentApiException(
       String errorMessage,
       Long transactionId,
       String pgResponseCode,
@@ -30,14 +30,14 @@ public class ExtPgApiException extends ApiInternalException {
     this.pgOperationName = pgOperationName;
   }
 
-  public static ExtPgApiException transactionFailed(ExtPgPaymentTransaction pgTransaction) {
-    return ExtPgApiException.builder()
+  public static ExtPaymentApiException transactionFailed(ExtPgPaymentTransaction pgTransaction) {
+    return ExtPaymentApiException.builder()
         .errorMessage("External Payment Gateway Transaction API call failed")
-        .transactionId(pgTransaction.getTransactionId())
-        .pgResponseCode(pgTransaction.getPgResponseCode())
-        .pgErrorCode(pgTransaction.getPgErrCode())
-        .pgErrorMessage(pgTransaction.getPgErrMessage())
-        .pgOperationName(pgTransaction.getPgOperationName())
+        .transactionId(pgTransaction.getPayTransactionId())
+        .pgResponseCode(pgTransaction.getExtResponseCode())
+        .pgErrorCode(pgTransaction.getExtErrCode())
+        .pgErrorMessage(pgTransaction.getExtErrMessage())
+        .pgOperationName(pgTransaction.getExtOperationName())
         .build();
   }
 }

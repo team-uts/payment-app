@@ -40,6 +40,7 @@ public class PaymentFixtureFactory {
         PaymentType.TAXI_FARE,
         status,
         PgProviderType.STRIPE,
+        null,
         payAmount,
         pointAmount,
         CURRENCY,

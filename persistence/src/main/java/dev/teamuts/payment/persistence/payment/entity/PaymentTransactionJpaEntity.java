@@ -143,4 +143,8 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   public void updateDetailMessage(String detailMessage) {
     this.detailMessage = detailMessage;
   }
+
+  public void updateStatus(PaymentTransactionStatus status) {
+    this.status = status;
+  }
 }

@@ -20,4 +20,39 @@ public enum PaymentTransactionStatus {
 
   public static final Set<PaymentTransactionStatus> PG_PAY_PROCESSABLE_STATUSES =
       Set.of(INIT, READY);
+
+  public static final Set<PaymentTransactionStatus> POINT_PAY_PROCESSABLE_STATUSES =
+      Set.of(INIT, READY);
+
+  public boolean isInit() {
+    return this == PaymentTransactionStatus.INIT;
+  }
+
+  public boolean isNotInit() {
+    return !isInit();
+  }
+
+  public boolean isReady() {
+    return this == PaymentTransactionStatus.READY;
+  }
+
+  public boolean isFailed() {
+    return this == PaymentTransactionStatus.FAILED;
+  }
+
+  public boolean isCompleted() {
+    return this == PaymentTransactionStatus.COMPLETED;
+  }
+
+  public boolean isNotCompleted() {
+    return !isCompleted();
+  }
+
+  public boolean isFinalized() {
+    return this.isFinal();
+  }
+
+  public boolean isNotFinalized() {
+    return !isFinalized();
+  }
 }

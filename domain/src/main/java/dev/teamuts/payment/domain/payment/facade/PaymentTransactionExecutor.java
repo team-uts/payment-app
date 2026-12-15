@@ -3,7 +3,7 @@ package dev.teamuts.payment.domain.payment.facade;
 import dev.teamuts.payment.domain.payment.facade.pay.PayTransactionProcessorProvider;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.payment.service.PaymentTransactionService;
-import dev.teamuts.payment.domain.pg.error.ExtPgApiException;
+import dev.teamuts.payment.domain.pg.error.ExtPaymentApiException;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class PaymentTransactionExecutor {
   @AppTransactional(propagation = Propagation.NOT_SUPPORTED)
   public void executeProcessing(PaymentTransaction transaction) {
     // if the tx is already processed (COMPLETED or CANCELED), skip the processing.
-    if (transaction.isNotProcessable()) {
+    if (transaction.isFinalized()) {
       log.info(
           "Transaction (id: {}) already processed ({})",
           transaction.getId(),
@@ -37,7 +37,7 @@ public class PaymentTransactionExecutor {
           "Transaction (id: {}) processed successfully with status: {}",
           transaction.getId(),
           transaction.getStatus());
-    } catch (ExtPgApiException e) {
+    } catch (ExtPaymentApiException e) {
       // In case of PG API exception
       // pass, because the PG API exception's already been applied in the pay process.
       log.error(

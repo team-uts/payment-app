@@ -7,8 +7,12 @@ import dev.teamuts.payment.domain.payment.model.Payments;
 import java.util.Optional;
 
 public interface PaymentReaderPort {
-  Optional<Payment> retrievePaymentByOrderIdAndServiceTypeAndPaymentType(
+  Optional<Payment> retrieveOrNullByOrderIdAndServiceTypeAndPaymentType(
       Long orderId, AppServiceType serviceType, PaymentType paymentType);
 
   Payments retrieveAllByOrderIdWithOutboxEvent(Long orderId);
+
+  Payment retrieveByIdWithLock(Long paymentId);
+
+  Payment retrieveById(Long paymentId);
 }

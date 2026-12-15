@@ -42,13 +42,15 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
           PaymentIntent paymentIntent =
               stripeClient.v1().paymentIntents().retrieve(transaction.getPgTransactionId());
 
-          return stripePayTransactionConverter.fromPaymentIntent(
+          return stripePayTransactionConverter.convertToModel(
               paymentIntent, transaction, operationType);
         },
         (stripeE, operationType) ->
-            stripePayTransactionConverter.fromStripeException(stripeE, operationType, transaction),
+            stripePayTransactionConverter.convertToModelWithStripeException(
+                stripeE, operationType, transaction),
         (e, operationType) ->
-            stripePayTransactionConverter.fromException(e, operationType, transaction));
+            stripePayTransactionConverter.convertToModelWithException(
+                e, operationType, transaction));
   }
 
   /**
@@ -80,13 +82,15 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
 
           PaymentIntent paymentIntent = stripeClient.v1().paymentIntents().create(params);
 
-          return stripePayTransactionConverter.fromPaymentIntent(
+          return stripePayTransactionConverter.convertToModel(
               paymentIntent, transaction, operationType);
         },
         (stripeE, operationType) ->
-            stripePayTransactionConverter.fromStripeException(stripeE, operationType, transaction),
+            stripePayTransactionConverter.convertToModelWithStripeException(
+                stripeE, operationType, transaction),
         (e, operationType) ->
-            stripePayTransactionConverter.fromException(e, operationType, transaction));
+            stripePayTransactionConverter.convertToModelWithException(
+                e, operationType, transaction));
   }
 
   @Override
@@ -103,13 +107,14 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
           PaymentIntent paymentIntent =
               stripeClient.v1().paymentIntents().confirm(transaction.getPgTransactionId(), options);
 
-          return stripePayTransactionConverter.fromPaymentIntent(
+          return stripePayTransactionConverter.convertToModel(
               paymentIntent, transaction, operationType);
         },
         (stripeE, operationType) ->
-            stripePayTransactionConverter.fromStripeExceptionWithTimeout(
+            stripePayTransactionConverter.convertToModelWithTimeout(
                 stripeE, operationType, transaction),
         (e, operationType) ->
-            stripePayTransactionConverter.fromException(e, operationType, transaction));
+            stripePayTransactionConverter.convertToModelWithException(
+                e, operationType, transaction));
   }
 }

@@ -13,6 +13,7 @@ import dev.teamuts.payment.persistence.event.entity.OutboxEventJpaEntity;
 import dev.teamuts.shared.domain.constant.Currency;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -78,6 +79,9 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   @Column(name = "pg_provider", nullable = false)
   private PgProviderType pgProvider;
 
+  @Column(name = "pg_completed_at")
+  private ZonedDateTime pgCompletedAt;
+
   @OneToMany(mappedBy = "payment", fetch = FetchType.LAZY)
   private List<PaymentTransactionJpaEntity> transactions;
 
@@ -98,6 +102,7 @@ public class PaymentJpaEntity extends BaseTimeEntity {
         .payMethodId(model.getPayMethodId())
         .payMethodType(model.getPayMethodType())
         .pgProvider(model.getPgProvider())
+        .pgCompletedAt(model.getPgCompletedAt())
         .build();
   }
 
@@ -116,5 +121,9 @@ public class PaymentJpaEntity extends BaseTimeEntity {
     this.payMethodId = payment.getPayMethodId();
     this.payMethodType = payment.getPayMethodType();
     this.pgProvider = payment.getPgProvider();
+  }
+
+  public void updatePgCompletedAt(ZonedDateTime pgCompletedAt) {
+    this.pgCompletedAt = pgCompletedAt;
   }
 }

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class StripePayTransactionConverter {
-  public ExtPgPaymentTransaction fromPaymentIntent(
+  public ExtPgPaymentTransaction convertToModel(
       PaymentIntent paymentIntent,
       PaymentTransaction transaction,
       StripeOperationType operationType) {
@@ -33,7 +33,7 @@ public class StripePayTransactionConverter {
         pgTxStatus.getDomainStatus());
   }
 
-  public ExtPgPaymentTransaction fromStripeException(
+  public ExtPgPaymentTransaction convertToModelWithStripeException(
       StripeException e, StripeOperationType operationType, PaymentTransaction transaction) {
     if (e instanceof InvalidRequestException) {
       return ExtPgPaymentTransaction.invalidRequest(
@@ -52,7 +52,7 @@ public class StripePayTransactionConverter {
         operationType.name());
   }
 
-  public ExtPgPaymentTransaction fromStripeExceptionWithTimeout(
+  public ExtPgPaymentTransaction convertToModelWithTimeout(
       StripeException e, StripeOperationType operationType, PaymentTransaction transaction) {
     if (e instanceof ApiConnectionException) {
       return ExtPgPaymentTransaction.timeout(
@@ -63,10 +63,10 @@ public class StripePayTransactionConverter {
           operationType.name());
     }
 
-    return fromStripeException(e, operationType, transaction);
+    return convertToModelWithStripeException(e, operationType, transaction);
   }
 
-  public ExtPgPaymentTransaction fromException(
+  public ExtPgPaymentTransaction convertToModelWithException(
       Exception e, StripeOperationType operationType, PaymentTransaction transaction) {
     return ExtPgPaymentTransaction.apiFailed(
         transaction, null, getErrorCodeFromException(e), e.getMessage(), operationType.name());

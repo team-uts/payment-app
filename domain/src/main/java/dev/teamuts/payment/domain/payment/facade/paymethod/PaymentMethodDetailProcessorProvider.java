@@ -1,4 +1,4 @@
-package dev.teamuts.payment.domain.payment.facade.pm;
+package dev.teamuts.payment.domain.payment.facade.paymethod;
 
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.shared.utils.provider.Provider;

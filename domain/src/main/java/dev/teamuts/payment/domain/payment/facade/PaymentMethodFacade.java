@@ -1,7 +1,7 @@
 package dev.teamuts.payment.domain.payment.facade;
 
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
-import dev.teamuts.payment.domain.payment.facade.pm.PaymentMethodDetailProcessorProvider;
+import dev.teamuts.payment.domain.payment.facade.paymethod.PaymentMethodDetailProcessorProvider;
 import dev.teamuts.payment.domain.payment.model.BankAccount;
 import dev.teamuts.payment.domain.payment.model.Card;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;

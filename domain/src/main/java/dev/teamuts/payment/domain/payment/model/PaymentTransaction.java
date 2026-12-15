@@ -21,6 +21,7 @@ import java.time.ZonedDateTime;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
 @DomainModel
 @Getter
@@ -40,7 +41,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private String pgErrorCode;
   private String pgErrorMessage;
   private String detailMessage;
-  private PaymentTransactionStatus status;
+  @Delegate private PaymentTransactionStatus status;
   private PaySequenceType sequenceType;
 
   public static final int MAX_RESPONSE_CODE_LENGTH = 255;
@@ -176,35 +177,17 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .build();
   }
 
-  public boolean isInit() {
-    return this.status == PaymentTransactionStatus.INIT;
-  }
-
-  public boolean isFailed() {
-    return this.status == PaymentTransactionStatus.FAILED;
-  }
-
-  public boolean isCompleted() {
-    return this.status == PaymentTransactionStatus.COMPLETED;
-  }
-
-  public boolean isNotCompleted() {
-    return !isCompleted();
-  }
-
-  public boolean isNotProcessable() {
-    return this.status.isFinal();
-  }
-
-  public void updatePGTransactionInfo(ExtPgPaymentTransaction pgResult) {
-    this.pgTransactionId = pgResult.getPgTransactionId();
+  public void updatePGTransactionInfo(ExtPgPaymentTransaction pgTransaction) {
+    this.pgTransactionId = pgTransaction.getExtTransactionId();
     this.pgResponseCode =
-        StringUtils.truncate(pgResult.getPgResponseCode(), MAX_RESPONSE_CODE_LENGTH);
-    this.pgErrorCode = StringUtils.truncate(pgResult.getPgErrCode(), MAX_ERROR_CODE_LENGTH);
-    this.pgErrorMessage = StringUtils.truncate(pgResult.getPgErrMessage(), MAX_ERROR_MSG_LENGTH);
-    this.detailMessage = StringUtils.truncate(pgResult.getPgOperationName(), MAX_DETAIL_MSG_LENGTH);
+        StringUtils.truncate(pgTransaction.getExtResponseCode(), MAX_RESPONSE_CODE_LENGTH);
+    this.pgErrorCode = StringUtils.truncate(pgTransaction.getExtErrCode(), MAX_ERROR_CODE_LENGTH);
+    this.pgErrorMessage =
+        StringUtils.truncate(pgTransaction.getExtErrMessage(), MAX_ERROR_MSG_LENGTH);
+    this.detailMessage =
+        StringUtils.truncate(pgTransaction.getExtOperationName(), MAX_DETAIL_MSG_LENGTH);
 
-    this.status = pgResult.getDomainStatus();
+    this.status = pgTransaction.getDomainStatus();
 
     // only when the transaction is completed
     if (isCompleted()) {
@@ -219,19 +202,44 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
             MAX_DETAIL_MSG_LENGTH);
   }
 
-  public boolean cannotContinueProcessingPgPay() {
-    return !PaymentTransactionStatus.PG_PAY_PROCESSABLE_STATUSES.contains(this.status);
+  public boolean cannotContinueProcessingPay() {
+    if (this.payMethodType.isRequirePg()) {
+      return !PaymentTransactionStatus.PG_PAY_PROCESSABLE_STATUSES.contains(this.status);
+    }
+
+    if (this.payMethodType == PaymentMethodType.POINT) {
+      return !PaymentTransactionStatus.POINT_PAY_PROCESSABLE_STATUSES.contains(this.status);
+    }
+
+    return false;
   }
 
   public boolean needsPgAssociation() {
-    return this.status == PaymentTransactionStatus.INIT && this.pgTransactionId == null;
+    return isInit() && this.pgTransactionId == null;
   }
 
   public boolean isAlreadyAssociatedWithPg() {
-    return this.status != PaymentTransactionStatus.INIT && this.pgTransactionId != null;
+    return isNotFinalized() && this.pgTransactionId != null;
   }
 
   public boolean canBeConfirmed() {
-    return this.status == PaymentTransactionStatus.READY;
+    return isReady();
+  }
+
+  public boolean isNotPointPay() {
+    return this.payMethodType != PaymentMethodType.POINT
+        || this.sequenceType != PaySequenceType.POINT;
+  }
+
+  public void ready() {
+    if (isNotInit()) {
+      throw PaymentException.of(PaymentTransactionErrorCode.CANNOT_BE_READY, this.getId());
+    }
+
+    this.status = PaymentTransactionStatus.READY;
+  }
+
+  public boolean notMarkedCompleted() {
+    return isNotCompleted() || this.pgCompletedAt == null;
   }
 }

@@ -41,4 +41,14 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
 
     entity.updateDetailMessage(transaction.getDetailMessage());
   }
+
+  @Override
+  public void updateStatus(PaymentTransaction transaction) {
+    PaymentTransactionJpaEntity entity =
+        paymentTransactionRepository
+            .findLockById(transaction.getId())
+            .orElseThrow(() -> PersistenceException.notFound(transaction));
+
+    entity.updateStatus(transaction.getStatus());
+  }
 }

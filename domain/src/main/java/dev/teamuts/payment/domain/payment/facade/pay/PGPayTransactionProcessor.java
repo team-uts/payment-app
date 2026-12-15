@@ -51,7 +51,7 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
             })
         // 2. Check if the transaction can continue processing PG pay.
         // (INIT, CREATED only permitted here to continue)
-        .stopWhen(PaymentTransaction::cannotContinueProcessingPgPay)
+        .stopWhen(PaymentTransaction::cannotContinueProcessingPay)
         // 3. In case app tx is not associated with PG tx
         .runIf(
             PaymentTransaction::needsPgAssociation,

@@ -1,9 +1,9 @@
 package dev.teamuts.payment.infra.pg.utils;
 
 import com.stripe.exception.StripeException;
-import dev.teamuts.payment.domain.common.exception.InfraErrorCode;
-import dev.teamuts.payment.domain.common.exception.InfraException;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.infra.common.error.InfraErrorCode;
+import dev.teamuts.payment.infra.common.error.InfraException;
 import dev.teamuts.payment.infra.pg.constant.StripeOperationType;
 import java.util.function.BiFunction;
 import lombok.extern.slf4j.Slf4j;

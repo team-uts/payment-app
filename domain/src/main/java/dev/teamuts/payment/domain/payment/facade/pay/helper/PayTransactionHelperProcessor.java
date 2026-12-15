@@ -1,8 +1,9 @@
 package dev.teamuts.payment.domain.payment.facade.pay.helper;
 
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
+import dev.teamuts.payment.domain.payment.service.PaymentService;
 import dev.teamuts.payment.domain.payment.service.PaymentTransactionService;
-import dev.teamuts.payment.domain.pg.error.ExtPgApiException;
+import dev.teamuts.payment.domain.pg.error.ExtPaymentApiException;
 import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
 import dev.teamuts.payment.domain.pg.service.ExtPGPaymentServiceProvider;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 public class PayTransactionHelperProcessor {
   private final ExtPGPaymentServiceProvider pgPaymentServiceProvider;
   private final PaymentTransactionService paymentTransactionService;
+  private final PaymentService paymentService;
 
   public void callPgWithConditionalSync(
       PaymentTransaction transaction,
@@ -28,11 +30,13 @@ public class PayTransactionHelperProcessor {
     if (doSyncCondition == null || doSyncCondition.test(pgTransaction)) {
       // Update the pg tx result in PaymentTransaction domain.
       paymentTransactionService.updateWithPGResult(transaction, pgTransaction);
+
+      paymentService.recordPgCompletedTimeWithTransaction(transaction);
     }
 
     // If PG tx call was failed, throw exception to stop the process.
     if (pgTransaction.isFailed()) {
-      throw ExtPgApiException.transactionFailed(pgTransaction);
+      throw ExtPaymentApiException.transactionFailed(pgTransaction);
     }
   }
 

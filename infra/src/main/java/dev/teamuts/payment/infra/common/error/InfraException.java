@@ -1,4 +1,4 @@
-package dev.teamuts.payment.domain.common.exception;
+package dev.teamuts.payment.infra.common.error;
 
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.shared.error.constant.SystemErrorCode;

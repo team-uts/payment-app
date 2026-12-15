@@ -19,3 +19,4 @@ services:
     base-url: http://localhost:8081
     connect-timeout: 1s
     read-timeout: 4s
+    socket-timeout: 4s

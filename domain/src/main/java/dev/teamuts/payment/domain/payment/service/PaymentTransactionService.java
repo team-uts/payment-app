@@ -53,4 +53,11 @@ public class PaymentTransactionService {
 
     paymentTransactionUpdatePort.updateDetailMessage(transaction);
   }
+
+  @AppTransactional
+  public void readyForPay(PaymentTransaction transaction) {
+    transaction.ready();
+
+    paymentTransactionUpdatePort.updateStatus(transaction);
+  }
 }

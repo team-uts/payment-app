@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.constant;
 
-public enum ExtPGOperationResultStatus {
+public enum ExtOperationResultStatus {
   SUCCEEDED,
   FAILED,
   INVALID_REQUEST,

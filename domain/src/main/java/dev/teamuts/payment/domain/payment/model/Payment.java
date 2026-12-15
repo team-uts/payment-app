@@ -18,7 +18,6 @@ import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -41,6 +40,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
   private Long payMethodId;
   private PaymentMethodType payMethodType;
   private PgProviderType pgProvider;
+  private ZonedDateTime pgCompletedAt;
 
   @Getter(AccessLevel.NONE)
   private OutboxEvent outboxEvent;
@@ -61,6 +61,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       Long payMethodId,
       PaymentMethodType payMethodType,
       PgProviderType pgProvider,
+      ZonedDateTime pgCompletedAt,
       OutboxEvent outboxEvent,
       PaymentTransactions transactions) {
     super(id, sourceType);
@@ -73,6 +74,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
     this.pgProvider = pgProvider;
+    this.pgCompletedAt = pgCompletedAt;
     this.outboxEvent = outboxEvent;
     this.transactions = transactions;
   }
@@ -98,6 +100,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
         .pgProvider(paymentMethod.getPgProvider())
+        .pgCompletedAt(null)
         .build();
   }
 
@@ -123,6 +126,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
         .pgProvider(PgProviderType.NONE)
+        .pgCompletedAt(null)
         .build();
   }
 
@@ -134,6 +138,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentType paymentType,
       PaymentStatus status,
       PgProviderType pgProvider,
+      ZonedDateTime pgCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
@@ -148,6 +153,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .paymentType(paymentType)
         .status(status)
         .pgProvider(pgProvider)
+        .pgCompletedAt(pgCompletedAt)
         .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
@@ -162,6 +168,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentType paymentType,
       PaymentStatus status,
       PgProviderType pgProvider,
+      ZonedDateTime pgCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
@@ -178,6 +185,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .paymentType(paymentType)
         .status(status)
         .pgProvider(pgProvider)
+        .pgCompletedAt(pgCompletedAt)
         .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
@@ -254,12 +262,6 @@ public class Payment extends BaseIdentifiableModel<Long> {
     return this.transactions.getPgCompletedAtOrNull();
   }
 
-  public void loadPayTransactionsIfEmpty(Function<Payment, PaymentTransactions> action) {
-    if (hasNoPayTransactions()) {
-      injectTransactionsOnlyIfEmpty(action.apply(this));
-    }
-  }
-
   public void updateFromPaymentRequest(PaymentRequest paymentRequest, PaymentMethod paymentMethod) {
     checkPersisted();
 
@@ -282,5 +284,11 @@ public class Payment extends BaseIdentifiableModel<Long> {
     }
 
     this.status = PaymentStatus.PROCESSING;
+  }
+
+  public void markPgCompletedAt(ZonedDateTime pgCompletedAt) {
+    checkPersisted();
+
+    this.pgCompletedAt = pgCompletedAt;
   }
 }

@@ -8,4 +8,6 @@ public interface PaymentUpdatePort {
   void updateOutboxEvent(Payment payment);
 
   void updatePaymentAmountsAndMethod(Payment payment);
+
+  void updatePgCompletedAt(Payment payment);
 }

@@ -9,6 +9,7 @@ import dev.teamuts.payment.persistence.event.mapper.OutboxEventConverter;
 import dev.teamuts.payment.persistence.payment.mapper.PaymentConverter;
 import dev.teamuts.payment.persistence.payment.mapper.PaymentTransactionConverter;
 import dev.teamuts.payment.persistence.payment.repository.PaymentRepository;
+import dev.teamuts.shared.data.PersistenceException;
 import dev.teamuts.shared.domain.annotation.PersistenceAdapter;
 import java.util.Collections;
 import java.util.List;
@@ -24,7 +25,7 @@ public class PaymentReaderAdapter implements PaymentReaderPort {
   private final OutboxEventConverter outboxEventConverter;
 
   @Override
-  public Optional<Payment> retrievePaymentByOrderIdAndServiceTypeAndPaymentType(
+  public Optional<Payment> retrieveOrNullByOrderIdAndServiceTypeAndPaymentType(
       Long orderId, AppServiceType serviceType, PaymentType paymentType) {
     return paymentRepository
         .findByOrderIdAndServiceTypeAndPaymentType(orderId, serviceType, paymentType)
@@ -45,5 +46,21 @@ public class PaymentReaderAdapter implements PaymentReaderPort {
             .toList();
 
     return Payments.of(payments);
+  }
+
+  @Override
+  public Payment retrieveByIdWithLock(Long paymentId) {
+    return paymentRepository
+        .findLockById(paymentId)
+        .map(paymentConverter::convertToDomainModel)
+        .orElseThrow(() -> PersistenceException.notFound(Payment.class, paymentId));
+  }
+
+  @Override
+  public Payment retrieveById(Long paymentId) {
+    return paymentRepository
+        .findById(paymentId)
+        .map(paymentConverter::convertToDomainModel)
+        .orElseThrow(() -> PersistenceException.notFound(Payment.class, paymentId));
   }
 }
