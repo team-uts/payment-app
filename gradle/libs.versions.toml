@@ -1,6 +1,6 @@
 [versions]
 payment-convention = "0.2.2"
-payment-shared = "0.9.6"
+payment-shared = "0.9.10"
 
 java = "21"
 

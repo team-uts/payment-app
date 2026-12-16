@@ -4,9 +4,10 @@ import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
+import dev.teamuts.payment.infra.pg.constant.TestPgOperationType;
 import dev.teamuts.shared.config.AppProfile;
 import dev.teamuts.shared.domain.annotation.InfraAdapter;
 import java.util.UUID;
@@ -26,7 +27,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
         transaction.getPgResponseCode(),
         transaction.getPgErrorCode(),
         transaction.getPgErrorMessage(),
-        transaction.getDetailMessage(),
+        TestPgOperationType.RETRIEVE_PAYMENT_TRANSACTION,
         PaymentTransactionStatus.READY);
   }
 
@@ -39,7 +40,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
         "200",
         null,
         null,
-        "CREATE_PG_TRANSACTION",
+        TestPgOperationType.CREATE_PAYMENT_TRANSACTION,
         PaymentTransactionStatus.READY);
   }
 
@@ -51,7 +52,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
         "200",
         null,
         null,
-        "CONFIRM_PG_TRANSACTION",
+        TestPgOperationType.CONFIRM_PAYMENT_TRANSACTION,
         PaymentTransactionStatus.COMPLETED);
   }
 

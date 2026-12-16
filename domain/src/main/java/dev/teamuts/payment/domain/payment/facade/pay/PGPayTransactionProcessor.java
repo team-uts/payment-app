@@ -6,8 +6,10 @@ import dev.teamuts.payment.domain.payment.facade.pay.helper.PayTransactionHelper
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.payment.service.PaymentMethodService;
+import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
+import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
+import dev.teamuts.payment.domain.pg.service.ExtPGPaymentServiceProvider;
 import dev.teamuts.payment.domain.pg.service.PgAccountService;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
   private final PayTransactionHelperProcessor payTransactionHelperProcessor;
   private final PgAccountService pgAccountService;
   private final PaymentMethodService paymentMethodService;
+  private final ExtPGPaymentServiceProvider pgPaymentServiceProvider;
 
   @Override
   public boolean supports(PaySequenceType key) {
@@ -37,6 +40,9 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
   @Override
   @AppTransactional(propagation = Propagation.NOT_SUPPORTED)
   public void pay(PaymentTransaction transaction) {
+    ExternalPgPaymentServicePort pgService =
+        pgPaymentServiceProvider.getInstance(transaction.getPgProvider());
+
     // 1. retrieve tx from PG to check if the transaction is already created.
     // if the tx is already associated with PG, then execute synchronization with PG again.
     DomainProcessStepPipeline.start(transaction)
@@ -44,9 +50,9 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
             PaymentTransaction::isAlreadyAssociatedWithPg,
             tx -> {
               // when the PG tx is not found (invalid_request), the PG tx will not be updated to DB
-              payTransactionHelperProcessor.callPgWithConditionalSync(
+              payTransactionHelperProcessor.callExtPayApiWithConditionalSync(
                   tx,
-                  pgService -> pgService.retrievePGPaymentTransaction(tx),
+                  () -> pgService.retrievePGPaymentTransaction(tx),
                   ExtPgPaymentTransaction::isNotInvalidRequest);
             })
         // 2. Check if the transaction can continue processing PG pay.
@@ -65,17 +71,15 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
                   paymentMethodService.getActivePaymentMethodById(tx.getPayMethodId());
 
               // 3-3. Create new PG tx
-              payTransactionHelperProcessor.callPgWithSync(
-                  tx,
-                  pgService ->
-                      pgService.createPGTransaction(transaction, pgAccount, paymentMethod));
+              payTransactionHelperProcessor.callExtPayApiWithSync(
+                  tx, () -> pgService.createPGTransaction(transaction, pgAccount, paymentMethod));
             })
         // 4. Only in case the PG tx can be confirmed, confirm it.
         .runIf(
             PaymentTransaction::canBeConfirmed,
             tx -> {
-              payTransactionHelperProcessor.callPgWithSync(
-                  tx, pgService -> pgService.confirmPayment(tx));
+              payTransactionHelperProcessor.callExtPayApiWithSync(
+                  tx, () -> pgService.confirmPayment(tx));
             });
   }
 }

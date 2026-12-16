@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.error;
 
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
+import dev.teamuts.payment.domain.payment.model.ExtPaymentTransaction;
 import dev.teamuts.shared.error.exception.ApiInternalException;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -30,14 +30,14 @@ public class ExtPaymentApiException extends ApiInternalException {
     this.pgOperationName = pgOperationName;
   }
 
-  public static ExtPaymentApiException transactionFailed(ExtPgPaymentTransaction pgTransaction) {
+  public static ExtPaymentApiException transactionFailed(ExtPaymentTransaction pgTransaction) {
     return ExtPaymentApiException.builder()
         .errorMessage("External Payment Gateway Transaction API call failed")
         .transactionId(pgTransaction.getPayTransactionId())
         .pgResponseCode(pgTransaction.getExtResponseCode())
         .pgErrorCode(pgTransaction.getExtErrCode())
         .pgErrorMessage(pgTransaction.getExtErrMessage())
-        .pgOperationName(pgTransaction.getExtOperationName())
+        .pgOperationName(pgTransaction.getExtOperation().name())
         .build();
   }
 }

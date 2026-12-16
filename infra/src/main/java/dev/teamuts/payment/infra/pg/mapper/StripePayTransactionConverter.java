@@ -6,7 +6,7 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.StripeError;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
+import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.infra.pg.constant.StripeOperationType;
 import dev.teamuts.payment.infra.pg.constant.StripePaymentTransactionStatus;
 import java.util.Optional;
@@ -29,7 +29,7 @@ public class StripePayTransactionConverter {
         pgTxStatus.name(),
         errorNullable.map(StripeError::getCode).orElse(null),
         errorNullable.map(StripeError::getMessage).orElse(null),
-        operationType.name(),
+        operationType,
         pgTxStatus.getDomainStatus());
   }
 
@@ -41,7 +41,7 @@ public class StripePayTransactionConverter {
           String.valueOf(e.getStatusCode()),
           getErrorCodeFromException(e),
           e.getMessage(),
-          operationType.name());
+          operationType);
     }
 
     return ExtPgPaymentTransaction.apiFailed(
@@ -49,7 +49,7 @@ public class StripePayTransactionConverter {
         String.valueOf(e.getStatusCode()),
         getErrorCodeFromException(e),
         e.getMessage(),
-        operationType.name());
+        operationType);
   }
 
   public ExtPgPaymentTransaction convertToModelWithTimeout(
@@ -60,7 +60,7 @@ public class StripePayTransactionConverter {
           String.valueOf(e.getStatusCode()),
           getErrorCodeFromException(e),
           e.getMessage(),
-          operationType.name());
+          operationType);
     }
 
     return convertToModelWithStripeException(e, operationType, transaction);
@@ -69,7 +69,7 @@ public class StripePayTransactionConverter {
   public ExtPgPaymentTransaction convertToModelWithException(
       Exception e, StripeOperationType operationType, PaymentTransaction transaction) {
     return ExtPgPaymentTransaction.apiFailed(
-        transaction, null, getErrorCodeFromException(e), e.getMessage(), operationType.name());
+        transaction, null, getErrorCodeFromException(e), e.getMessage(), operationType);
   }
 
   private String getErrorCodeFromException(Exception e) {

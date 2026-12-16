@@ -85,7 +85,7 @@ public class PaymentService {
 
   @AppTransactional
   public void recordPgCompletedTimeWithTransaction(PaymentTransaction transaction) {
-    if (transaction.notMarkedCompleted()) {
+    if (transaction.isNotPgPay() || transaction.notMarkedCompleted()) {
       return;
     }
 

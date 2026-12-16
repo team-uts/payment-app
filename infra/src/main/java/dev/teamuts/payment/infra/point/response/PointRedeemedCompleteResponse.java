@@ -1,11 +1,6 @@
 package dev.teamuts.payment.infra.point.response;
 
-import dev.teamuts.shared.domain.constant.Currency;
-import java.math.BigDecimal;
+import dev.teamuts.payment.domain.point.constant.OwnerType;
 
 public record PointRedeemedCompleteResponse(
-    Long memberId,
-    String ownerType,
-    Long pointTransactionId,
-    BigDecimal pointAmount,
-    Currency currency) {}
+    Long memberId, OwnerType ownerType, PointTransactionResponse pointTransaction) {}

@@ -1,5 +1,6 @@
 package dev.teamuts.payment.infra.common.error;
 
+import dev.teamuts.payment.domain.payment.constant.ExtOperationType;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.shared.error.constant.SystemErrorCode;
 import dev.teamuts.shared.error.exception.SystemException;
@@ -17,5 +18,10 @@ public class InfraException extends SystemException {
       InfraErrorCode errorCode, PgProviderType pgProvider, String operationType) {
     return new InfraException(
         errorCode, "[%s] %s - failed".formatted(pgProvider, operationType), null);
+  }
+
+  public static InfraException extApiCallError(
+      InfraErrorCode errorCode, ExtOperationType operationType) {
+    return new InfraException(errorCode, "[%s] - failed".formatted(operationType), null);
   }
 }

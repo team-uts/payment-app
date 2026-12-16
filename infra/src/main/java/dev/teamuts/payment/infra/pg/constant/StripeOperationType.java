@@ -2,13 +2,14 @@ package dev.teamuts.payment.infra.pg.constant;
 
 import static dev.teamuts.payment.domain.pg.constant.PGRequestType.*;
 
+import dev.teamuts.payment.domain.payment.constant.ExtOperationType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum StripeOperationType {
+public enum StripeOperationType implements ExtOperationType {
   CREATE_CUSTOMER(ACCOUNT, "user_id", false),
   CREATE_SETUP_INTENT(PAYMENT_METHOD_SETUP, "user_id", false),
   RETRIEVE_PAYMENT_METHOD(PAYMENT_METHOD, null, false),

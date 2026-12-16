@@ -1,5 +1,6 @@
-package dev.teamuts.payment.domain.common.external;
+package dev.teamuts.payment.domain.payment.model;
 
+import dev.teamuts.payment.domain.payment.constant.ExtOperationType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.pg.constant.ExtOperationResultStatus;
 import lombok.AllArgsConstructor;
@@ -15,12 +16,13 @@ public abstract class ExtPaymentTransaction {
   private String extResponseCode; // external transaction status from the payment gateway or point
   private String extErrCode;
   private String extErrMessage;
-  private String extOperationName;
+  private ExtOperationType extOperation;
 
   public boolean isFailed() {
     return resultStatus == ExtOperationResultStatus.FAILED;
   }
 
+  // includes Ext transaction not found case (invalid_request)
   public boolean isNotInvalidRequest() {
     return resultStatus != ExtOperationResultStatus.INVALID_REQUEST;
   }

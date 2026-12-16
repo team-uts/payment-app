@@ -16,6 +16,15 @@ public class DomainProcessStepPipeline<T extends BaseIdentifiableModel<?>> {
   }
 
   /** only when the condition is satisfied, the action will be executed. */
+  public DomainProcessStepPipeline<T> run(Consumer<T> action) {
+    if (isNotStopped()) {
+      action.accept(model);
+    }
+
+    return this;
+  }
+
+  /** only when the condition is satisfied, the action will be executed. */
   public DomainProcessStepPipeline<T> runIf(Predicate<T> condition, Consumer<T> action) {
     if (isNotStopped() && condition.test(model)) {
       action.accept(model);

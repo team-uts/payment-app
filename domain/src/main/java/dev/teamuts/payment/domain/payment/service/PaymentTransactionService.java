@@ -1,12 +1,12 @@
 package dev.teamuts.payment.domain.payment.service;
 
+import dev.teamuts.payment.domain.payment.model.ExtPaymentTransaction;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentTransactionReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentTransactionStorePort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentTransactionUpdatePort;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -41,8 +41,9 @@ public class PaymentTransactionService {
   }
 
   @AppTransactional
-  public void updateWithPGResult(PaymentTransaction transaction, ExtPgPaymentTransaction pgResult) {
-    transaction.updatePGTransactionInfo(pgResult);
+  public void updateWithExtTransactionResult(
+      PaymentTransaction transaction, ExtPaymentTransaction pgResult) {
+    transaction.updateExtTransactionInfo(pgResult);
 
     paymentTransactionUpdatePort.updatePGTransactionInfo(transaction);
   }

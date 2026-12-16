@@ -8,7 +8,6 @@ import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.error.PaymentTransactionErrorCode;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
@@ -177,17 +176,17 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .build();
   }
 
-  public void updatePGTransactionInfo(ExtPgPaymentTransaction pgTransaction) {
-    this.pgTransactionId = pgTransaction.getExtTransactionId();
+  public void updateExtTransactionInfo(ExtPaymentTransaction extTransaction) {
+    this.pgTransactionId = extTransaction.getExtTransactionId();
     this.pgResponseCode =
-        StringUtils.truncate(pgTransaction.getExtResponseCode(), MAX_RESPONSE_CODE_LENGTH);
-    this.pgErrorCode = StringUtils.truncate(pgTransaction.getExtErrCode(), MAX_ERROR_CODE_LENGTH);
+        StringUtils.truncate(extTransaction.getExtResponseCode(), MAX_RESPONSE_CODE_LENGTH);
+    this.pgErrorCode = StringUtils.truncate(extTransaction.getExtErrCode(), MAX_ERROR_CODE_LENGTH);
     this.pgErrorMessage =
-        StringUtils.truncate(pgTransaction.getExtErrMessage(), MAX_ERROR_MSG_LENGTH);
+        StringUtils.truncate(extTransaction.getExtErrMessage(), MAX_ERROR_MSG_LENGTH);
     this.detailMessage =
-        StringUtils.truncate(pgTransaction.getExtOperationName(), MAX_DETAIL_MSG_LENGTH);
+        StringUtils.truncate(extTransaction.getExtOperation().name(), MAX_DETAIL_MSG_LENGTH);
 
-    this.status = pgTransaction.getDomainStatus();
+    this.status = extTransaction.getDomainStatus();
 
     // only when the transaction is completed
     if (isCompleted()) {
@@ -229,6 +228,10 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   public boolean isNotPointPay() {
     return this.payMethodType != PaymentMethodType.POINT
         || this.sequenceType != PaySequenceType.POINT;
+  }
+
+  public boolean isNotPgPay() {
+    return !this.payMethodType.isRequirePg() || this.sequenceType != PaySequenceType.PG_PAY;
   }
 
   public void ready() {

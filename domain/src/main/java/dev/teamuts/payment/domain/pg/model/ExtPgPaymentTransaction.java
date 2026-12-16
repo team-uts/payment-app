@@ -1,7 +1,8 @@
-package dev.teamuts.payment.domain.pg.model.sub;
+package dev.teamuts.payment.domain.pg.model;
 
-import dev.teamuts.payment.domain.common.external.ExtPaymentTransaction;
+import dev.teamuts.payment.domain.payment.constant.ExtOperationType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
+import dev.teamuts.payment.domain.payment.model.ExtPaymentTransaction;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.pg.constant.ExtOperationResultStatus;
 import java.util.Objects;
@@ -18,7 +19,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       String pgResponseCode,
       String pgErrCode,
       String pgErrMessage,
-      String pgOperationName,
+      ExtOperationType pgOperation,
       ExtOperationResultStatus resultStatus,
       PaymentTransactionStatus domainStatus) {
     super(
@@ -29,7 +30,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
         pgResponseCode,
         pgErrCode,
         pgErrMessage,
-        pgOperationName);
+        pgOperation);
   }
 
   public static ExtPgPaymentTransaction fromPg(
@@ -38,7 +39,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       String pgResponseCode,
       String errCode,
       String errMsg,
-      String pgOperationName,
+      ExtOperationType pgOperation,
       PaymentTransactionStatus domainStatus) {
 
     checkPgTransactionIdConsistency(transaction, pgTransactionId);
@@ -49,7 +50,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
-        .pgOperationName(pgOperationName)
+        .pgOperation(pgOperation)
         .resultStatus(ExtOperationResultStatus.SUCCEEDED)
         .domainStatus(domainStatus)
         .build();
@@ -61,16 +62,15 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       String pgResponseCode,
       String errCode,
       String errMsg,
-      String pgOperationName,
+      ExtOperationType pgOperation,
       PaymentTransactionStatus domainStatus) {
-
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
         .pgTransactionId(pgTransactionId)
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
-        .pgOperationName(pgOperationName)
+        .pgOperation(pgOperation)
         .resultStatus(ExtOperationResultStatus.SUCCEEDED)
         .domainStatus(domainStatus)
         .build();
@@ -81,14 +81,14 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       String pgResponseCode,
       String errCode,
       String errMsg,
-      String pgOperationName) {
+      ExtOperationType pgOperation) {
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
         .pgTransactionId(transaction.getPgTransactionId())
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
-        .pgOperationName(pgOperationName)
+        .pgOperation(pgOperation)
         .resultStatus(ExtOperationResultStatus.INVALID_REQUEST)
         .domainStatus(PaymentTransactionStatus.FAILED)
         .build();
@@ -99,14 +99,14 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       String pgResponseCode,
       String errCode,
       String errMsg,
-      String pgOperationName) {
+      ExtOperationType pgOperation) {
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
         .pgTransactionId(transaction.getPgTransactionId())
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
-        .pgOperationName(pgOperationName)
+        .pgOperation(pgOperation)
         .resultStatus(ExtOperationResultStatus.FAILED)
         .domainStatus(PaymentTransactionStatus.FAILED)
         .build();
@@ -117,14 +117,14 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       String pgResponseCode,
       String errCode,
       String errMsg,
-      String pgOperationName) {
+      ExtOperationType pgOperation) {
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
         .pgTransactionId(transaction.getPgTransactionId())
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
-        .pgOperationName(pgOperationName)
+        .pgOperation(pgOperation)
         .resultStatus(ExtOperationResultStatus.TIMEOUT)
         .domainStatus(PaymentTransactionStatus.PENDING)
         .build();

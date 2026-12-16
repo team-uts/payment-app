@@ -1,7 +1,5 @@
 package dev.teamuts.payment.infra.pg.adapter;
 
-import static dev.teamuts.payment.infra.pg.utils.StripeOperationExecutor.executeStripe;
-
 import com.stripe.StripeClient;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Customer;
@@ -23,6 +21,7 @@ import dev.teamuts.payment.infra.pg.constant.StripeOperationType;
 import dev.teamuts.payment.infra.pg.constant.StripePaymentMethodType;
 import dev.teamuts.payment.infra.pg.constant.StripeWebhookEventType;
 import dev.teamuts.payment.infra.pg.dto.StripeWebhookPayload;
+import dev.teamuts.payment.infra.pg.utils.StripeOperationExecutor;
 import dev.teamuts.payment.infra.pg.utils.StripeWebhookSecretManager;
 import dev.teamuts.payment.infra.pg.webhook.stripe.StripeWebhookEventMapperProvider;
 import dev.teamuts.shared.domain.annotation.InfraAdapter;
@@ -40,6 +39,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
   private final StripeClient stripeClient;
   private final StripeWebhookSecretManager webhookSecretManager;
   private final StripeWebhookEventMapperProvider webhookEventMapperProvider;
+  private final StripeOperationExecutor stripeExecutor;
 
   @Override
   public boolean supports(PgProviderType key) {
@@ -55,7 +55,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    */
   @Override
   public ExtPGAccountDto createNewAccount(Long memberId, String email) {
-    return executeStripe(
+    return stripeExecutor.execute(
         StripeOperationType.CREATE_CUSTOMER,
         operationType -> {
           CustomerCreateParams params =
@@ -85,7 +85,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    */
   @Override
   public ExtPGPaymentMethodOperationDto setupPaymentMethodRequest(PgAccount pgAccount) {
-    return executeStripe(
+    return stripeExecutor.execute(
         StripeOperationType.CREATE_SETUP_INTENT,
         operationType -> {
           // Parms: **Stripe Customer ID** (not AccountV2 ID)
@@ -126,7 +126,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
   @Override
   public ExtPGPaymentMethodDto retrievePGPaymentMethod(
       PgAccount pgAccount, String pgPaymentMethodId) {
-    return executeStripe(
+    return stripeExecutor.execute(
         StripeOperationType.RETRIEVE_PAYMENT_METHOD,
         operationType -> {
           PaymentMethod stripePaymentMethod =

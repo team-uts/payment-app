@@ -1,7 +1,5 @@
 package dev.teamuts.payment.infra.pg.adapter;
 
-import static dev.teamuts.payment.infra.pg.utils.StripeOperationExecutor.executeStripeHandlingException;
-
 import com.stripe.StripeClient;
 import com.stripe.model.PaymentIntent;
 import com.stripe.net.RequestOptions;
@@ -10,13 +8,14 @@ import com.stripe.param.PaymentIntentCreateParams.AutomaticPaymentMethods.AllowR
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
 import dev.teamuts.payment.infra.pg.constant.StripeCurrency;
 import dev.teamuts.payment.infra.pg.constant.StripeOperationType;
 import dev.teamuts.payment.infra.pg.constant.StripePaymentTransactionStatus;
 import dev.teamuts.payment.infra.pg.mapper.StripePayTransactionConverter;
+import dev.teamuts.payment.infra.pg.utils.StripeOperationExecutor;
 import dev.teamuts.shared.domain.annotation.InfraAdapter;
 import lombok.RequiredArgsConstructor;
 
@@ -27,6 +26,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
 
   private final StripeClient stripeClient;
   private final StripePayTransactionConverter stripePayTransactionConverter;
+  private final StripeOperationExecutor stripeExecutor;
 
   @Override
   public boolean supports(PgProviderType key) {
@@ -35,7 +35,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
 
   @Override
   public ExtPgPaymentTransaction retrievePGPaymentTransaction(PaymentTransaction transaction) {
-    return executeStripeHandlingException(
+    return stripeExecutor.execute(
         StripeOperationType.RETRIEVE_PAYMENT_INTENT,
         operationType -> {
           // retrieve PG tx by pgTransactionId
@@ -61,7 +61,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
   @Override
   public ExtPgPaymentTransaction createPGTransaction(
       PaymentTransaction transaction, PgAccount pgAccount, PaymentMethod paymentMethod) {
-    return executeStripeHandlingException(
+    return stripeExecutor.execute(
         StripeOperationType.CREATE_PAYMENT_INTENT,
         operationType -> {
           StripeCurrency currency = StripeCurrency.of(transaction.getAmount().getCurrency());
@@ -95,7 +95,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
 
   @Override
   public ExtPgPaymentTransaction confirmPayment(PaymentTransaction transaction) {
-    return executeStripeHandlingException(
+    return stripeExecutor.execute(
         StripeOperationType.CONFIRM_PAYMENT_INTENT,
         operationType -> {
           RequestOptions options =

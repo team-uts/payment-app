@@ -36,6 +36,10 @@ public enum PaymentTransactionStatus {
     return this == PaymentTransactionStatus.READY;
   }
 
+  public boolean isPending() {
+    return this == PaymentTransactionStatus.PENDING;
+  }
+
   public boolean isFailed() {
     return this == PaymentTransactionStatus.FAILED;
   }
