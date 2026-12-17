@@ -79,7 +79,7 @@ public class PaymentService {
   public void updatePaymentIfRequestChanged(
       Payment payment, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     // If the payment request is the same as the existing payment, no update is needed
-    if (paymentRequest.isSameWith(payment)) {
+    if (payment.isNotUpdatable() || paymentRequest.isSameWith(payment)) {
       return;
     }
 

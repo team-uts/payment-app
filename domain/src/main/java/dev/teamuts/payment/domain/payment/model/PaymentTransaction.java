@@ -21,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.experimental.Delegate;
+import org.jspecify.annotations.Nullable;
 
 @DomainModel
 @Getter
@@ -28,7 +29,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private final Long memberId;
   private final Long paymentId;
   private final Long orderId;
-  private Long payMethodId;
+  @Nullable private Long payMethodId;
   private PaymentMethodType payMethodType;
   private final AppServiceType serviceType;
   private final PaymentType paymentType;
@@ -230,8 +231,12 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         || this.sequenceType != PaySequenceType.POINT;
   }
 
+  public boolean isPgPay() {
+    return this.payMethodType.isRequirePg() && this.sequenceType == PaySequenceType.PG_PAY;
+  }
+
   public boolean isNotPgPay() {
-    return !this.payMethodType.isRequirePg() || this.sequenceType != PaySequenceType.PG_PAY;
+    return !isPgPay();
   }
 
   public void ready() {
@@ -261,6 +266,13 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     // assign the payment info to the transaction based on the sequence type
     switch (this.sequenceType) {
       case PG_PAY -> {
+        // if the transaction should be updated, reset the pgTransactionId to null.
+        if (payment.canUpdateExistingPgPayTransaction(this)) {
+          // pgTransactionId can be updated if only the transaction status is INIT
+          // because it could be confirmed after REDAY status.
+          this.pgTransactionId = null;
+        }
+
         this.payMethodId = payment.getPayMethodId();
         this.payMethodType = payment.getPayMethodType();
         this.pgProvider = payment.getPgProvider();

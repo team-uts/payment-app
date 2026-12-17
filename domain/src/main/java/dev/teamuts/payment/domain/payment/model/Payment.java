@@ -18,10 +18,12 @@ import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.experimental.Delegate;
+import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
 @DomainModel
@@ -37,10 +39,10 @@ public class Payment extends BaseIdentifiableModel<Long> {
   @Delegate(excludes = PaymentAmounts.AmountComparable.class)
   private PaymentAmounts amounts;
 
-  private Long payMethodId;
+  @Nullable private Long payMethodId;
   private PaymentMethodType payMethodType;
   private PgProviderType pgProvider;
-  private ZonedDateTime pgCompletedAt;
+  @Nullable private ZonedDateTime pgCompletedAt;
 
   @Getter(AccessLevel.NONE)
   private OutboxEvent outboxEvent;
@@ -58,10 +60,10 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentType paymentType,
       PaymentStatus status,
       PaymentAmounts amounts,
-      Long payMethodId,
+      @Nullable Long payMethodId,
       PaymentMethodType payMethodType,
       PgProviderType pgProvider,
-      ZonedDateTime pgCompletedAt,
+      @Nullable ZonedDateTime pgCompletedAt,
       OutboxEvent outboxEvent,
       PaymentTransactions transactions) {
     super(id, sourceType);
@@ -257,6 +259,10 @@ public class Payment extends BaseIdentifiableModel<Long> {
   public void updateFromPaymentRequest(PaymentRequest paymentRequest, PaymentMethod paymentMethod) {
     checkPersisted();
 
+    if (this.isNotUpdatable()) {
+      return;
+    }
+
     // if the payment method is not point type, check the persistence state.
     if (paymentMethod.isNotPointType()) {
       paymentMethod.checkPersisted();
@@ -301,5 +307,18 @@ public class Payment extends BaseIdentifiableModel<Long> {
 
     throw new IllegalStateException(
         "pgCompletedAt is not available for payment (id: " + this.getId() + ")");
+  }
+
+  public boolean canUpdateExistingPgPayTransaction(PaymentTransaction transaction) {
+    if (transaction.isNotPgPay()) {
+      return false;
+    }
+
+    return this.isUpdatable()
+        && Objects.equals(
+            this.payMethodId, transaction.getPayMethodId()) // includes null comparison
+        && this.payMethodType == transaction.getPayMethodType()
+        && this.pgProvider == transaction.getPgProvider()
+        && this.getPayAmount().equals(transaction.getAmount());
   }
 }

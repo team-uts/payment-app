@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Propagation;
 
 @Component
 @RequiredArgsConstructor
-public class PGPayTransactionProcessor implements PayTransactionProcessor {
+public class PgPayTransactionProcessor implements PayTransactionProcessor {
   private final PayTransactionHelperProcessor payTransactionHelperProcessor;
   private final PgAccountService pgAccountService;
   private final PaymentMethodService paymentMethodService;
@@ -52,7 +52,7 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
               // when the PG tx is not found (invalid_request), the PG tx will not be updated to DB
               payTransactionHelperProcessor.callExtPayApiWithConditionalSync(
                   tx,
-                  () -> pgService.retrievePGPaymentTransaction(tx),
+                  () -> pgService.retrievePgPaymentTransaction(tx),
                   ExtPgPaymentTransaction::isNotInvalidRequest);
             })
         // 2. Check if the transaction can continue processing PG pay.
@@ -64,7 +64,7 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
             tx -> {
               // 3-1. Retrieve PGAccount to create new PG tx
               PgAccount pgAccount =
-                  pgAccountService.getPGAccountByMemberId(tx.getMemberId(), tx.getPgProvider());
+                  pgAccountService.getPgAccountByMemberId(tx.getMemberId(), tx.getPgProvider());
 
               // 3-2. Retrieve PaymentMethod to create new PG tx
               PaymentMethod paymentMethod =
@@ -72,14 +72,14 @@ public class PGPayTransactionProcessor implements PayTransactionProcessor {
 
               // 3-3. Create new PG tx
               payTransactionHelperProcessor.callExtPayApiWithSync(
-                  tx, () -> pgService.createPGTransaction(transaction, pgAccount, paymentMethod));
+                  tx, () -> pgService.createPgTransaction(transaction, pgAccount, paymentMethod));
             })
         // 4. Only in case the PG tx can be confirmed, confirm it.
         .runIf(
             PaymentTransaction::canBeConfirmed,
             tx -> {
               payTransactionHelperProcessor.callExtPayApiWithSync(
-                  tx, () -> pgService.confirmPayment(tx));
+                  tx, () -> pgService.confirmPgTransaction(tx));
             });
   }
 }

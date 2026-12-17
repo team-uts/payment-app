@@ -21,7 +21,7 @@ public class PgAccountService {
     return pgAccountReaderPort.retrieveOneOrNullByUnique(memberId, pgProvider);
   }
 
-  public PgAccount getPGAccountByMemberId(Long memberId, PgProviderType pgProvider) {
+  public PgAccount getPgAccountByMemberId(Long memberId, PgProviderType pgProvider) {
     return pgAccountReaderPort.retrieveOneByUnique(memberId, pgProvider);
   }
 

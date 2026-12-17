@@ -9,7 +9,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PaymentTransactionStatus {
   INIT(false, true),
-  READY(false, true),
+  READY(false, false),
   PENDING(false, false), // should check first the PG transaction status from PG provider.
   ACTION_REQUIRED(false, false), // e.g., 3D authentication required (on banking app)
   COMPLETED(true, false),

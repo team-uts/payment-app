@@ -149,12 +149,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   }
 
   public void updatePayInfo(
+      String pgTransactionId,
       PaymentTransactionStatus status,
       Long payMethodId,
       PaymentMethodType payMethodType,
       PgProviderType pgProvider,
       BigDecimal amount,
       Currency currency) {
+    this.pgTransactionId = pgTransactionId;
     this.status = status;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;

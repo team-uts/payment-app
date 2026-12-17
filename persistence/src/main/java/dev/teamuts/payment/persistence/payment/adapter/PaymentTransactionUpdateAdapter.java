@@ -60,6 +60,7 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
     entity.updatePayInfo(
+        transaction.getPgTransactionId(),
         transaction.getStatus(),
         transaction.getPayMethodId(),
         transaction.getPayMethodType(),

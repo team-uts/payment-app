@@ -34,7 +34,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
   }
 
   @Override
-  public ExtPgPaymentTransaction retrievePGPaymentTransaction(PaymentTransaction transaction) {
+  public ExtPgPaymentTransaction retrievePgPaymentTransaction(PaymentTransaction transaction) {
     return stripeExecutor.execute(
         StripeOperationType.RETRIEVE_PAYMENT_INTENT,
         operationType -> {
@@ -59,7 +59,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
    *     It could be {@link StripePaymentTransactionStatus#REQUIRES_PAYMENT_METHOD}
    */
   @Override
-  public ExtPgPaymentTransaction createPGTransaction(
+  public ExtPgPaymentTransaction createPgTransaction(
       PaymentTransaction transaction, PgAccount pgAccount, PaymentMethod paymentMethod) {
     return stripeExecutor.execute(
         StripeOperationType.CREATE_PAYMENT_INTENT,
@@ -94,7 +94,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
   }
 
   @Override
-  public ExtPgPaymentTransaction confirmPayment(PaymentTransaction transaction) {
+  public ExtPgPaymentTransaction confirmPgTransaction(PaymentTransaction transaction) {
     return stripeExecutor.execute(
         StripeOperationType.CONFIRM_PAYMENT_INTENT,
         operationType -> {

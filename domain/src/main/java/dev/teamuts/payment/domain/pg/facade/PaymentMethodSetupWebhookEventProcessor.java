@@ -47,7 +47,7 @@ public class PaymentMethodSetupWebhookEventProcessor extends AbstractPGWebhookEv
 
     // Retrieve the PGAccount Information from DB using the memberId
     PgAccount pgAccount =
-        pgAccountService.getPGAccountByMemberId(event.getMemberId(), event.getPgProvider());
+        pgAccountService.getPgAccountByMemberId(event.getMemberId(), event.getPgProvider());
 
     // Retrieve the PG PaymentMethod Information from PG provider using the pgProviderToken
     // to get the necessary details to store a relevant Model (e.g., Card)

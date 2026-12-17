@@ -20,7 +20,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
   private static final String TEST_PG_TRANSACTION_ID_PREFIX = "TEST_PG_";
 
   @Override
-  public ExtPgPaymentTransaction retrievePGPaymentTransaction(PaymentTransaction transaction) {
+  public ExtPgPaymentTransaction retrievePgPaymentTransaction(PaymentTransaction transaction) {
     return ExtPgPaymentTransaction.fromPgTest(
         transaction,
         transaction.getPgTransactionId(),
@@ -32,7 +32,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
   }
 
   @Override
-  public ExtPgPaymentTransaction createPGTransaction(
+  public ExtPgPaymentTransaction createPgTransaction(
       PaymentTransaction transaction, PgAccount pgAccount, PaymentMethod paymentMethod) {
     return ExtPgPaymentTransaction.fromPgTest(
         transaction,
@@ -45,7 +45,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
   }
 
   @Override
-  public ExtPgPaymentTransaction confirmPayment(PaymentTransaction transaction) {
+  public ExtPgPaymentTransaction confirmPgTransaction(PaymentTransaction transaction) {
     return ExtPgPaymentTransaction.fromPgTest(
         transaction,
         TEST_PG_TRANSACTION_ID_PREFIX + UUID.randomUUID(),
