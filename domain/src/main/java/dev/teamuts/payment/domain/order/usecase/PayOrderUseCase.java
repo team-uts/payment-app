@@ -7,6 +7,7 @@ import dev.teamuts.payment.domain.order.dto.PayOrderCommand;
 import dev.teamuts.payment.domain.order.dto.PayOrderInfo;
 import dev.teamuts.payment.domain.order.facade.OrderFacade;
 import dev.teamuts.payment.domain.order.model.Order;
+import dev.teamuts.payment.domain.order.model.OrderRequest;
 import dev.teamuts.payment.domain.order.service.OrderService;
 import dev.teamuts.payment.domain.payment.facade.OrderPaymentFacade;
 import dev.teamuts.payment.domain.payment.model.Payments;
@@ -46,7 +47,7 @@ public class PayOrderUseCase {
   @AppTransactional(propagation = Propagation.NOT_SUPPORTED)
   public PayOrderInfo execute(Long memberId, PayOrderCommand command) {
     // Retrieve or Create new Order data (PAYMENT_PENDING)
-    Order order = orderService.getPaymentOrderOrCreateInit(memberId, command);
+    Order order = orderFacade.prepareOrderForPayment(memberId, OrderRequest.of(command));
 
     // Process Payment with Order
     Payments resultPayments =

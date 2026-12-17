@@ -14,6 +14,7 @@ import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.shared.data.AppObjectMapperConfig;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -26,6 +27,8 @@ class OutboxEventTest {
     Payment payment =
         PaymentFixtureFactory.createSingle(
             order.getId(), order.getMemberId(), PaymentStatus.COMPLETED, payAmount, pointAmount);
+    ZonedDateTime pgCompletedAt = ZonedDateTime.parse("2026-01-15T03:04:05Z");
+    payment.markPgCompletedAt(pgCompletedAt);
 
     OutboxEvent result = OutboxEvent.init(PaymentEventMessage.of(order, payment));
 
@@ -49,6 +52,8 @@ class OutboxEventTest {
     assertThat(payload.path("pay_method_type").asString())
         .isEqualTo(payment.getPayMethodType().name());
     assertThat(payload.path("pg_provider").asString()).isEqualTo(payment.getPgProvider().name());
+    assertThat(ZonedDateTime.parse(payload.path("pg_completed_at").asString()))
+        .isEqualTo(pgCompletedAt);
     assertThat(payload.has("transaction")).isFalse();
   }
 

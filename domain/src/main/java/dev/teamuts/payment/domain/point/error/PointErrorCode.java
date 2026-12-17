@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public enum PointErrorCode implements ErrorCode {
   NOT_AVAILABLE_POINT_USAGE("POINT-0101", HttpStatus.BAD_REQUEST),
+  NOT_AVAILABLE_POINT_TRANSACTION("POINT-0102", HttpStatus.BAD_REQUEST),
   ;
 
   private final String code;

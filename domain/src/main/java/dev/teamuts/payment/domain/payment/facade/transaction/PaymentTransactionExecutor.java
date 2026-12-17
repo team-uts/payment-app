@@ -1,7 +1,9 @@
-package dev.teamuts.payment.domain.payment.facade;
+package dev.teamuts.payment.domain.payment.facade.transaction;
 
 import dev.teamuts.payment.domain.payment.facade.pay.PayTransactionProcessorProvider;
+import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
+import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
 import dev.teamuts.payment.domain.payment.service.PaymentTransactionService;
 import dev.teamuts.payment.domain.pg.error.ExtPaymentApiException;
 import dev.teamuts.shared.data.annotation.AppTransactional;
@@ -16,6 +18,20 @@ import org.springframework.transaction.annotation.Propagation;
 public class PaymentTransactionExecutor {
   private final PayTransactionProcessorProvider payTxProcessorProvider;
   private final PaymentTransactionService paymentTransactionService;
+
+  @AppTransactional
+  public PaymentTransactions prepareTransactionsForPayment(Payment payment) {
+    // Retrieve or Create multiple PaymentTransaction (should have at least one INIT tx)
+    PaymentTransactions transactions =
+        paymentTransactionService.getTransactionsOrCreateInit(payment);
+
+    // sync the payment info to all transactions (in case of any changes in payment)
+    transactions.forEach(
+        transaction -> paymentTransactionService.updateIfChangedWithPayment(transaction, payment));
+
+    // filter out the discarded transactions.
+    return PaymentTransactions.ofOrEmpty(transactions.filterBy(PaymentTransaction::isNotDiscarded));
+  }
 
   @AppTransactional(propagation = Propagation.NOT_SUPPORTED)
   public void executeProcessing(PaymentTransaction transaction) {

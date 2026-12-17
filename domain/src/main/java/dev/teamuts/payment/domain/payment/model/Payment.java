@@ -27,10 +27,10 @@ import org.springframework.util.Assert;
 @DomainModel
 @Getter
 public class Payment extends BaseIdentifiableModel<Long> {
-  private Long orderId;
-  private Long memberId;
-  private AppServiceType serviceType;
-  private PaymentType paymentType;
+  private final Long orderId;
+  private final Long memberId;
+  private final AppServiceType serviceType;
+  private final PaymentType paymentType;
 
   @Delegate private PaymentStatus status;
 
@@ -254,14 +254,6 @@ public class Payment extends BaseIdentifiableModel<Long> {
     return this.outboxEvent.copy();
   }
 
-  public ZonedDateTime getPgCompletedAt() {
-    if (hasNoPayTransactions()) {
-      return null;
-    }
-
-    return this.transactions.getPgCompletedAtOrNull();
-  }
-
   public void updateFromPaymentRequest(PaymentRequest paymentRequest, PaymentMethod paymentMethod) {
     checkPersisted();
 
@@ -276,19 +268,38 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.pgProvider = paymentMethod.getPgProvider();
   }
 
-  public void processing() {
+  public void ready() {
     checkPersisted();
 
     if (this.status != PaymentStatus.INIT) {
       throw PaymentException.of(PaymentErrorCode.CANNOT_UPDATE_STATUS, this.getId());
     }
 
-    this.status = PaymentStatus.PROCESSING;
+    this.status = PaymentStatus.READY;
   }
 
   public void markPgCompletedAt(ZonedDateTime pgCompletedAt) {
     checkPersisted();
 
     this.pgCompletedAt = pgCompletedAt;
+  }
+
+  public ZonedDateTime resolvePgCompletedAt(ZonedDateTime defaultTime) {
+    if (this.pgCompletedAt != null) {
+      return this.pgCompletedAt;
+    }
+
+    if (this.transactions != null
+        && this.transactions.isNotEmpty()
+        && this.transactions.getPgCompletedAtOrNull() != null) {
+      return this.transactions.getPgCompletedAtOrNull();
+    }
+
+    if (defaultTime != null) {
+      return defaultTime;
+    }
+
+    throw new IllegalStateException(
+        "pgCompletedAt is not available for payment (id: " + this.getId() + ")");
   }
 }

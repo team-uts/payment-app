@@ -58,8 +58,13 @@ public class PaymentService {
   }
 
   @AppTransactional
-  public void readyForProcess(Payment payment) {
-    payment.processing();
+  public void readyForProcessing(Payment payment) {
+    if (payment.isNotInit()) {
+      return;
+    }
+
+    payment.ready();
+
     paymentUpdatePort.updateStatus(payment);
   }
 

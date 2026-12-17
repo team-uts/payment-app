@@ -33,12 +33,12 @@ class PaymentStatusRuleResolverTest {
             List.of(
                 Map.entry(PaySequenceType.PG_PAY, PaymentTransactionStatus.INIT),
                 Map.entry(PaySequenceType.POINT, PaymentTransactionStatus.INIT)),
-            PaymentStatus.PROCESSING),
+            PaymentStatus.READY),
         arguments(
             List.of(
                 Map.entry(PaySequenceType.PG_PAY, PaymentTransactionStatus.READY),
                 Map.entry(PaySequenceType.POINT, PaymentTransactionStatus.INIT)),
-            PaymentStatus.PROCESSING),
+            PaymentStatus.READY),
         arguments(
             List.of(
                 Map.entry(PaySequenceType.PG_PAY, PaymentTransactionStatus.CANCELED),

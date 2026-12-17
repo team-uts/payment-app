@@ -46,7 +46,7 @@ public class PaymentEventMessage extends BaseEventMessage {
         .currency(payment.getCurrency())
         .payMethodType(payment.getPayMethodType())
         .pgProvider(payment.getPgProvider())
-        .pgCompletedAt(payment.getPgCompletedAt())
+        .pgCompletedAt(payment.resolvePgCompletedAt(null))
         .build();
   }
 }

@@ -57,8 +57,7 @@ public class UserPointApiAdapter implements PointApiPort {
   }
 
   @Override
-  public ExtPointPaymentTransaction retrievePointTransaction(
-      PaymentTransaction payTransaction, String transactionType) {
+  public ExtPointPaymentTransaction retrievePointTransaction(PaymentTransaction payTransaction) {
     return extApiOperationExecutor
         .operation(PointOperationType.RETRIEVE_POINT_TRANSACTION)
         .call(() -> {

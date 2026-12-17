@@ -6,6 +6,8 @@ import dev.teamuts.payment.domain.order.error.OrderErrorCode;
 import dev.teamuts.payment.domain.order.error.OrderException;
 import dev.teamuts.payment.domain.order.model.Order;
 import dev.teamuts.payment.domain.order.service.OrderService;
+import dev.teamuts.payment.domain.payment.facade.payment.InitPaymentExecutor;
+import dev.teamuts.payment.domain.payment.facade.payment.ProcessPaymentExecutor;
 import dev.teamuts.payment.domain.payment.model.Payments;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentRequests;
 import dev.teamuts.payment.domain.payment.service.PaymentService;
@@ -20,7 +22,7 @@ import org.springframework.transaction.annotation.Propagation;
 @RequiredArgsConstructor
 public class OrderPaymentFacade {
   private final InitPaymentExecutor initPaymentExecutor;
-  private final PaymentProcessor paymentProcessor;
+  private final ProcessPaymentExecutor processPaymentExecutor;
   private final OrderService orderService;
   private final PaymentService paymentService;
   private final OutboxEventPublisher outboxEventPublisher;
@@ -43,11 +45,10 @@ public class OrderPaymentFacade {
     // Retrieve or Create Payment (PROCESSING)
     Payments payments = initPaymentExecutor.getPaymentsOrCreateInit(order, paymentRequests);
 
-    // Prepare Order for Payment process
-    orderService.prepareForPayment(order, payments);
+    orderService.prepareForPayment(order);
 
     // Process each payment
-    payments.processEachPayment(paymentProcessor::processPayment);
+    payments.processEachPayment(processPaymentExecutor::executePayment);
 
     return payments;
   }

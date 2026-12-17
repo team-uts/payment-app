@@ -57,7 +57,7 @@ public class Payments extends BaseIdentifiableModelCollection<Long, Payment> {
    * not completed payment.<br>
    * <br>
    * e.g., {@link PaymentStatus#COMPLETED}<br>
-   * > {@link PaymentStatus#PROCESSING}<br>
+   * > {@link PaymentStatus#READY}<br>
    * > {@link PaymentStatus#FAILED}<br>
    * = {@link OrderStatus#PAYMENT_PENDING}<br>
    */
@@ -84,8 +84,8 @@ public class Payments extends BaseIdentifiableModelCollection<Long, Payment> {
 
     // Only for the first payment status
     return switch (sortedPayments.get(firstNotCompletedIndex).getStatus()) {
-      case PaymentStatus.INIT -> OrderStatus.INIT;
-      case PaymentStatus.PROCESSING, PaymentStatus.PENDING -> OrderStatus.PAYMENT_PENDING;
+      case PaymentStatus.INIT, PaymentStatus.READY -> OrderStatus.CREATED;
+      case PaymentStatus.PENDING -> OrderStatus.PAYMENT_PENDING;
       case PaymentStatus.FAILED -> OrderStatus.FAILED;
       case PaymentStatus.CANCELED -> OrderStatus.CANCELED;
       case PaymentStatus.COMPLETED ->

@@ -20,8 +20,7 @@ public class PaymentTransactionService {
 
   @AppTransactional
   public PaymentTransactions getTransactionsOrCreateInit(Payment payment) {
-    PaymentTransactions transactions =
-        paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
+    PaymentTransactions transactions = getTransactionsOrEmptyIncludingMissing(payment);
 
     // If transactions already exist, return them without creating new INIT txs
     if (transactions.isNotEmpty()) {
@@ -33,11 +32,6 @@ public class PaymentTransactionService {
 
     // Store all new txs
     return paymentTransactionStorePort.storeAll(newTransactions);
-  }
-
-  @AppTransactional
-  public PaymentTransactions getTransactions(Payment payment) {
-    return paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
   }
 
   @AppTransactional
@@ -60,5 +54,38 @@ public class PaymentTransactionService {
     transaction.ready();
 
     paymentTransactionUpdatePort.updateStatus(transaction);
+  }
+
+  @AppTransactional
+  public void updateIfChangedWithPayment(PaymentTransaction transaction, Payment payment) {
+    if (transaction.isNotUpdatable()) {
+      return;
+    }
+
+    transaction.updateWithPayment(payment);
+
+    paymentTransactionUpdatePort.updatePayInfo(transaction);
+  }
+
+  private PaymentTransactions getTransactionsOrEmptyIncludingMissing(Payment payment) {
+    PaymentTransactions transactions =
+        paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
+
+    if (transactions.isEmpty()) {
+      return transactions;
+    }
+
+    // Create an INIT missing txs from payment
+    PaymentTransactions missingTransactions = transactions.initMissingTransactions(payment);
+
+    if (missingTransactions.isEmpty()) {
+      return transactions;
+    }
+
+    // Store all new txs
+    PaymentTransactions storedMissingTransactions =
+        paymentTransactionStorePort.storeAll(missingTransactions);
+
+    return transactions.merge(storedMissingTransactions);
   }
 }

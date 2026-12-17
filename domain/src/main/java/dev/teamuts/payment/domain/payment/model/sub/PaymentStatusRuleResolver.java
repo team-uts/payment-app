@@ -19,14 +19,15 @@ import java.util.stream.IntStream;
  *
  * <pre>
  * Cases: transaction statuses to payment status
- * 1. ({@code FAILED},          {@code INIT})             >> {@code FAILED}     nothing taken yet - the whole payment failed
- * 2. ({@code PENDING},         {@code INIT})             >> {@code PENDING}    PG result unknown (e.g. PG timeout)
- * 3. ({@code ACTION_REQUIRED}, {@code INIT})             >> {@code PENDING}    waiting on the payer (e.g. 3DS)
- * 4. ({@code COMPLETED},       {@code FAILED})           >> {@code PENDING}    partially taken - need to retry
- * 5. ({@code COMPLETED},       {@code PENDING})          >> {@code PENDING}    partially taken - need to retry
- * 6. ({@code COMPLETED},       {@code ACTION_REQUIRED})  >> {@code PENDING}    partially taken - need to retry
- * 7. ({@code COMPLETED},       {@code COMPLETED})        >> {@code COMPLETED}  all done
- * 8. ({@code COMPLETED},       {@code CANCELED})         >> NOT ALLOWED
+ * 1. ({@code FAILED},                  > {@code INIT})             >> {@code FAILED}     nothing taken yet - the whole payment failed
+ * 2. ({@code PENDING},                 > {@code INIT})             >> {@code PENDING}    PG result unknown (e.g. PG timeout)
+ * 3. ({@code ACTION_REQUIRED},         > {@code INIT})             >> {@code PENDING}    waiting on the payer (e.g. 3DS)
+ * 4. ({@code COMPLETED},               > {@code FAILED})           >> {@code PENDING}    partially taken - need to retry
+ * 5. ({@code COMPLETED},               > {@code PENDING})          >> {@code PENDING}    partially taken - need to retry
+ * 6. ({@code COMPLETED},               > {@code ACTION_REQUIRED})  >> {@code PENDING}    partially taken - need to retry
+ * 7. ({@code COMPLETED},               > {@code COMPLETED})        >> {@code COMPLETED}  all done
+ * 8. ({@code COMPLETED},               > {@code CANCELED})         >> NOT ALLOWED
+ * 9. ({@code READY} or {@code INIT},   > {@code INIT})             >> {@code PROCESSING}  first step not yet done
  * </pre>
  *
  * <p>The ({@code COMPLETED}, {@code NON_COMPLETED}) cases should be figured out and processed again
@@ -34,7 +35,7 @@ import java.util.stream.IntStream;
  * discrepancies with other steps. (e.g., PG payment done, but point payment failed.)
  *
  * <p>Anything else - no transaction at all, or a current step still INIT / READY - means the
- * payment is simply still running, so it stays {@link PaymentStatus#PROCESSING}.
+ * payment is simply still running, so it stays {@link PaymentStatus#READY}.
  *
  * <p>Constraints: After the tx which is not COMPLETED, all the following txs must be INIT status.
  */
@@ -70,11 +71,12 @@ public class PaymentStatusRuleResolver {
 
     // the first step has not been done yet - the first step alone decides.
     return switch (transactions.get(currentNonCompletedIndex).getStatus()) {
-      case INIT, READY -> PaymentStatus.PROCESSING;
+      case INIT, READY -> PaymentStatus.READY;
       case PENDING, ACTION_REQUIRED -> PaymentStatus.PENDING;
       case FAILED -> PaymentStatus.FAILED;
       case CANCELED -> PaymentStatus.CANCELED;
-      case COMPLETED -> throw new IllegalStateException("The current step must not be COMPLETED");
+      case COMPLETED, DISCARDED ->
+          throw new IllegalStateException("The current step must not be COMPLETED or DISCARDED");
     };
   }
 

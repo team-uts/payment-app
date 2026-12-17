@@ -25,13 +25,13 @@ import lombok.experimental.Delegate;
 @DomainModel
 @Getter
 public class PaymentTransaction extends BaseIdentifiableModel<Long> {
-  private Long memberId;
-  private Long paymentId;
-  private Long orderId;
+  private final Long memberId;
+  private final Long paymentId;
+  private final Long orderId;
   private Long payMethodId;
   private PaymentMethodType payMethodType;
-  private AppServiceType serviceType;
-  private PaymentType paymentType;
+  private final AppServiceType serviceType;
+  private final PaymentType paymentType;
   private Money amount;
   private PgProviderType pgProvider;
   private String pgTransactionId;
@@ -41,7 +41,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private String pgErrorMessage;
   private String detailMessage;
   @Delegate private PaymentTransactionStatus status;
-  private PaySequenceType sequenceType;
+  private final PaySequenceType sequenceType;
 
   public static final int MAX_RESPONSE_CODE_LENGTH = 255;
   public static final int MAX_ERROR_CODE_LENGTH = 255;
@@ -122,8 +122,8 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .memberId(payment.getMemberId())
         .paymentId(payment.getId())
         .orderId(payment.getOrderId())
-        .payMethodId(payment.getPayMethodId())
-        .payMethodType(payment.getPayMethodType())
+        .payMethodId(null) // POINT > payMethodId = null
+        .payMethodType(PaymentMethodType.POINT)
         .serviceType(payment.getServiceType())
         .paymentType(payment.getPaymentType())
         .amount(Money.fromPoint(payment.getPointAmount()))
@@ -244,5 +244,31 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
 
   public boolean notMarkedCompleted() {
     return isNotCompleted() || this.pgCompletedAt == null;
+  }
+
+  public void updateWithPayment(Payment payment) {
+    // it has its own status which can be reconciled.
+    if (this.status.isNotUpdatable()) {
+      return;
+    }
+
+    // if this tx is not applicable to the payment, discard it.
+    if (this.sequenceType.isNotApplicableTo(payment)) {
+      this.status = PaymentTransactionStatus.DISCARDED;
+      return;
+    }
+
+    // assign the payment info to the transaction based on the sequence type
+    switch (this.sequenceType) {
+      case PG_PAY -> {
+        this.payMethodId = payment.getPayMethodId();
+        this.payMethodType = payment.getPayMethodType();
+        this.pgProvider = payment.getPgProvider();
+        this.amount = payment.getPayAmount();
+      }
+      case POINT -> {
+        this.amount = Money.fromPoint(payment.getPointAmount());
+      }
+    }
   }
 }

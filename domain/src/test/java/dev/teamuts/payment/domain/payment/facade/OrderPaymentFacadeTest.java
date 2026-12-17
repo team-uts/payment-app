@@ -3,7 +3,6 @@ package dev.teamuts.payment.domain.payment.facade;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -29,6 +28,9 @@ import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.error.PaymentErrorCode;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
+import dev.teamuts.payment.domain.payment.facade.payment.InitPaymentExecutor;
+import dev.teamuts.payment.domain.payment.facade.payment.ProcessPaymentExecutor;
+import dev.teamuts.payment.domain.payment.facade.transaction.PaymentTransactionExecutor;
 import dev.teamuts.payment.domain.payment.factory.PaymentFixtureFactory;
 import dev.teamuts.payment.domain.payment.factory.PaymentTransactionFixtureFactory;
 import dev.teamuts.payment.domain.payment.model.Payment;
@@ -37,7 +39,6 @@ import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
 import dev.teamuts.payment.domain.payment.model.Payments;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentRequests;
 import dev.teamuts.payment.domain.payment.service.PaymentService;
-import dev.teamuts.payment.domain.payment.service.PaymentTransactionService;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.model.Money;
 import dev.teamuts.shared.domain.model.Point;
@@ -54,7 +55,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class OrderPaymentFacadeTest {
@@ -65,9 +65,9 @@ class OrderPaymentFacadeTest {
   private static final Long PAY_METHOD_ID = 1_000L;
 
   @Mock private InitPaymentExecutor initPaymentExecutor;
+  @Mock private ProcessPaymentExecutor processPaymentExecutor;
   @Mock private PaymentTransactionExecutor paymentTransactionExecutor;
   @Mock private OrderService orderService;
-  @Mock private PaymentTransactionService paymentTransactionService;
   @Mock private PaymentService paymentService;
   @Mock private OutboxEventPublisher outboxEventPublisher;
 
@@ -76,12 +76,10 @@ class OrderPaymentFacadeTest {
 
   @BeforeEach
   void setup() {
-    PaymentProcessor paymentProcessor =
-        new PaymentProcessor(paymentTransactionExecutor, paymentTransactionService, paymentService);
     orderPaymentFacade =
         new OrderPaymentFacade(
             initPaymentExecutor,
-            paymentProcessor,
+            processPaymentExecutor,
             orderService,
             paymentService,
             outboxEventPublisher);
@@ -97,69 +95,41 @@ class OrderPaymentFacadeTest {
     paymentRequests = PaymentRequests.createSingleCustomerRequest(command);
   }
 
-  @Test
-  @DisplayName("processes every step in sequence and returns the processed payments")
-  void processPaymentExecutesEachStepInOrder() {
-    Order givenOrder = OrderFixtureFactory.createSingle(OrderStatus.INIT);
-    Payment givenPayment =
-        paymentFor(givenOrder, PaymentStatus.INIT, TOTAL_AMOUNT, BigDecimal.ZERO);
-    PaymentTransaction givenTransaction =
-        transactionFor(givenPayment, PaymentTransactionStatus.INIT, PaySequenceType.PG_PAY);
-    PaymentTransactions transactions = PaymentTransactions.of(List.of(givenTransaction));
-    Payments givenPayments = Payments.of(List.of(givenPayment));
+  @ParameterizedTest
+  @EnumSource(
+      value = OrderStatus.class,
+      names = {"INIT", "CREATED", "PAYMENT_PENDING"})
+  @DisplayName("initializes payments before processing and stops at an incomplete payment")
+  void processesPaymentsInOrder(OrderStatus status) {
+    Order order = OrderFixtureFactory.createSingle(status);
+    Payment first = paymentFor(order, PaymentStatus.COMPLETED, TOTAL_AMOUNT, BigDecimal.ZERO);
+    Payment second =
+        PaymentFixtureFactory.createSingle(
+            11L,
+            order.getId(),
+            order.getMemberId(),
+            PaymentStatus.INIT,
+            BigDecimal.ZERO,
+            POINT_AMOUNT);
+    Payment third =
+        PaymentFixtureFactory.createSingle(
+            12L,
+            order.getId(),
+            order.getMemberId(),
+            PaymentStatus.INIT,
+            TOTAL_AMOUNT,
+            BigDecimal.ZERO);
+    Payments payments = Payments.of(List.of(first, second, third));
+    when(initPaymentExecutor.getPaymentsOrCreateInit(order, paymentRequests)).thenReturn(payments);
 
-    when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
-        .thenReturn(givenPayments);
-    when(paymentTransactionService.getTransactionsOrCreateInit(givenPayment))
-        .thenReturn(transactions);
-    doAnswer(
-            invocation -> {
-              givenPayment.processing();
+    assertThat(orderPaymentFacade.processPayOrder(order, paymentRequests)).isSameAs(payments);
 
-              return null;
-            })
-        .when(paymentService)
-        .readyForProcess(givenPayment);
-    doAnswer(
-            invocation -> {
-              assertThat(givenPayment.getStatus()).isEqualTo(PaymentStatus.PROCESSING);
-              ReflectionTestUtils.setField(
-                  givenTransaction, "status", PaymentTransactionStatus.COMPLETED);
-
-              return null;
-            })
-        .when(paymentTransactionExecutor)
-        .executeProcessing(givenTransaction);
-
-    doAnswer(
-            invocation -> {
-              givenPayment.integrateTransactions(transactions);
-
-              return null;
-            })
-        .when(paymentService)
-        .integrateTransactions(givenPayment, transactions);
-
-    Payments result = orderPaymentFacade.processPayOrder(givenOrder, paymentRequests);
-
-    assertThat(result).isSameAs(givenPayments);
-    assertThat(givenPayment.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
-
-    InOrder inOrder =
-        inOrder(
-            initPaymentExecutor,
-            orderService,
-            paymentTransactionService,
-            paymentTransactionExecutor,
-            paymentService);
-
-    inOrder.verify(initPaymentExecutor).getPaymentsOrCreateInit(givenOrder, paymentRequests);
-    inOrder.verify(orderService).prepareForPayment(givenOrder, givenPayments);
-    inOrder.verify(paymentTransactionService).getTransactionsOrCreateInit(givenPayment);
-    inOrder.verify(paymentService).readyForProcess(givenPayment);
-    inOrder.verify(paymentTransactionExecutor).executeProcessing(givenTransaction);
-    inOrder.verify(paymentService).integrateTransactions(givenPayment, transactions);
-    inOrder.verifyNoMoreInteractions();
+    InOrder calls = inOrder(initPaymentExecutor, orderService, processPaymentExecutor);
+    calls.verify(initPaymentExecutor).getPaymentsOrCreateInit(order, paymentRequests);
+    calls.verify(orderService).prepareForPayment(order);
+    calls.verify(processPaymentExecutor).executePayment(first);
+    calls.verify(processPaymentExecutor).executePayment(second);
+    verify(processPaymentExecutor, never()).executePayment(third);
   }
 
   @Test
@@ -177,18 +147,11 @@ class OrderPaymentFacadeTest {
     PaymentTransactions transactions =
         PaymentTransactions.of(List.of(givenPayTransaction, givenPointTransaction));
 
-    when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
-        .thenReturn(Payments.of(List.of(givenPayment)));
-    when(paymentTransactionService.getTransactionsOrCreateInit(givenPayment))
-        .thenReturn(transactions);
-
-    orderPaymentFacade.processPayOrder(givenOrder, paymentRequests);
+    transactions.processInSequence(paymentTransactionExecutor::executeProcessing);
 
     InOrder inOrder = inOrder(paymentTransactionExecutor);
     inOrder.verify(paymentTransactionExecutor).executeProcessing(givenPayTransaction);
     inOrder.verify(paymentTransactionExecutor).executeProcessing(givenPointTransaction);
-
-    verify(paymentService).integrateTransactions(givenPayment, transactions);
   }
 
   @Test
@@ -206,17 +169,10 @@ class OrderPaymentFacadeTest {
     PaymentTransactions transactions =
         PaymentTransactions.of(List.of(givenPayTransaction, givenPointTransaction));
 
-    when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
-        .thenReturn(Payments.of(List.of(givenPayment)));
-    when(paymentTransactionService.getTransactionsOrCreateInit(givenPayment))
-        .thenReturn(transactions);
-
-    orderPaymentFacade.processPayOrder(givenOrder, paymentRequests);
+    transactions.processInSequence(paymentTransactionExecutor::executeProcessing);
 
     verify(paymentTransactionExecutor).executeProcessing(givenPayTransaction);
     verify(paymentTransactionExecutor, never()).executeProcessing(givenPointTransaction);
-
-    verify(paymentService).integrateTransactions(givenPayment, transactions);
   }
 
   @Test
@@ -225,20 +181,15 @@ class OrderPaymentFacadeTest {
     Order givenOrder = OrderFixtureFactory.createSingle(OrderStatus.PAYMENT_PENDING);
     Payment givenPayment =
         paymentFor(givenOrder, PaymentStatus.INIT, BigDecimal.ZERO, POINT_AMOUNT);
-    PaymentTransaction pointTransaction =
-        transactionFor(givenPayment, PaymentTransactionStatus.COMPLETED, PaySequenceType.POINT);
-    PaymentTransactions transactions = PaymentTransactions.of(List.of(pointTransaction));
     Payments givenPayments = Payments.of(List.of(givenPayment));
 
     when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
         .thenReturn(givenPayments);
-    when(paymentTransactionService.getTransactionsOrCreateInit(givenPayment))
-        .thenReturn(transactions);
 
     Payments result = orderPaymentFacade.processPayOrder(givenOrder, paymentRequests);
 
     assertThat(result).isSameAs(givenPayments);
-    verify(paymentTransactionExecutor).executeProcessing(pointTransaction);
+    verify(processPaymentExecutor).executePayment(givenPayment);
   }
 
   @ParameterizedTest
@@ -253,12 +204,7 @@ class OrderPaymentFacadeTest {
         .isInstanceOf(OrderException.class)
         .hasMessageContaining(OrderErrorCode.CANNOT_PAY_PROCESS.name());
 
-    verifyNoInteractions(
-        initPaymentExecutor,
-        orderService,
-        paymentTransactionService,
-        paymentTransactionExecutor,
-        paymentService);
+    verifyNoInteractions(initPaymentExecutor, orderService, processPaymentExecutor, paymentService);
   }
 
   @ParameterizedTest
@@ -270,16 +216,11 @@ class OrderPaymentFacadeTest {
     Order givenOrder = OrderFixtureFactory.createSingle(OrderStatus.PAYMENT_PENDING);
     Payment givenPayment = paymentFor(givenOrder, finalStatus, TOTAL_AMOUNT, BigDecimal.ZERO);
 
-    Payments givenPayments = Payments.of(List.of(givenPayment));
-    when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
-        .thenReturn(givenPayments);
+    new ProcessPaymentExecutor(paymentTransactionExecutor, paymentService)
+        .executePayment(givenPayment);
 
-    Payments result = orderPaymentFacade.processPayOrder(givenOrder, paymentRequests);
-
-    assertThat(result).isSameAs(givenPayments);
     assertThat(givenPayment.getStatus()).isEqualTo(finalStatus);
-    verify(orderService).prepareForPayment(givenOrder, givenPayments);
-    verifyNoInteractions(paymentTransactionService, paymentTransactionExecutor, paymentService);
+    verifyNoInteractions(paymentTransactionExecutor, paymentService);
   }
 
   @Test
@@ -289,37 +230,59 @@ class OrderPaymentFacadeTest {
     Payment givenPayment =
         paymentFor(givenOrder, PaymentStatus.INIT, BigDecimal.ZERO, BigDecimal.ZERO);
 
-    Payments givenPayments = Payments.of(List.of(givenPayment));
-    when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
-        .thenReturn(givenPayments);
+    ProcessPaymentExecutor executor =
+        new ProcessPaymentExecutor(paymentTransactionExecutor, paymentService);
 
-    assertThatThrownBy(() -> orderPaymentFacade.processPayOrder(givenOrder, paymentRequests))
+    assertThatThrownBy(() -> executor.executePayment(givenPayment))
         .isInstanceOf(PaymentException.class)
         .hasMessageContaining(PaymentErrorCode.CANNOT_PROCESS_PAY_TX.name());
 
-    verify(orderService).prepareForPayment(givenOrder, givenPayments);
-    verifyNoInteractions(paymentTransactionService, paymentTransactionExecutor, paymentService);
+    verifyNoInteractions(paymentTransactionExecutor, paymentService);
   }
 
   @Test
-  @DisplayName("does not process any transaction when preparing the order fails")
-  void processPaymentStopsWhenPrepareForPaymentFails() {
-    Order givenOrder = OrderFixtureFactory.createSingle(OrderStatus.INIT);
-    Payment givenPayment =
-        paymentFor(givenOrder, PaymentStatus.INIT, TOTAL_AMOUNT, BigDecimal.ZERO);
+  @DisplayName("propagates transaction preparation failures before marking the payment ready")
+  void stopsWhenTransactionPreparationFails() {
+    Order order = OrderFixtureFactory.createSingle(OrderStatus.CREATED);
+    Payment payment = paymentFor(order, PaymentStatus.INIT, TOTAL_AMOUNT, BigDecimal.ZERO);
+    ProcessPaymentExecutor executor =
+        new ProcessPaymentExecutor(paymentTransactionExecutor, paymentService);
+    RuntimeException failure = new RuntimeException("Transaction preparation failed");
+    when(paymentTransactionExecutor.prepareTransactionsForPayment(payment)).thenThrow(failure);
 
-    Payments givenPayments = Payments.of(List.of(givenPayment));
-    when(initPaymentExecutor.getPaymentsOrCreateInit(givenOrder, paymentRequests))
-        .thenReturn(givenPayments);
-    doThrow(new RuntimeException("givenOrder status conflict"))
-        .when(orderService)
-        .prepareForPayment(givenOrder, givenPayments);
+    assertThatThrownBy(() -> executor.executePayment(payment)).isSameAs(failure);
 
-    assertThatThrownBy(() -> orderPaymentFacade.processPayOrder(givenOrder, paymentRequests))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessage("givenOrder status conflict");
+    assertThat(payment.getStatus()).isEqualTo(PaymentStatus.INIT);
+    verifyNoInteractions(paymentService);
+  }
 
-    verifyNoInteractions(paymentTransactionService, paymentTransactionExecutor, paymentService);
+  @Test
+  @DisplayName("does not process payments when initialization fails")
+  void stopsWhenPaymentInitializationFails() {
+    Order order = OrderFixtureFactory.createSingle(OrderStatus.INIT);
+    RuntimeException failure = new RuntimeException("Payment initialization failed");
+    when(initPaymentExecutor.getPaymentsOrCreateInit(order, paymentRequests)).thenThrow(failure);
+
+    assertThatThrownBy(() -> orderPaymentFacade.processPayOrder(order, paymentRequests))
+        .isSameAs(failure);
+
+    verifyNoInteractions(processPaymentExecutor, orderService, paymentService);
+  }
+
+  @Test
+  @DisplayName("stops before processing payments when order preparation fails")
+  void stopsWhenOrderPreparationFails() {
+    Order order = OrderFixtureFactory.createSingle(OrderStatus.CREATED);
+    Payment payment = paymentFor(order, PaymentStatus.INIT, TOTAL_AMOUNT, BigDecimal.ZERO);
+    when(initPaymentExecutor.getPaymentsOrCreateInit(order, paymentRequests))
+        .thenReturn(Payments.of(List.of(payment)));
+    RuntimeException failure = new RuntimeException("Order preparation failed");
+    doThrow(failure).when(orderService).prepareForPayment(order);
+
+    assertThatThrownBy(() -> orderPaymentFacade.processPayOrder(order, paymentRequests))
+        .isSameAs(failure);
+
+    verifyNoInteractions(processPaymentExecutor);
   }
 
   @ParameterizedTest

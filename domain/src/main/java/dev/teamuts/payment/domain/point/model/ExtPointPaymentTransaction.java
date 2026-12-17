@@ -57,7 +57,7 @@ public class ExtPointPaymentTransaction extends ExtPaymentTransaction {
     // then it should be requested again.
     return ExtPointPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pointTransactionId(null)
+        .pointTransactionId(transaction.getPgTransactionId())
         .resultStatus(ExtOperationResultStatus.INVALID_REQUEST)
         .domainStatus(
             transaction.isPending() ? PaymentTransactionStatus.READY : transaction.getStatus())

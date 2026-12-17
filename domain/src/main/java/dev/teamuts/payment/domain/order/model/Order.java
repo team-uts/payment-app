@@ -3,7 +3,6 @@ package dev.teamuts.payment.domain.order.model;
 import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.order.constant.AppServiceType;
 import dev.teamuts.payment.domain.order.constant.OrderStatus;
-import dev.teamuts.payment.domain.order.dto.PayOrderCommand;
 import dev.teamuts.payment.domain.order.error.OrderErrorCode;
 import dev.teamuts.payment.domain.order.error.OrderException;
 import dev.teamuts.payment.domain.payment.model.Payment;
@@ -25,9 +24,8 @@ import lombok.experimental.Delegate;
 @DomainModel
 @Getter
 public class Order extends BaseIdentifiableModel<Long> {
-  private String extOrderNum;
-  private AppServiceType serviceType;
-  private Long memberId;
+  @Delegate private final ExternalOrderKey externalOrderKey;
+  private final Long memberId;
   private Money amount;
   @Delegate private OrderStatus status;
 
@@ -38,28 +36,25 @@ public class Order extends BaseIdentifiableModel<Long> {
   public Order(
       @Builder.ObtainVia(method = "getId") Long id,
       @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
-      String extOrderNum,
-      AppServiceType serviceType,
+      ExternalOrderKey externalOrderKey,
       Long memberId,
       Money amount,
       OrderStatus status,
       Payments payments) {
     super(id, sourceType);
-    this.extOrderNum = extOrderNum;
-    this.serviceType = serviceType;
+    this.externalOrderKey = externalOrderKey;
     this.memberId = memberId;
     this.amount = amount;
     this.status = status;
     this.payments = payments;
   }
 
-  public static Order init(Long memberId, PayOrderCommand command) {
+  public static Order init(Long memberId, OrderRequest orderRequest) {
     return Order.builder()
         .sourceType(ModelSourceType.LOGIC)
         .memberId(memberId)
-        .extOrderNum(command.extOrderNum())
-        .serviceType(command.serviceType())
-        .amount(command.totalAmount())
+        .externalOrderKey(orderRequest.getExternalOrderKey())
+        .amount(orderRequest.getTotalAmount())
         .status(OrderStatus.INIT)
         .payments(Payments.empty())
         .build();
@@ -76,8 +71,7 @@ public class Order extends BaseIdentifiableModel<Long> {
     return Order.builder()
         .id(id)
         .sourceType(ModelSourceType.DATABASE)
-        .extOrderNum(extOrderNum)
-        .serviceType(serviceType)
+        .externalOrderKey(ExternalOrderKey.of(extOrderNum, serviceType))
         .memberId(memberId)
         .amount(Money.of(amount, currency))
         .status(status)
@@ -127,14 +121,14 @@ public class Order extends BaseIdentifiableModel<Long> {
     return this.amount.minus(amount);
   }
 
-  public void paymentPending() {
+  public void created() {
     this.checkPersisted();
 
     if (this.status != OrderStatus.INIT) {
       throw OrderException.of(OrderErrorCode.STATUS_MUST_BE_INIT, this.getId(), this.status);
     }
 
-    this.status = OrderStatus.PAYMENT_PENDING;
+    this.status = OrderStatus.CREATED;
   }
 
   public void applyNewPayments(Payments payments) {
@@ -190,12 +184,14 @@ public class Order extends BaseIdentifiableModel<Long> {
     payments.processOutboxEventForEachPayment(consumer);
   }
 
-  public void updateAmountIfChanged(Money totalAmount) {
+  public void updateIfChanged(OrderRequest orderRequest) {
     checkPersisted();
 
-    if (isNotInit()) {
+    if (cannotUpdateOrder()) {
       return;
     }
+
+    Money totalAmount = orderRequest.getTotalAmount();
 
     if (amount.isNotEqual(totalAmount)) {
       this.amount = totalAmount;

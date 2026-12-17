@@ -43,6 +43,10 @@ public enum PaySequenceType {
     return checkApplicable.test(payment);
   }
 
+  public boolean isNotApplicableTo(Payment payment) {
+    return !isApplicableTo(payment);
+  }
+
   public PaymentTransaction initTransaction(Payment payment) {
     return initializer.apply(payment);
   }

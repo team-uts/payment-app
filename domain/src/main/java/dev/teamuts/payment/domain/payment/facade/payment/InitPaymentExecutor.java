@@ -1,4 +1,4 @@
-package dev.teamuts.payment.domain.payment.facade;
+package dev.teamuts.payment.domain.payment.facade.payment;
 
 import dev.teamuts.payment.domain.order.model.Order;
 import dev.teamuts.payment.domain.payment.model.Payment;
@@ -75,7 +75,7 @@ public class InitPaymentExecutor {
    */
   private void afterPaymentCreation(
       Order order, Payment payment, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
-    if (order.isInit() && payment.isInit()) {
+    if (order.isUpdatable() && payment.isUpdatable()) {
       // when the paymentRequest is changed after the payment was created,
       // update the payment with the new paymentRequest and the actual paymentMethod.
       paymentService.updatePaymentIfRequestChanged(payment, paymentMethod, paymentRequest);

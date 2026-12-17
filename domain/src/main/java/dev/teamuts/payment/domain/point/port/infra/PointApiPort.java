@@ -11,6 +11,5 @@ public interface PointApiPort {
   ExtPointPaymentTransaction redeemPointsForPayment(
       PaymentTransaction transaction, ZonedDateTime pgTransactedAt);
 
-  ExtPointPaymentTransaction retrievePointTransaction(
-      PaymentTransaction payTransaction, String transactionType);
+  ExtPointPaymentTransaction retrievePointTransaction(PaymentTransaction payTransaction);
 }

@@ -8,4 +8,6 @@ public interface PaymentTransactionUpdatePort {
   void updateDetailMessage(PaymentTransaction transaction);
 
   void updateStatus(PaymentTransaction transaction);
+
+  void updatePayInfo(PaymentTransaction transaction);
 }

@@ -24,20 +24,21 @@ public class PointService {
   }
 
   public ExtPointPaymentTransaction redeemPointsForPayment(
-      PaymentTransaction transaction, ZonedDateTime pgTransactedAt) {
-    if (transaction.isNotPointPay()) {
-      return null;
+      PaymentTransaction payTransaction, ZonedDateTime pgTransactedAt) {
+    if (payTransaction.isNotPointPay()) {
+      throw PointException.of(
+          PointErrorCode.NOT_AVAILABLE_POINT_TRANSACTION, payTransaction.getId());
     }
 
-    return pointApiPort.redeemPointsForPayment(transaction, pgTransactedAt);
+    return pointApiPort.redeemPointsForPayment(payTransaction, pgTransactedAt);
   }
 
-  public ExtPointPaymentTransaction retrievePointTransaction(
-      PaymentTransaction payTransaction, String transactionType) {
+  public ExtPointPaymentTransaction retrievePointTransaction(PaymentTransaction payTransaction) {
     if (payTransaction.isNotPointPay()) {
-      return null;
+      throw PointException.of(
+          PointErrorCode.NOT_AVAILABLE_POINT_TRANSACTION, payTransaction.getId());
     }
 
-    return pointApiPort.retrievePointTransaction(payTransaction, transactionType);
+    return pointApiPort.retrievePointTransaction(payTransaction);
   }
 }
