@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum PgProviderType {
+public enum ExternalProviderType {
   NONE("none"),
   TEST("local-test"),
   STRIPE("stripe"),
@@ -16,11 +16,11 @@ public enum PgProviderType {
 
   private final String pgName;
 
-  private static final Map<String, PgProviderType> PG_NAME_MAP =
-      Arrays.stream(PgProviderType.values())
-          .collect(Collectors.toUnmodifiableMap(PgProviderType::getPgName, e -> e));
+  private static final Map<String, ExternalProviderType> PG_NAME_MAP =
+      Arrays.stream(ExternalProviderType.values())
+          .collect(Collectors.toUnmodifiableMap(ExternalProviderType::getPgName, e -> e));
 
-  public static PgProviderType fromPGName(String pgName) {
+  public static ExternalProviderType fromPGName(String pgName) {
     return PG_NAME_MAP.getOrDefault(pgName, NONE);
   }
 }

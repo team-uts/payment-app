@@ -1,7 +1,7 @@
 package dev.teamuts.payment.domain.pg.usecase;
 
 import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.facade.PGExternalRequestFacade;
 import dev.teamuts.payment.domain.pg.facade.PGWebhookEventProcessorProvider;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
@@ -30,7 +30,7 @@ public class ProcessPGWebhookEventUseCase {
    * tx is committed). Therefore, the entire process should be executed within a separate
    * transaction to ensure data consistency.
    */
-  public void execute(ExtPGWebhookEventDto event) {
+  public void execute(ExtPgWebhookEventDto event) {
     // If the event is not succeeded, just return and leave this processor.
     if (event.isNotSucceeded()) {
       log.info("Webhook event is not succeeded. Skipped ({})", event.getBaseInfoForLog());
@@ -56,7 +56,7 @@ public class ProcessPGWebhookEventUseCase {
     PGExternalRequest sourceRequest =
         pgExternalRequestService.getPGExternalRequest(
             event.getPgRequestId(),
-            event.getPgProvider(),
+            event.getExtProvider(),
             event.getMemberId(),
             event.getPgBaseOperationName());
 

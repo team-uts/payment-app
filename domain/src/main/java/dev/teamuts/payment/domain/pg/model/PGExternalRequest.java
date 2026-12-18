@@ -1,11 +1,8 @@
 package dev.teamuts.payment.domain.pg.model;
 
-import dev.teamuts.payment.domain.pg.constant.PGRequestStatus;
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.*;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
@@ -21,7 +18,7 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
   private Long memberId;
   // the ID of the original request that triggered this external request
   private Long sourceRequestId;
-  private PgProviderType pgProvider;
+  private ExternalProviderType pgProvider;
   private PGRequestType requestType;
   private String extOperation;
   private String extDetailedMessage;
@@ -35,7 +32,7 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       PGRequestType requestType,
       String extOperation,
       String extDetailedMessage,
@@ -67,12 +64,12 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
         .build();
   }
 
-  public static PGExternalRequest initWebhookEvent(ExtPGWebhookEventDto webhookEvent) {
+  public static PGExternalRequest initWebhookEvent(ExtPgWebhookEventDto webhookEvent) {
     return PGExternalRequest.builder()
         .sourceType(ModelSourceType.LOGIC)
         .pgRequestId(webhookEvent.getPgRequestId())
         .memberId(webhookEvent.getMemberId())
-        .pgProvider(webhookEvent.getPgProvider())
+        .pgProvider(webhookEvent.getExtProvider())
         .requestType(webhookEvent.getRequestType())
         .extOperation(webhookEvent.getPgOperationName())
         .extDetailedMessage(webhookEvent.getPgDetailedMessage())
@@ -85,7 +82,7 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       PGRequestType requestType,
       String extOperation,
       String extDetailedMessage,

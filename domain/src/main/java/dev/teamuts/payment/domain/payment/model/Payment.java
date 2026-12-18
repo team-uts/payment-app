@@ -10,7 +10,7 @@ import dev.teamuts.payment.domain.payment.error.PaymentErrorCode;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentAmounts;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentRequest;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
@@ -41,7 +41,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
 
   @Nullable private Long payMethodId;
   private PaymentMethodType payMethodType;
-  private PgProviderType pgProvider;
+  private ExternalProviderType pgProvider;
   @Nullable private ZonedDateTime pgCompletedAt;
 
   @Getter(AccessLevel.NONE)
@@ -62,7 +62,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentAmounts amounts,
       @Nullable Long payMethodId,
       PaymentMethodType payMethodType,
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       @Nullable ZonedDateTime pgCompletedAt,
       OutboxEvent outboxEvent,
       PaymentTransactions transactions) {
@@ -127,7 +127,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .amounts(paymentRequest.getAmounts())
         .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
-        .pgProvider(PgProviderType.NONE)
+        .pgProvider(ExternalProviderType.NONE)
         .pgCompletedAt(null)
         .build();
   }
@@ -139,7 +139,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       ZonedDateTime pgCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
@@ -169,7 +169,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       ZonedDateTime pgCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,

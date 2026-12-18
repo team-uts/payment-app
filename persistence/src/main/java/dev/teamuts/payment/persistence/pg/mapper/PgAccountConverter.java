@@ -1,12 +1,12 @@
 package dev.teamuts.payment.persistence.pg.mapper;
 
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.persistence.pg.entity.PGAccountJpaEntity;
+import dev.teamuts.payment.persistence.pg.entity.PgAccountJpaEntity;
 import org.springframework.stereotype.Component;
 
 @Component
-public class PGAccountConverter {
-  public PgAccount covertToDomainModel(PGAccountJpaEntity entity) {
+public class PgAccountConverter {
+  public PgAccount covertToDomainModel(PgAccountJpaEntity entity) {
     return PgAccount.fromDatabase(
         entity.getId(),
         entity.getMemberId(),
@@ -15,8 +15,8 @@ public class PGAccountConverter {
         entity.getStatus());
   }
 
-  public PGAccountJpaEntity covertToJpaEntity(PgAccount model) {
-    return PGAccountJpaEntity.newEntity(
+  public PgAccountJpaEntity covertToJpaEntity(PgAccount model) {
+    return PgAccountJpaEntity.newEntity(
         model.getMemberId(), model.getPgAccountId(), model.getPgProvider(), model.getStatus());
   }
 }

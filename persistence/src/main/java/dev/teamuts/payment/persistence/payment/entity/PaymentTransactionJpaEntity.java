@@ -7,7 +7,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.shared.domain.constant.Currency;
 import jakarta.persistence.*;
@@ -72,23 +72,23 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   private Currency currency;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "pg_provider", nullable = false)
-  private PgProviderType pgProvider;
+  @Column(name = "ext_provider", nullable = false)
+  private ExternalProviderType extProvider;
 
-  @Column(name = "pg_transaction_id")
-  private String pgTransactionId;
+  @Column(name = "ext_transaction_id")
+  private String extTransactionId;
 
-  @Column(name = "pg_completed_at")
-  private ZonedDateTime pgCompletedAt;
+  @Column(name = "ext_completed_at")
+  private ZonedDateTime extCompletedAt;
 
-  @Column(name = "pg_response_code")
-  private String pgResponseCode;
+  @Column(name = "ext_response_code")
+  private String extResponseCode;
 
-  @Column(name = "pg_error_code")
-  private String pgErrorCode;
+  @Column(name = "ext_error_code")
+  private String extErrorCode;
 
-  @Column(name = "pg_error_message")
-  private String pgErrorMessage;
+  @Column(name = "ext_error_message")
+  private String extErrorMessage;
 
   @Column(name = "detail_message")
   private String detailMessage;
@@ -112,11 +112,11 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .paymentType(paymentTransaction.getPaymentType())
         .amount(paymentTransaction.getAmount().getValue())
         .currency(paymentTransaction.getAmount().getCurrency())
-        .pgProvider(paymentTransaction.getPgProvider())
-        .pgTransactionId(paymentTransaction.getPgTransactionId())
-        .pgResponseCode(paymentTransaction.getPgResponseCode())
-        .pgErrorCode(paymentTransaction.getPgErrorCode())
-        .pgErrorMessage(paymentTransaction.getPgErrorMessage())
+        .extProvider(paymentTransaction.getPgProvider())
+        .extTransactionId(paymentTransaction.getPgTransactionId())
+        .extResponseCode(paymentTransaction.getPgResponseCode())
+        .extErrorCode(paymentTransaction.getPgErrorCode())
+        .extErrorMessage(paymentTransaction.getPgErrorMessage())
         .detailMessage(paymentTransaction.getDetailMessage())
         .status(paymentTransaction.getStatus())
         .sequence(paymentTransaction.getSequenceType().getSeqNumber())
@@ -131,11 +131,11 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
       String pgErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status) {
-    this.pgTransactionId = pgTransactionId;
-    this.pgCompletedAt = pgCompletedAt;
-    this.pgResponseCode = pgResponseCode;
-    this.pgErrorCode = pgErrorCode;
-    this.pgErrorMessage = pgErrorMessage;
+    this.extTransactionId = pgTransactionId;
+    this.extCompletedAt = pgCompletedAt;
+    this.extResponseCode = pgResponseCode;
+    this.extErrorCode = pgErrorCode;
+    this.extErrorMessage = pgErrorMessage;
     this.detailMessage = detailMessage;
     this.status = status;
   }
@@ -153,14 +153,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
       PaymentTransactionStatus status,
       Long payMethodId,
       PaymentMethodType payMethodType,
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       BigDecimal amount,
       Currency currency) {
-    this.pgTransactionId = pgTransactionId;
+    this.extTransactionId = pgTransactionId;
     this.status = status;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
-    this.pgProvider = pgProvider;
+    this.extProvider = pgProvider;
     this.amount = amount;
     this.currency = currency;
   }

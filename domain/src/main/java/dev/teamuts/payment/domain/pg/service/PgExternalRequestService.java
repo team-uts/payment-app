@@ -1,14 +1,14 @@
 package dev.teamuts.payment.domain.pg.service;
 
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestReaderPort;
 import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestStorePort;
 import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestUpdatePort;
+import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestReaderPort;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @AppTransactional
 public class PgExternalRequestService {
-  private final PGExternalRequestReaderPort pgExternalRequestReaderPort;
+  private final PgExternalRequestReaderPort pgExternalRequestReaderPort;
   private final PGExternalRequestStorePort pgExternalRequestStorePort;
   private final PGExternalRequestUpdatePort pgExternalRequestUpdatePort;
   private final ExtPGServiceProvider pgServiceProvider;
@@ -35,13 +35,13 @@ public class PgExternalRequestService {
   }
 
   public PGExternalRequest getPGExternalRequest(
-      String pgRequestId, PgProviderType pgProvider, Long memberId, String extOperation) {
+      String pgRequestId, ExternalProviderType pgProvider, Long memberId, String extOperation) {
     return pgExternalRequestReaderPort.retrieveSingleByParameters(
         pgRequestId, pgProvider, memberId, extOperation);
   }
 
   public Optional<PGExternalRequest> getPGExternalRequestOrNull(
-      PgProviderType pgProvider,
+      ExternalProviderType pgProvider,
       Long memberId,
       String pgRequestId,
       String extOperation,
@@ -56,7 +56,7 @@ public class PgExternalRequestService {
    * @param webhookEvent The webhook event data.
    * @return The newly created PGExternalRequest.
    */
-  public PGExternalRequest createInitWebhookRequest(ExtPGWebhookEventDto webhookEvent) {
+  public PGExternalRequest createInitWebhookRequest(ExtPgWebhookEventDto webhookEvent) {
     PGExternalRequest newPgExternalRequest = PGExternalRequest.initWebhookEvent(webhookEvent);
 
     return pgExternalRequestStorePort.storeNew(newPgExternalRequest);

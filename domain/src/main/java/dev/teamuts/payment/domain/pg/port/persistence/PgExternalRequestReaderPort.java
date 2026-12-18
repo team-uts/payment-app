@@ -1,16 +1,16 @@
 package dev.teamuts.payment.domain.pg.port.persistence;
 
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
 import java.util.Optional;
 
-public interface PGExternalRequestReaderPort {
+public interface PgExternalRequestReaderPort {
   PGExternalRequest retrieveSingleByParameters(
-      String pgRequestId, PgProviderType pgProvider, Long memberId, String extOperation);
+      String pgRequestId, ExternalProviderType extProvider, Long memberId, String extOperation);
 
   Optional<PGExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
-      PgProviderType pgProvider,
+      ExternalProviderType extProvider,
       Long memberId,
       String extOperation,
       String extDetailedMessage);

@@ -1,11 +1,11 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.error.PgAccountErrorCode;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.port.persistence.PGAccountReaderPort;
-import dev.teamuts.payment.persistence.pg.mapper.PGAccountConverter;
-import dev.teamuts.payment.persistence.pg.repository.PGAccountRepository;
+import dev.teamuts.payment.domain.pg.port.persistence.PgAccountReaderPort;
+import dev.teamuts.payment.persistence.pg.mapper.PgAccountConverter;
+import dev.teamuts.payment.persistence.pg.repository.PgAccountRepository;
 import dev.teamuts.shared.domain.annotation.PersistenceAdapter;
 import dev.teamuts.shared.error.exception.BusinessException;
 import dev.teamuts.shared.error.exception.ErrorArguments;
@@ -14,19 +14,20 @@ import lombok.RequiredArgsConstructor;
 
 @PersistenceAdapter
 @RequiredArgsConstructor
-public class PGAccountReaderAdapter implements PGAccountReaderPort {
-  private final PGAccountRepository pgAccountRepository;
-  private final PGAccountConverter pgAccountConverter;
+public class PgAccountReaderAdapter implements PgAccountReaderPort {
+  private final PgAccountRepository pgAccountRepository;
+  private final PgAccountConverter pgAccountConverter;
 
   @Override
-  public Optional<PgAccount> retrieveOneOrNullByUnique(Long memberId, PgProviderType pgProvider) {
+  public Optional<PgAccount> retrieveOneOrNullByUnique(
+      Long memberId, ExternalProviderType pgProvider) {
     return pgAccountRepository
         .findByMemberIdAndPgProvider(memberId, pgProvider)
         .map(pgAccountConverter::covertToDomainModel);
   }
 
   @Override
-  public PgAccount retrieveOneByUnique(Long memberId, PgProviderType pgProvider) {
+  public PgAccount retrieveOneByUnique(Long memberId, ExternalProviderType pgProvider) {
     return pgAccountRepository
         .findByMemberIdAndPgProvider(memberId, pgProvider)
         .map(pgAccountConverter::covertToDomainModel)

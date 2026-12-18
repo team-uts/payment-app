@@ -2,8 +2,8 @@ package dev.teamuts.payment.persistence.pg.entity;
 
 import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_UNIQUE;
 
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.constant.PgAccountStatus;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -25,7 +25,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder(access = AccessLevel.PRIVATE)
-public class PGAccountJpaEntity extends BaseAuditableEntity {
+public class PgAccountJpaEntity extends BaseAuditableEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -38,15 +38,15 @@ public class PGAccountJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PgProviderType pgProvider;
+  private ExternalProviderType pgProvider;
 
   @Column(name = "status", nullable = false)
   @Enumerated(EnumType.STRING)
   private PgAccountStatus status;
 
-  public static PGAccountJpaEntity newEntity(
-      Long memberId, String pgAccountId, PgProviderType pgProvider, PgAccountStatus status) {
-    return PGAccountJpaEntity.builder()
+  public static PgAccountJpaEntity newEntity(
+      Long memberId, String pgAccountId, ExternalProviderType pgProvider, PgAccountStatus status) {
+    return PgAccountJpaEntity.builder()
         .memberId(memberId)
         .pgAccountId(pgAccountId)
         .pgProvider(pgProvider)

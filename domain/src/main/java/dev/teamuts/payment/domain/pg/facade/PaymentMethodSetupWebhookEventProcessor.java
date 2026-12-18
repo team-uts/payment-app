@@ -5,7 +5,7 @@ import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.service.PaymentMethodService;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.service.ExtPGServiceProvider;
 import dev.teamuts.payment.domain.pg.service.PgAccountService;
@@ -28,32 +28,32 @@ public class PaymentMethodSetupWebhookEventProcessor extends AbstractPGWebhookEv
   }
 
   @Override
-  protected boolean checkAlreadyProcessed(ExtPGWebhookEventDto event) {
+  protected boolean checkAlreadyProcessed(ExtPgWebhookEventDto event) {
     // If the payment method is already registered, we can skip processing this event
     return paymentMethodService.isAlreadyPaymentMethodRegistered(
-        event.getMemberId(), event.getPgProviderToken(), event.getPgProvider());
+        event.getMemberId(), event.getPgProviderToken(), event.getExtProvider());
   }
 
   /**
    * Processes a payment method setup event.
    *
    * @param event Webhook Event from Payment Gateway. {@link
-   *     ExtPGWebhookEventDto#getPgProviderToken()} = pgPaymentMethodId from PG provider, which is
+   *     ExtPgWebhookEventDto#getPgProviderToken()} = pgPaymentMethodId from PG provider, which is
    *     {@link PaymentMethod#getProviderToken()}.
    */
   @Override
-  protected void process(ExtPGWebhookEventDto event) {
+  protected void process(ExtPgWebhookEventDto event) {
     String pgPaymentMethodId = event.getPgProviderToken();
 
     // Retrieve the PGAccount Information from DB using the memberId
     PgAccount pgAccount =
-        pgAccountService.getPgAccountByMemberId(event.getMemberId(), event.getPgProvider());
+        pgAccountService.getPgAccountByMemberId(event.getMemberId(), event.getExtProvider());
 
     // Retrieve the PG PaymentMethod Information from PG provider using the pgProviderToken
     // to get the necessary details to store a relevant Model (e.g., Card)
     ExtPGPaymentMethodDto extPGPaymentMethod =
         pgServiceProvider
-            .getInstance(event.getPgProvider())
+            .getInstance(event.getExtProvider())
             .retrievePGPaymentMethod(pgAccount, pgPaymentMethodId);
 
     // Store new PaymentMethod

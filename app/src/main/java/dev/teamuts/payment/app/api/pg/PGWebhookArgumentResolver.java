@@ -1,8 +1,8 @@
 package dev.teamuts.payment.app.api.pg;
 
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.usecase.GetPGWebhookHeaderNameUseCase;
 import dev.teamuts.payment.domain.pg.usecase.ParseValidPGWebhookEventUseCase;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,11 +31,11 @@ public class PGWebhookArgumentResolver implements HandlerMethodArgumentResolver 
 
   @Override
   public boolean supportsParameter(MethodParameter parameter) {
-    return parameter.hasParameterAnnotation(PGWebhookPayload.class);
+    return parameter.hasParameterAnnotation(PgWebhookPayload.class);
   }
 
   @Override
-  public ExtPGWebhookEventDto resolveArgument(
+  public ExtPgWebhookEventDto resolveArgument(
       MethodParameter parameter,
       @Nullable ModelAndViewContainer mavContainer,
       NativeWebRequest webRequest,
@@ -45,17 +45,18 @@ public class PGWebhookArgumentResolver implements HandlerMethodArgumentResolver 
     assert request != null;
 
     PGRequestType requestType = PGRequestType.fromPathName(getPathVariable(request, "requestType"));
-    PgProviderType pgProvider = PgProviderType.fromPGName(getPathVariable(request, "pgProvider"));
+    ExternalProviderType pextProvider =
+        ExternalProviderType.fromPGName(getPathVariable(request, "extProvider"));
 
     // Get the webhook header name based on the PG provider
-    String secretHeaderName = getPGWebhookHeaderNameUseCase.execute(pgProvider);
+    String secretHeaderName = getPGWebhookHeaderNameUseCase.execute(pextProvider);
 
     String payload = getPayloadFromRequest(request);
     String secretFromHeader = request.getHeader(secretHeaderName);
 
     // Validate the webhook and retrieve important information from the webhook event
     return parseValidPGWebhookEventUseCase.execute(
-        requestType, pgProvider, secretFromHeader, payload);
+        requestType, pextProvider, secretFromHeader, payload);
   }
 
   @SuppressWarnings("unchecked")

@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.dto.infra;
 
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -9,5 +9,5 @@ import lombok.Getter;
 public class ExtPGAccountDto {
   private Long memberId;
   private String pgAccountId;
-  private PgProviderType pgProvider;
+  private ExternalProviderType pgProvider;
 }

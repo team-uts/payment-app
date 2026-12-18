@@ -3,7 +3,7 @@ package dev.teamuts.payment.persistence.pg.adapter;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
 import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestUpdatePort;
 import dev.teamuts.payment.persistence.pg.entity.PGExternalRequestJpaEntity;
-import dev.teamuts.payment.persistence.pg.repository.PGExternalRequestRepository;
+import dev.teamuts.payment.persistence.pg.repository.PgExternalRequestRepository;
 import dev.teamuts.shared.data.PersistenceException;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import dev.teamuts.shared.domain.annotation.PersistenceAdapter;
@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 @PersistenceAdapter
 @RequiredArgsConstructor
 public class PGExternalRequestUpdateAdapter implements PGExternalRequestUpdatePort {
-  private final PGExternalRequestRepository pgExternalRequestRepository;
+  private final PgExternalRequestRepository pgExternalRequestRepository;
 
   @Override
   public void updateStatus(PGExternalRequest pgExternalRequest) {

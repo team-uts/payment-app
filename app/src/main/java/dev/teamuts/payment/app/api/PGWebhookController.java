@@ -1,7 +1,7 @@
 package dev.teamuts.payment.app.api;
 
-import dev.teamuts.payment.app.api.pg.PGWebhookPayload;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.app.api.pg.PgWebhookPayload;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.usecase.ProcessPGWebhookEventUseCase;
 import dev.teamuts.shared.http.response.ApiCommonResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,9 +23,9 @@ public class PGWebhookController {
   @Operation(
       summary = "Receive Webhook Event",
       description = "Processes webhook events received from various payment gateway providers.")
-  @PostMapping("/{requestType}/{pgProvider}")
+  @PostMapping("/{requestType}/{extProvider}")
   public ApiCommonResponse<String> processWebhookEvent(
-      @PGWebhookPayload ExtPGWebhookEventDto event) {
+      @PgWebhookPayload ExtPgWebhookEventDto event) {
     processPGWebhookEventUseCase.execute(event);
 
     return ApiCommonResponse.success("ok");

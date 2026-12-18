@@ -1,11 +1,11 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.error.PgExternalRequestErrorCode;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
-import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestReaderPort;
+import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestReaderPort;
 import dev.teamuts.payment.persistence.pg.mapper.PGExternalRequestConverter;
-import dev.teamuts.payment.persistence.pg.repository.PGExternalRequestRepository;
+import dev.teamuts.payment.persistence.pg.repository.PgExternalRequestRepository;
 import dev.teamuts.shared.domain.annotation.PersistenceAdapter;
 import dev.teamuts.shared.error.exception.BusinessException;
 import dev.teamuts.shared.error.exception.ErrorArguments;
@@ -14,8 +14,8 @@ import lombok.RequiredArgsConstructor;
 
 @PersistenceAdapter
 @RequiredArgsConstructor
-public class PGExternalRequestReaderAdapter implements PGExternalRequestReaderPort {
-  private final PGExternalRequestRepository pgExternalRequestRepository;
+public class PgExternalRequestReaderAdapter implements PgExternalRequestReaderPort {
+  private final PgExternalRequestRepository pgExternalRequestRepository;
   private final PGExternalRequestConverter pgExternalRequestConverter;
 
   /**
@@ -26,27 +26,27 @@ public class PGExternalRequestReaderAdapter implements PGExternalRequestReaderPo
    */
   @Override
   public PGExternalRequest retrieveSingleByParameters(
-      String pgRequestId, PgProviderType pgProvider, Long memberId, String extOperation) {
+      String pgRequestId, ExternalProviderType extProvider, Long memberId, String extOperation) {
     return pgExternalRequestRepository
         .findTopByPgRequestIdAndMemberIdAndPgProviderAndExtOperationOrderByIdDesc(
-            pgRequestId, memberId, pgProvider, extOperation)
+            pgRequestId, memberId, extProvider, extOperation)
         .map(pgExternalRequestConverter::covertToDomainModel)
         .orElseThrow(() ->
             BusinessException.of(
                 PgExternalRequestErrorCode.NOT_FOUND_WITH_PARAMS,
-                ErrorArguments.of(pgProvider, memberId, pgRequestId, extOperation)));
+                ErrorArguments.of(extProvider, memberId, pgRequestId, extOperation)));
   }
 
   @Override
   public Optional<PGExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
-      PgProviderType pgProvider,
+      ExternalProviderType extProvider,
       Long memberId,
       String extOperation,
       String extDetailedMessage) {
     return pgExternalRequestRepository
         .findTopByPgRequestIdAndMemberIdAndPgProviderAndExtOperationAndExtDetailedMessageOrderByIdDesc(
-            pgRequestId, memberId, pgProvider, extOperation, extDetailedMessage)
+            pgRequestId, memberId, extProvider, extOperation, extDetailedMessage)
         .map(pgExternalRequestConverter::covertToDomainModel);
   }
 }

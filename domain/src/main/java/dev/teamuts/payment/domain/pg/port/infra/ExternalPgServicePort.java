@@ -1,15 +1,15 @@
 package dev.teamuts.payment.domain.pg.port.infra;
 
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.shared.utils.provider.ProviderService;
 
-public interface ExternalPgServicePort extends ProviderService<PgProviderType> {
+public interface ExternalPgServicePort extends ProviderService<ExternalProviderType> {
   // Account (Customer)
   ExtPGAccountDto createNewAccount(Long memberId, String email);
 
@@ -21,5 +21,5 @@ public interface ExternalPgServicePort extends ProviderService<PgProviderType> {
   // Webhook
   String getWebhookHeaderName();
 
-  ExtPGWebhookEventDto parseWebhookEvent(PGRequestType requestType, String payload, String secret);
+  ExtPgWebhookEventDto parseWebhookEvent(PGRequestType requestType, String payload, String secret);
 }

@@ -3,7 +3,7 @@ package dev.teamuts.payment.infra.pg.adapter;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
@@ -57,7 +57,7 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
   }
 
   @Override
-  public boolean supports(PgProviderType key) {
-    return PgProviderType.TEST == key;
+  public boolean supports(ExternalProviderType key) {
+    return ExternalProviderType.TEST == key;
   }
 }

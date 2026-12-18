@@ -4,7 +4,7 @@ import static dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResult
 
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import dev.teamuts.shared.utils.provider.ProviderService;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public abstract class AbstractPGWebhookEventProcessor implements ProviderService
    * from the *PG webhook event* processing transaction)
    */
   @AppTransactional
-  public PGWebhookEventProcessResultType processEvent(ExtPGWebhookEventDto event) {
+  public PGWebhookEventProcessResultType processEvent(ExtPgWebhookEventDto event) {
     // If the event is not succeeded, just return true and leave this processor
     // to complete the PGExternalRequest
     if (event.isNotSucceeded()) {
@@ -50,10 +50,10 @@ public abstract class AbstractPGWebhookEventProcessor implements ProviderService
    * Default is false to process the event inside. The implementing class can override this to check
    * if the event has already been processed.
    */
-  protected boolean checkAlreadyProcessed(ExtPGWebhookEventDto event) {
+  protected boolean checkAlreadyProcessed(ExtPgWebhookEventDto event) {
     return false;
   }
 
   /** Process the webhook event. (Main business logic here) */
-  protected abstract void process(ExtPGWebhookEventDto event);
+  protected abstract void process(ExtPgWebhookEventDto event);
 }

@@ -8,12 +8,12 @@ import com.stripe.model.PaymentMethod;
 import com.stripe.model.SetupIntent;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.SetupIntentCreateParams;
+import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.error.PgProviderErrorCode;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgServicePort;
@@ -33,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 @InfraAdapter
 @RequiredArgsConstructor
 public class StripePgServiceAdapter implements ExternalPgServicePort {
-  private static final PgProviderType PG_PROVIDER = PgProviderType.STRIPE;
+  private static final ExternalProviderType PG_PROVIDER = ExternalProviderType.STRIPE;
   private static final String WEBHOOK_HEADER_NAME = "Stripe-Signature";
 
   private final StripeClient stripeClient;
@@ -42,7 +42,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
   private final StripeOperationExecutor stripeExecutor;
 
   @Override
-  public boolean supports(PgProviderType key) {
+  public boolean supports(ExternalProviderType key) {
     return key == PG_PROVIDER;
   }
 
@@ -161,7 +161,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    * @param secret The signature from the webhook header.
    */
   @Override
-  public ExtPGWebhookEventDto parseWebhookEvent(
+  public ExtPgWebhookEventDto parseWebhookEvent(
       PGRequestType requestType, String payload, String secret) {
     String endpointSecret = webhookSecretManager.getEndpointSecret(requestType);
 
@@ -173,7 +173,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
       StripeWebhookPayload stripePayload =
           webhookEventMapperProvider.getInstance(eventType).convert(event);
 
-      return ExtPGWebhookEventDto.of(PG_PROVIDER, requestType, stripePayload);
+      return ExtPgWebhookEventDto.of(PG_PROVIDER, requestType, stripePayload);
     } catch (SignatureVerificationException e) {
       log.error(e.getMessage());
 
