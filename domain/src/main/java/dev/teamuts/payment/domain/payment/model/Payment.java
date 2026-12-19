@@ -41,8 +41,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
 
   @Nullable private Long payMethodId;
   private PaymentMethodType payMethodType;
-  private ExternalPayProviderType pgProvider;
-  @Nullable private ZonedDateTime pgCompletedAt;
+  private ExternalPayProviderType extPayProvider;
+  @Nullable private ZonedDateTime extPayCompletedAt;
 
   @Getter(AccessLevel.NONE)
   private OutboxEvent outboxEvent;
@@ -62,8 +62,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentAmounts amounts,
       @Nullable Long payMethodId,
       PaymentMethodType payMethodType,
-      ExternalPayProviderType pgProvider,
-      @Nullable ZonedDateTime pgCompletedAt,
+      ExternalPayProviderType extPayProvider,
+      @Nullable ZonedDateTime extPayCompletedAt,
       OutboxEvent outboxEvent,
       PaymentTransactions transactions) {
     super(id, sourceType);
@@ -75,8 +75,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.amounts = amounts;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
-    this.pgProvider = pgProvider;
-    this.pgCompletedAt = pgCompletedAt;
+    this.extPayProvider = extPayProvider;
+    this.extPayCompletedAt = extPayCompletedAt;
     this.outboxEvent = outboxEvent;
     this.transactions = transactions;
   }
@@ -101,8 +101,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .amounts(paymentRequest.getAmounts())
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
-        .pgProvider(paymentMethod.getPgProvider())
-        .pgCompletedAt(null)
+        .extPayProvider(paymentMethod.getPgProvider())
+        .extPayCompletedAt(null)
         .build();
   }
 
@@ -127,8 +127,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .amounts(paymentRequest.getAmounts())
         .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
-        .pgProvider(ExternalPayProviderType.NONE)
-        .pgCompletedAt(null)
+        .extPayProvider(ExternalPayProviderType.NONE)
+        .extPayCompletedAt(null)
         .build();
   }
 
@@ -139,8 +139,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      ExternalPayProviderType pgProvider,
-      ZonedDateTime pgCompletedAt,
+      ExternalPayProviderType extPayProvider,
+      ZonedDateTime extPayCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
@@ -154,8 +154,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .serviceType(serviceType)
         .paymentType(paymentType)
         .status(status)
-        .pgProvider(pgProvider)
-        .pgCompletedAt(pgCompletedAt)
+        .extPayProvider(extPayProvider)
+        .extPayCompletedAt(extPayCompletedAt)
         .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
@@ -169,8 +169,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      ExternalPayProviderType pgProvider,
-      ZonedDateTime pgCompletedAt,
+      ExternalPayProviderType extPayProvider,
+      ZonedDateTime extPayCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
@@ -186,8 +186,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .serviceType(serviceType)
         .paymentType(paymentType)
         .status(status)
-        .pgProvider(pgProvider)
-        .pgCompletedAt(pgCompletedAt)
+        .extPayProvider(extPayProvider)
+        .extPayCompletedAt(extPayCompletedAt)
         .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
@@ -271,7 +271,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.amounts = paymentRequest.getAmounts();
     this.payMethodId = paymentRequest.getPayMethodId();
     this.payMethodType = paymentMethod.getMethodType();
-    this.pgProvider = paymentMethod.getPgProvider();
+    this.extPayProvider = paymentMethod.getPgProvider();
   }
 
   public void ready() {
@@ -287,12 +287,12 @@ public class Payment extends BaseIdentifiableModel<Long> {
   public void markPgCompletedAt(ZonedDateTime pgCompletedAt) {
     checkPersisted();
 
-    this.pgCompletedAt = pgCompletedAt;
+    this.extPayCompletedAt = pgCompletedAt;
   }
 
   public ZonedDateTime resolvePgCompletedAt(ZonedDateTime defaultTime) {
-    if (this.pgCompletedAt != null) {
-      return this.pgCompletedAt;
+    if (this.extPayCompletedAt != null) {
+      return this.extPayCompletedAt;
     }
 
     if (this.transactions != null
@@ -318,7 +318,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         && Objects.equals(
             this.payMethodId, transaction.getPayMethodId()) // includes null comparison
         && this.payMethodType == transaction.getPayMethodType()
-        && this.pgProvider == transaction.getPgProvider()
+        && this.extPayProvider == transaction.getExtPayProvider()
         && this.getPayAmount().equals(transaction.getAmount());
   }
 }

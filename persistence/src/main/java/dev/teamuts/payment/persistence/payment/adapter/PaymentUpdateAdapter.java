@@ -50,7 +50,7 @@ public class PaymentUpdateAdapter implements PaymentUpdatePort {
   public void updatePgCompletedAt(Payment payment) {
     PaymentJpaEntity entity = findPaymentEntityById(payment.getId());
 
-    entity.updatePgCompletedAt(payment.getPgCompletedAt());
+    entity.updatePgCompletedAt(payment.getExtPayCompletedAt());
   }
 
   private PaymentJpaEntity findPaymentEntityById(Long paymentId) {

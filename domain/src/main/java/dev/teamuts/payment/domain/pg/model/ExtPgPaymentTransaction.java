@@ -84,7 +84,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       ExtOperationType pgOperation) {
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pgTransactionId(transaction.getPgTransactionId())
+        .pgTransactionId(transaction.getExtPayTransactionId())
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
@@ -102,7 +102,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       ExtOperationType pgOperation) {
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pgTransactionId(transaction.getPgTransactionId())
+        .pgTransactionId(transaction.getExtPayTransactionId())
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
@@ -120,7 +120,7 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
       ExtOperationType pgOperation) {
     return ExtPgPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pgTransactionId(transaction.getPgTransactionId())
+        .pgTransactionId(transaction.getExtPayTransactionId())
         .pgResponseCode(pgResponseCode)
         .pgErrCode(errCode)
         .pgErrMessage(errMsg)
@@ -136,8 +136,8 @@ public class ExtPgPaymentTransaction extends ExtPaymentTransaction {
    */
   private static void checkPgTransactionIdConsistency(
       PaymentTransaction transaction, String pgTransactionId) {
-    if (transaction.getPgTransactionId() != null
-        && !Objects.equals(transaction.getPgTransactionId(), pgTransactionId)) {
+    if (transaction.getExtPayTransactionId() != null
+        && !Objects.equals(transaction.getExtPayTransactionId(), pgTransactionId)) {
       throw new IllegalArgumentException(
           "PG transaction ID does not match (txId: %d, pgTxId: %s)"
               .formatted(transaction.getId(), pgTransactionId));

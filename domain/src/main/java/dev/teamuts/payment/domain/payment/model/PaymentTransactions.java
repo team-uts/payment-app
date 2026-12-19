@@ -129,7 +129,7 @@ public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, P
 
     // currently assume there is at most one getPgCompletedAt value.
     return elements().stream()
-        .map(PaymentTransaction::getPgCompletedAt)
+        .map(PaymentTransaction::getExtPayCompletedAt)
         .filter(Objects::nonNull)
         .findFirst()
         .orElse(null);

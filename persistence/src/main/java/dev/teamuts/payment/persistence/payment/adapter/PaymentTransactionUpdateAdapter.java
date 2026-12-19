@@ -23,11 +23,11 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
     entity.updatePGTransactionInfo(
-        transaction.getPgTransactionId(),
-        transaction.getPgCompletedAt(),
-        transaction.getPgResponseCode(),
-        transaction.getPgErrorCode(),
-        transaction.getPgErrorMessage(),
+        transaction.getExtPayTransactionId(),
+        transaction.getExtPayCompletedAt(),
+        transaction.getExtResponseCode(),
+        transaction.getExtErrorCode(),
+        transaction.getExtErrorMessage(),
         transaction.getDetailMessage(),
         transaction.getStatus());
   }
@@ -60,11 +60,11 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
     entity.updatePayInfo(
-        transaction.getPgTransactionId(),
+        transaction.getExtPayTransactionId(),
         transaction.getStatus(),
         transaction.getPayMethodId(),
         transaction.getPayMethodType(),
-        transaction.getPgProvider(),
+        transaction.getExtPayProvider(),
         transaction.getAmount().getValue(),
         transaction.getAmount().getCurrency());
   }

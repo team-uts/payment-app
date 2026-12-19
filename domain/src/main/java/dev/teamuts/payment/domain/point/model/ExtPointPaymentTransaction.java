@@ -57,7 +57,7 @@ public class ExtPointPaymentTransaction extends ExtPaymentTransaction {
     // then it should be requested again.
     return ExtPointPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pointTransactionId(transaction.getPgTransactionId())
+        .pointTransactionId(transaction.getExtPayTransactionId())
         .resultStatus(ExtOperationResultStatus.INVALID_REQUEST)
         .domainStatus(
             transaction.isPending() ? PaymentTransactionStatus.READY : transaction.getStatus())
@@ -76,7 +76,7 @@ public class ExtPointPaymentTransaction extends ExtPaymentTransaction {
       String errMsg) {
     return ExtPointPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pointTransactionId(transaction.getPgTransactionId())
+        .pointTransactionId(transaction.getExtPayTransactionId())
         .resultStatus(ExtOperationResultStatus.FAILED)
         .domainStatus(PaymentTransactionStatus.FAILED)
         .pointResponseCode(responseCode)
@@ -90,7 +90,7 @@ public class ExtPointPaymentTransaction extends ExtPaymentTransaction {
       PaymentTransaction transaction, ExtOperationType operationType, String errMsg) {
     return ExtPointPaymentTransaction.builder()
         .payTransactionId(transaction.getId())
-        .pointTransactionId(transaction.getPgTransactionId())
+        .pointTransactionId(transaction.getExtPayTransactionId())
         .resultStatus(ExtOperationResultStatus.TIMEOUT)
         .domainStatus(PaymentTransactionStatus.PENDING)
         .pointResponseCode(null)

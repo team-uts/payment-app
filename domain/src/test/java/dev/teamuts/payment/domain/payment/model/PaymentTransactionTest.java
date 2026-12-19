@@ -73,7 +73,7 @@ class PaymentTransactionTest {
     assertInitialTransaction(tx);
     assertThat(tx.getPayMethodId()).isEqualTo(4L);
     assertThat(tx.getPayMethodType()).isEqualTo(PaymentMethodType.CARD);
-    assertThat(tx.getPgProvider()).isEqualTo(ExternalPayProviderType.STRIPE);
+    assertThat(tx.getExtPayProvider()).isEqualTo(ExternalPayProviderType.STRIPE);
     assertThat(tx.getAmount()).isEqualTo(payment.getPayAmount());
     assertThat(tx.getSequenceType()).isEqualTo(PaySequenceType.PG_PAY);
     assertThat(tx.isPgPay()).isTrue();
@@ -90,7 +90,7 @@ class PaymentTransactionTest {
     assertInitialTransaction(tx);
     assertThat(tx.getPayMethodId()).isNull();
     assertThat(tx.getPayMethodType()).isEqualTo(PaymentMethodType.POINT);
-    assertThat(tx.getPgProvider()).isEqualTo(ExternalPayProviderType.NONE);
+    assertThat(tx.getExtPayProvider()).isEqualTo(ExternalPayProviderType.NONE);
     assertThat(tx.getAmount()).isEqualTo(Money.fromPoint(payment.getPointAmount()));
     assertThat(tx.getSequenceType()).isEqualTo(PaySequenceType.POINT);
     assertThat(tx.isPgPay()).isFalse();
@@ -133,11 +133,11 @@ class PaymentTransactionTest {
     assertThat(tx.getSourceType()).isEqualTo(ModelSourceType.DATABASE);
     assertThat(tx.getAmount()).isEqualTo(Money.of(BigDecimal.TEN, Currency.AUD));
     assertThat(tx.getSequenceType()).isEqualTo(PaySequenceType.PG_PAY);
-    assertThat(tx.getPgTransactionId()).isEqualTo("pg");
-    assertThat(tx.getPgCompletedAt()).isEqualTo(time);
-    assertThat(tx.getPgResponseCode()).isEqualTo("response");
-    assertThat(tx.getPgErrorCode()).isEqualTo("code");
-    assertThat(tx.getPgErrorMessage()).isEqualTo("message");
+    assertThat(tx.getExtPayTransactionId()).isEqualTo("pg");
+    assertThat(tx.getExtPayCompletedAt()).isEqualTo(time);
+    assertThat(tx.getExtResponseCode()).isEqualTo("response");
+    assertThat(tx.getExtErrorCode()).isEqualTo("code");
+    assertThat(tx.getExtErrorMessage()).isEqualTo("message");
     assertThat(tx.getDetailMessage()).isEqualTo("detail");
     assertThat(tx.notMarkedCompleted()).isFalse();
   }
@@ -159,7 +159,7 @@ class PaymentTransactionTest {
     assertThat(error.getErrorCode()).isEqualTo(PaymentTransactionErrorCode.CANNOT_BE_READY);
     tx.updateWithPayment(payment(0, 5));
     assertThat(tx.getStatus()).isEqualTo(status);
-    assertThat(tx.getPgTransactionId()).isEqualTo("pg");
+    assertThat(tx.getExtPayTransactionId()).isEqualTo("pg");
     assertThat(tx.getAmount()).isEqualTo(Money.of(BigDecimal.TEN, Currency.AUD));
   }
 
@@ -215,13 +215,13 @@ class PaymentTransactionTest {
             null,
             null,
             () -> "CONFIRM") {});
-    assertThat(tx.getPgTransactionId()).isEqualTo("confirmed");
-    assertThat(tx.getPgResponseCode()).isEqualTo("ok");
-    assertThat(tx.getPgErrorCode()).isNull();
-    assertThat(tx.getPgErrorMessage()).isNull();
+    assertThat(tx.getExtPayTransactionId()).isEqualTo("confirmed");
+    assertThat(tx.getExtResponseCode()).isEqualTo("ok");
+    assertThat(tx.getExtErrorCode()).isNull();
+    assertThat(tx.getExtErrorMessage()).isNull();
     assertThat(tx.getDetailMessage()).isEqualTo("CONFIRM");
     assertThat(tx.getStatus()).isEqualTo(PaymentTransactionStatus.COMPLETED);
-    assertThat(tx.getPgCompletedAt()).isNotNull();
+    assertThat(tx.getExtPayCompletedAt()).isNotNull();
     assertThat(tx.notMarkedCompleted()).isFalse();
   }
 
@@ -239,10 +239,10 @@ class PaymentTransactionTest {
             "m".repeat(256),
             () -> "d".repeat(256)) {});
     assertThat(tx.getStatus()).isEqualTo(PaymentTransactionStatus.FAILED);
-    assertThat(tx.getPgCompletedAt()).isNull();
-    assertThat(tx.getPgResponseCode()).isEqualTo("r".repeat(255));
-    assertThat(tx.getPgErrorCode()).isEqualTo("c".repeat(255));
-    assertThat(tx.getPgErrorMessage()).isEqualTo("m".repeat(255));
+    assertThat(tx.getExtPayCompletedAt()).isNull();
+    assertThat(tx.getExtResponseCode()).isEqualTo("r".repeat(255));
+    assertThat(tx.getExtErrorCode()).isEqualTo("c".repeat(255));
+    assertThat(tx.getExtErrorMessage()).isEqualTo("m".repeat(255));
     assertThat(tx.getDetailMessage()).isEqualTo("d".repeat(255));
   }
 
@@ -259,7 +259,7 @@ class PaymentTransactionTest {
   void matchingPaymentClearsInitialPgAssociation() {
     PaymentTransaction tx = stored(INIT, "pg", null);
     tx.updateWithPayment(payment(10, 5));
-    assertThat(tx.getPgTransactionId()).isNull();
+    assertThat(tx.getExtPayTransactionId()).isNull();
     assertThat(tx.needsPgAssociation()).isTrue();
   }
 
@@ -271,7 +271,7 @@ class PaymentTransactionTest {
     pg.updateWithPayment(updated);
     point.updateWithPayment(updated);
     assertThat(pg.getAmount()).isEqualTo(updated.getPayAmount());
-    assertThat(pg.getPgTransactionId()).isEqualTo("pg");
+    assertThat(pg.getExtPayTransactionId()).isEqualTo("pg");
     assertThat(point.getAmount()).isEqualTo(Money.fromPoint(updated.getPointAmount()));
   }
 

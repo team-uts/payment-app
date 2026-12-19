@@ -34,12 +34,12 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private final AppServiceType serviceType;
   private final PaymentType paymentType;
   private Money amount;
-  private ExternalPayProviderType pgProvider;
-  private String pgTransactionId;
-  private ZonedDateTime pgCompletedAt;
-  private String pgResponseCode;
-  private String pgErrorCode;
-  private String pgErrorMessage;
+  private ExternalPayProviderType extPayProvider;
+  private String extPayTransactionId;
+  private ZonedDateTime extPayCompletedAt;
+  private String extResponseCode;
+  private String extErrorCode;
+  private String extErrorMessage;
   private String detailMessage;
   @Delegate private PaymentTransactionStatus status;
   private final PaySequenceType sequenceType;
@@ -56,17 +56,17 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Long memberId,
       Long paymentId,
       Long orderId,
-      Long payMethodId,
+      @Nullable Long payMethodId,
       PaymentMethodType payMethodType,
       AppServiceType serviceType,
       PaymentType paymentType,
       Money amount,
-      ExternalPayProviderType pgProvider,
-      String pgTransactionId,
-      ZonedDateTime pgCompletedAt,
-      String pgResponseCode,
-      String pgErrorCode,
-      String pgErrorMessage,
+      ExternalPayProviderType extPayProvider,
+      String extPayTransactionId,
+      ZonedDateTime extPayCompletedAt,
+      String extResponseCode,
+      String extErrorCode,
+      String extErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status,
       PaySequenceType sequenceType) {
@@ -79,12 +79,12 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     this.serviceType = serviceType;
     this.paymentType = paymentType;
     this.amount = amount;
-    this.pgProvider = pgProvider;
-    this.pgTransactionId = pgTransactionId;
-    this.pgCompletedAt = pgCompletedAt;
-    this.pgResponseCode = pgResponseCode;
-    this.pgErrorCode = pgErrorCode;
-    this.pgErrorMessage = pgErrorMessage;
+    this.extPayProvider = extPayProvider;
+    this.extPayTransactionId = extPayTransactionId;
+    this.extPayCompletedAt = extPayCompletedAt;
+    this.extResponseCode = extResponseCode;
+    this.extErrorCode = extErrorCode;
+    this.extErrorMessage = extErrorMessage;
     this.detailMessage = detailMessage;
     this.status = status;
     this.sequenceType = sequenceType;
@@ -106,7 +106,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .serviceType(payment.getServiceType())
         .paymentType(payment.getPaymentType())
         .amount(payment.getPayAmount())
-        .pgProvider(payment.getPgProvider())
+        .extPayProvider(payment.getExtPayProvider())
         .status(PaymentTransactionStatus.INIT)
         .sequenceType(PaySequenceType.PG_PAY)
         .build();
@@ -128,7 +128,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .serviceType(payment.getServiceType())
         .paymentType(payment.getPaymentType())
         .amount(Money.fromPoint(payment.getPointAmount()))
-        .pgProvider(ExternalPayProviderType.NONE)
+        .extPayProvider(ExternalPayProviderType.NONE)
         .status(PaymentTransactionStatus.INIT)
         .sequenceType(PaySequenceType.POINT)
         .build();
@@ -145,12 +145,12 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       PaymentType paymentType,
       BigDecimal amount,
       Currency currency,
-      ExternalPayProviderType pgProvider,
-      String pgTransactionId,
-      ZonedDateTime pgCompletedAt,
-      String pgResponseCode,
-      String pgErrorCode,
-      String pgErrorMessage,
+      ExternalPayProviderType extPayProvider,
+      String extPayTransactionId,
+      ZonedDateTime extPayCompletedAt,
+      String extResponseCode,
+      String extErrorCode,
+      String extErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status,
       Integer sequence) {
@@ -165,12 +165,12 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .serviceType(serviceType)
         .paymentType(paymentType)
         .amount(Money.of(amount, currency))
-        .pgProvider(pgProvider)
-        .pgTransactionId(pgTransactionId)
-        .pgCompletedAt(pgCompletedAt)
-        .pgResponseCode(pgResponseCode)
-        .pgErrorCode(pgErrorCode)
-        .pgErrorMessage(pgErrorMessage)
+        .extPayProvider(extPayProvider)
+        .extPayTransactionId(extPayTransactionId)
+        .extPayCompletedAt(extPayCompletedAt)
+        .extResponseCode(extResponseCode)
+        .extErrorCode(extErrorCode)
+        .extErrorMessage(extErrorMessage)
         .detailMessage(detailMessage)
         .status(status)
         .sequenceType(PaySequenceType.of(sequence))
@@ -178,11 +178,11 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   }
 
   public void updateExtTransactionInfo(ExtPaymentTransaction extTransaction) {
-    this.pgTransactionId = extTransaction.getExtTransactionId();
-    this.pgResponseCode =
+    this.extPayTransactionId = extTransaction.getExtTransactionId();
+    this.extResponseCode =
         StringUtils.truncate(extTransaction.getExtResponseCode(), MAX_RESPONSE_CODE_LENGTH);
-    this.pgErrorCode = StringUtils.truncate(extTransaction.getExtErrCode(), MAX_ERROR_CODE_LENGTH);
-    this.pgErrorMessage =
+    this.extErrorCode = StringUtils.truncate(extTransaction.getExtErrCode(), MAX_ERROR_CODE_LENGTH);
+    this.extErrorMessage =
         StringUtils.truncate(extTransaction.getExtErrMessage(), MAX_ERROR_MSG_LENGTH);
     this.detailMessage =
         StringUtils.truncate(extTransaction.getExtOperation().name(), MAX_DETAIL_MSG_LENGTH);
@@ -191,7 +191,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
 
     // only when the transaction is completed
     if (isCompleted()) {
-      this.pgCompletedAt = AppTimeUtils.getNowTime();
+      this.extPayCompletedAt = AppTimeUtils.getNowTime();
     }
   }
 
@@ -215,11 +215,11 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   }
 
   public boolean needsPgAssociation() {
-    return isInit() && this.pgTransactionId == null;
+    return isInit() && this.extPayTransactionId == null;
   }
 
   public boolean isAlreadyAssociatedWithPg() {
-    return isNotFinalized() && this.pgTransactionId != null;
+    return isNotFinalized() && this.extPayTransactionId != null;
   }
 
   public boolean canBeConfirmed() {
@@ -248,7 +248,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   }
 
   public boolean notMarkedCompleted() {
-    return isNotCompleted() || this.pgCompletedAt == null;
+    return isNotCompleted() || this.extPayCompletedAt == null;
   }
 
   public void updateWithPayment(Payment payment) {
@@ -270,12 +270,12 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         if (payment.canUpdateExistingPgPayTransaction(this)) {
           // pgTransactionId can be updated if only the transaction status is INIT
           // because it could be confirmed after REDAY status.
-          this.pgTransactionId = null;
+          this.extPayTransactionId = null;
         }
 
         this.payMethodId = payment.getPayMethodId();
         this.payMethodType = payment.getPayMethodType();
-        this.pgProvider = payment.getPgProvider();
+        this.extPayProvider = payment.getExtPayProvider();
         this.amount = payment.getPayAmount();
       }
       case POINT -> {

@@ -40,7 +40,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
         operationType -> {
           // retrieve PG tx by pgTransactionId
           PaymentIntent paymentIntent =
-              stripeClient.v1().paymentIntents().retrieve(transaction.getPgTransactionId());
+              stripeClient.v1().paymentIntents().retrieve(transaction.getExtPayTransactionId());
 
           return stripePayTransactionConverter.convertToModel(
               paymentIntent, transaction, operationType);
@@ -105,7 +105,10 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
                   .build();
 
           PaymentIntent paymentIntent =
-              stripeClient.v1().paymentIntents().confirm(transaction.getPgTransactionId(), options);
+              stripeClient
+                  .v1()
+                  .paymentIntents()
+                  .confirm(transaction.getExtPayTransactionId(), options);
 
           return stripePayTransactionConverter.convertToModel(
               paymentIntent, transaction, operationType);

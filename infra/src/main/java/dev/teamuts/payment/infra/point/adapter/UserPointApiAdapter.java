@@ -61,12 +61,12 @@ public class UserPointApiAdapter implements PointApiPort {
     return extApiOperationExecutor
         .operation(PointOperationType.RETRIEVE_POINT_TRANSACTION)
         .call(() -> {
-          if (payTransaction.getPgTransactionId() != null) {
+          if (payTransaction.getExtPayTransactionId() != null) {
             return pointBalanceHttpClient.getPointTransactionByTxId(
                 payTransaction.getMemberId(),
                 OwnerType.USER,
                 payTransaction.getAmount().getCurrency(),
-                payTransaction.getPgTransactionId());
+                payTransaction.getExtPayTransactionId());
           }
 
           return pointBalanceHttpClient.getPointTransaction(

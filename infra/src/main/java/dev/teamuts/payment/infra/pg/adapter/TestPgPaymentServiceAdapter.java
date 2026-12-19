@@ -23,10 +23,10 @@ public class TestPgPaymentServiceAdapter implements ExternalPgPaymentServicePort
   public ExtPgPaymentTransaction retrievePgPaymentTransaction(PaymentTransaction transaction) {
     return ExtPgPaymentTransaction.fromPgTest(
         transaction,
-        transaction.getPgTransactionId(),
-        transaction.getPgResponseCode(),
-        transaction.getPgErrorCode(),
-        transaction.getPgErrorMessage(),
+        transaction.getExtPayTransactionId(),
+        transaction.getExtResponseCode(),
+        transaction.getExtErrorCode(),
+        transaction.getExtErrorMessage(),
         TestPgOperationType.RETRIEVE_PAYMENT_TRANSACTION,
         PaymentTransactionStatus.READY);
   }

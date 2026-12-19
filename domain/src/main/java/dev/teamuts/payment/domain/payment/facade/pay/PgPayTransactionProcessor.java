@@ -41,7 +41,7 @@ public class PgPayTransactionProcessor implements PayTransactionProcessor {
   @AppTransactional(propagation = Propagation.NOT_SUPPORTED)
   public void pay(PaymentTransaction transaction) {
     ExternalPgPaymentServicePort pgService =
-        pgPaymentServiceProvider.getInstance(transaction.getPgProvider());
+        pgPaymentServiceProvider.getInstance(transaction.getExtPayProvider());
 
     // 1. retrieve tx from PG to check if the transaction is already created.
     // if the tx is already associated with PG, then execute synchronization with PG again.
@@ -64,7 +64,7 @@ public class PgPayTransactionProcessor implements PayTransactionProcessor {
             tx -> {
               // 3-1. Retrieve PGAccount to create new PG tx
               PgAccount pgAccount =
-                  pgAccountService.getPgAccountByMemberId(tx.getMemberId(), tx.getPgProvider());
+                  pgAccountService.getPgAccountByMemberId(tx.getMemberId(), tx.getExtPayProvider());
 
               // 3-2. Retrieve PaymentMethod to create new PG tx
               PaymentMethod paymentMethod =
