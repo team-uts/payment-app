@@ -14,7 +14,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.error.PaymentTransactionErrorCode;
 import dev.teamuts.payment.domain.pg.constant.ExtOperationResultStatus;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.Money;
@@ -33,7 +33,7 @@ class PaymentTransactionTest {
         AppServiceType.TAXI,
         PaymentType.TAXI_FARE,
         PaymentStatus.INIT,
-        ExternalProviderType.STRIPE,
+        ExternalPayProviderType.STRIPE,
         null,
         BigDecimal.valueOf(pay),
         BigDecimal.valueOf(points),
@@ -55,7 +55,7 @@ class PaymentTransactionTest {
         PaymentType.TAXI_FARE,
         BigDecimal.TEN,
         Currency.AUD,
-        ExternalProviderType.STRIPE,
+        ExternalPayProviderType.STRIPE,
         pgId,
         completedAt,
         "response",
@@ -73,7 +73,7 @@ class PaymentTransactionTest {
     assertInitialTransaction(tx);
     assertThat(tx.getPayMethodId()).isEqualTo(4L);
     assertThat(tx.getPayMethodType()).isEqualTo(PaymentMethodType.CARD);
-    assertThat(tx.getPgProvider()).isEqualTo(ExternalProviderType.STRIPE);
+    assertThat(tx.getPgProvider()).isEqualTo(ExternalPayProviderType.STRIPE);
     assertThat(tx.getAmount()).isEqualTo(payment.getPayAmount());
     assertThat(tx.getSequenceType()).isEqualTo(PaySequenceType.PG_PAY);
     assertThat(tx.isPgPay()).isTrue();
@@ -90,7 +90,7 @@ class PaymentTransactionTest {
     assertInitialTransaction(tx);
     assertThat(tx.getPayMethodId()).isNull();
     assertThat(tx.getPayMethodType()).isEqualTo(PaymentMethodType.POINT);
-    assertThat(tx.getPgProvider()).isEqualTo(ExternalProviderType.NONE);
+    assertThat(tx.getPgProvider()).isEqualTo(ExternalPayProviderType.NONE);
     assertThat(tx.getAmount()).isEqualTo(Money.fromPoint(payment.getPointAmount()));
     assertThat(tx.getSequenceType()).isEqualTo(PaySequenceType.POINT);
     assertThat(tx.isPgPay()).isFalse();
@@ -179,7 +179,7 @@ class PaymentTransactionTest {
             PaymentType.TAXI_FARE,
             BigDecimal.ONE,
             Currency.AUD,
-            ExternalProviderType.NONE,
+            ExternalPayProviderType.NONE,
             null,
             null,
             null,

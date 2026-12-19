@@ -2,7 +2,7 @@ package dev.teamuts.payment.persistence.pg.entity;
 
 import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_UNIQUE;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PgAccountStatus;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
 import jakarta.persistence.*;
@@ -38,14 +38,17 @@ public class PgAccountJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private ExternalProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
 
   @Column(name = "status", nullable = false)
   @Enumerated(EnumType.STRING)
   private PgAccountStatus status;
 
   public static PgAccountJpaEntity newEntity(
-      Long memberId, String pgAccountId, ExternalProviderType pgProvider, PgAccountStatus status) {
+      Long memberId,
+      String pgAccountId,
+      ExternalPayProviderType pgProvider,
+      PgAccountStatus status) {
     return PgAccountJpaEntity.builder()
         .memberId(memberId)
         .pgAccountId(pgAccountId)

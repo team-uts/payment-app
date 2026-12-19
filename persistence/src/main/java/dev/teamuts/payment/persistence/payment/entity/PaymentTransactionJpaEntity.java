@@ -7,7 +7,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.shared.domain.constant.Currency;
 import jakarta.persistence.*;
@@ -72,14 +72,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   private Currency currency;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "ext_provider", nullable = false)
-  private ExternalProviderType extProvider;
+  @Column(name = "ext_pay_provider", nullable = false)
+  private ExternalPayProviderType extPayProvider;
 
-  @Column(name = "ext_transaction_id")
-  private String extTransactionId;
+  @Column(name = "ext_pay_transaction_id")
+  private String extPayTransactionId;
 
-  @Column(name = "ext_completed_at")
-  private ZonedDateTime extCompletedAt;
+  @Column(name = "ext_pay_completed_at")
+  private ZonedDateTime extPayCompletedAt;
 
   @Column(name = "ext_response_code")
   private String extResponseCode;
@@ -112,8 +112,9 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .paymentType(paymentTransaction.getPaymentType())
         .amount(paymentTransaction.getAmount().getValue())
         .currency(paymentTransaction.getAmount().getCurrency())
-        .extProvider(paymentTransaction.getPgProvider())
-        .extTransactionId(paymentTransaction.getPgTransactionId())
+        .extPayProvider(paymentTransaction.getPgProvider())
+        .extPayTransactionId(paymentTransaction.getPgTransactionId())
+        .extPayCompletedAt(paymentTransaction.getPgCompletedAt())
         .extResponseCode(paymentTransaction.getPgResponseCode())
         .extErrorCode(paymentTransaction.getPgErrorCode())
         .extErrorMessage(paymentTransaction.getPgErrorMessage())
@@ -131,8 +132,8 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
       String pgErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status) {
-    this.extTransactionId = pgTransactionId;
-    this.extCompletedAt = pgCompletedAt;
+    this.extPayTransactionId = pgTransactionId;
+    this.extPayCompletedAt = pgCompletedAt;
     this.extResponseCode = pgResponseCode;
     this.extErrorCode = pgErrorCode;
     this.extErrorMessage = pgErrorMessage;
@@ -153,14 +154,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
       PaymentTransactionStatus status,
       Long payMethodId,
       PaymentMethodType payMethodType,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       BigDecimal amount,
       Currency currency) {
-    this.extTransactionId = pgTransactionId;
+    this.extPayTransactionId = pgTransactionId;
     this.status = status;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
-    this.extProvider = pgProvider;
+    this.extPayProvider = pgProvider;
     this.amount = amount;
     this.currency = currency;
   }

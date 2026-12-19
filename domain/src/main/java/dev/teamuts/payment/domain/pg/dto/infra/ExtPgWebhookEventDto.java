@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.dto.infra;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.domain.pg.constant.PGWebhookEventStatus;
 import dev.teamuts.payment.domain.pg.port.infra.spec.PGWebhookPayloadParsable;
@@ -11,7 +11,7 @@ import lombok.Getter;
 @Getter
 @Builder(access = AccessLevel.PRIVATE)
 public class ExtPgWebhookEventDto {
-  private ExternalProviderType extProvider;
+  private ExternalPayProviderType extProvider;
   private PGRequestType requestType;
   private Long memberId;
   private String pgRequestId;
@@ -22,7 +22,7 @@ public class ExtPgWebhookEventDto {
   private PGWebhookEventStatus status;
 
   public static ExtPgWebhookEventDto of(
-      ExternalProviderType extProvider,
+      ExternalPayProviderType extProvider,
       PGRequestType requestType,
       PGWebhookPayloadParsable payload) {
     return ExtPgWebhookEventDto.builder()
@@ -43,7 +43,7 @@ public class ExtPgWebhookEventDto {
   }
 
   public String getBaseInfoForLog() {
-    return "extProvider: %s / pgRequestId: %s / pgOperationName: %s / pgDetailedMessage: %s"
+    return "extPayProvider: %s / pgRequestId: %s / pgOperationName: %s / pgDetailedMessage: %s"
         .formatted(
             this.extProvider, this.pgRequestId, this.pgOperationName, this.pgDetailedMessage);
   }

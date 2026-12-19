@@ -1,6 +1,6 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.error.PgAccountErrorCode;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.persistence.PgAccountReaderPort;
@@ -20,14 +20,14 @@ public class PgAccountReaderAdapter implements PgAccountReaderPort {
 
   @Override
   public Optional<PgAccount> retrieveOneOrNullByUnique(
-      Long memberId, ExternalProviderType pgProvider) {
+      Long memberId, ExternalPayProviderType pgProvider) {
     return pgAccountRepository
         .findByMemberIdAndPgProvider(memberId, pgProvider)
         .map(pgAccountConverter::covertToDomainModel);
   }
 
   @Override
-  public PgAccount retrieveOneByUnique(Long memberId, ExternalProviderType pgProvider) {
+  public PgAccount retrieveOneByUnique(Long memberId, ExternalPayProviderType pgProvider) {
     return pgAccountRepository
         .findByMemberIdAndPgProvider(memberId, pgProvider)
         .map(pgAccountConverter::covertToDomainModel)

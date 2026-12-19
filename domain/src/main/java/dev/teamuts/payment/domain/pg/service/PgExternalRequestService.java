@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.service;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
@@ -35,13 +35,16 @@ public class PgExternalRequestService {
   }
 
   public PGExternalRequest getPGExternalRequest(
-      String pgRequestId, ExternalProviderType pgProvider, Long memberId, String extOperation) {
+      String pgRequestId,
+      ExternalPayProviderType extPayProvider,
+      Long memberId,
+      String extOperation) {
     return pgExternalRequestReaderPort.retrieveSingleByParameters(
-        pgRequestId, pgProvider, memberId, extOperation);
+        pgRequestId, extPayProvider, memberId, extOperation);
   }
 
   public Optional<PGExternalRequest> getPGExternalRequestOrNull(
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       Long memberId,
       String pgRequestId,
       String extOperation,

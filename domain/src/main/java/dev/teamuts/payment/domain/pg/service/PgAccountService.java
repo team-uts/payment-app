@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.service;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.persistence.PGAccountStorePort;
@@ -17,16 +17,18 @@ public class PgAccountService {
   private final PGAccountStorePort pgAccountStorePort;
   private final ExtPGServiceProvider pgServiceProvider;
 
-  public Optional<PgAccount> getPgAccountOrNull(Long memberId, ExternalProviderType extProvider) {
-    return pgAccountReaderPort.retrieveOneOrNullByUnique(memberId, extProvider);
+  public Optional<PgAccount> getPgAccountOrNull(
+      Long memberId, ExternalPayProviderType extPayProvider) {
+    return pgAccountReaderPort.retrieveOneOrNullByUnique(memberId, extPayProvider);
   }
 
-  public PgAccount getPgAccountByMemberId(Long memberId, ExternalProviderType pgProvider) {
+  public PgAccount getPgAccountByMemberId(Long memberId, ExternalPayProviderType pgProvider) {
     return pgAccountReaderPort.retrieveOneByUnique(memberId, pgProvider);
   }
 
   @AppTransactional
-  public PgAccount registerPGAccount(Long memberId, String email, ExternalProviderType pgProvider) {
+  public PgAccount registerPGAccount(
+      Long memberId, String email, ExternalPayProviderType pgProvider) {
     ExtPGAccountDto extPGAccount =
         pgServiceProvider.getInstance(pgProvider).createNewAccount(memberId, email);
 

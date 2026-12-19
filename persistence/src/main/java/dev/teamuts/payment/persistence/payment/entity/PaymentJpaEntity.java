@@ -7,7 +7,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.Payment;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.payment.persistence.event.entity.OutboxEventJpaEntity;
 import dev.teamuts.shared.domain.constant.Currency;
@@ -76,10 +76,10 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   private PaymentMethodType payMethodType;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "pg_provider", nullable = false)
-  private ExternalProviderType pgProvider;
+  @Column(name = "ext_pay_provider", nullable = false)
+  private ExternalPayProviderType pgProvider;
 
-  @Column(name = "pg_completed_at")
+  @Column(name = "ext_pay_completed_at")
   private ZonedDateTime pgCompletedAt;
 
   @OneToMany(mappedBy = "payment", fetch = FetchType.LAZY)

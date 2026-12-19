@@ -1,6 +1,6 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.error.PgExternalRequestErrorCode;
 import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
 import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestReaderPort;
@@ -26,21 +26,24 @@ public class PgExternalRequestReaderAdapter implements PgExternalRequestReaderPo
    */
   @Override
   public PGExternalRequest retrieveSingleByParameters(
-      String pgRequestId, ExternalProviderType extProvider, Long memberId, String extOperation) {
+      String pgRequestId,
+      ExternalPayProviderType extPayProvider,
+      Long memberId,
+      String extOperation) {
     return pgExternalRequestRepository
         .findTopByPgRequestIdAndMemberIdAndPgProviderAndExtOperationOrderByIdDesc(
-            pgRequestId, memberId, extProvider, extOperation)
+            pgRequestId, memberId, extPayProvider, extOperation)
         .map(pgExternalRequestConverter::covertToDomainModel)
         .orElseThrow(() ->
             BusinessException.of(
                 PgExternalRequestErrorCode.NOT_FOUND_WITH_PARAMS,
-                ErrorArguments.of(extProvider, memberId, pgRequestId, extOperation)));
+                ErrorArguments.of(extPayProvider, memberId, pgRequestId, extOperation)));
   }
 
   @Override
   public Optional<PGExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
-      ExternalProviderType extProvider,
+      ExternalPayProviderType extProvider,
       Long memberId,
       String extOperation,
       String extDetailedMessage) {

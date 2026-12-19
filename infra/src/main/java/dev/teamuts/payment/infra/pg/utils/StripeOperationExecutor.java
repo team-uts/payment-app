@@ -1,7 +1,7 @@
 package dev.teamuts.payment.infra.pg.utils;
 
 import com.stripe.exception.StripeException;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.infra.common.error.InfraErrorCode;
 import dev.teamuts.payment.infra.common.error.InfraException;
 import dev.teamuts.payment.infra.pg.constant.StripeOperationType;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 public class StripeOperationExecutor {
-  private static final ExternalProviderType PG_PROVIDER = ExternalProviderType.STRIPE;
+  private static final ExternalPayProviderType PG_PROVIDER = ExternalPayProviderType.STRIPE;
 
   public <T> T execute(
       StripeOperationType operationType,

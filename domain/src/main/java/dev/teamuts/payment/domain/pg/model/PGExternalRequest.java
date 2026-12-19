@@ -18,7 +18,7 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
   private Long memberId;
   // the ID of the original request that triggered this external request
   private Long sourceRequestId;
-  private ExternalProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
   private PGRequestType requestType;
   private String extOperation;
   private String extDetailedMessage;
@@ -32,7 +32,7 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PGRequestType requestType,
       String extOperation,
       String extDetailedMessage,
@@ -82,7 +82,7 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PGRequestType requestType,
       String extOperation,
       String extDetailedMessage,

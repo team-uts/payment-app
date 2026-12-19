@@ -2,7 +2,7 @@ package dev.teamuts.payment.persistence.pg.entity;
 
 import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestStatus;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
@@ -53,7 +53,7 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "pg_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private ExternalProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
 
   @Column(name = "request_type", nullable = false)
   @Enumerated(EnumType.STRING)
@@ -76,7 +76,7 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PGRequestType requestType,
       String extOperation,
       String extDetailedMessage,

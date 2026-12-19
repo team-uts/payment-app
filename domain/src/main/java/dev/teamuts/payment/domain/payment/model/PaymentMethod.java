@@ -2,7 +2,7 @@ package dev.teamuts.payment.domain.payment.model;
 
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
@@ -15,7 +15,7 @@ import lombok.Getter;
 @Getter
 public class PaymentMethod extends BaseIdentifiableModel<Long> {
   private Long memberId;
-  private ExternalProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
   private String providerToken;
   private PaymentMethodType methodType;
   private Boolean defaultMethod;
@@ -29,7 +29,7 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
       @Builder.ObtainVia(method = "getId") Long id,
       @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
       Long memberId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       String providerToken,
       PaymentMethodType methodType,
       Boolean defaultMethod,
@@ -61,7 +61,7 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
     return PaymentMethod.builder()
         .sourceType(ModelSourceType.LOGIC)
         .memberId(memberId)
-        .pgProvider(ExternalProviderType.NONE)
+        .pgProvider(ExternalPayProviderType.NONE)
         .providerToken(null)
         .methodType(PaymentMethodType.POINT)
         .defaultMethod(false)
@@ -72,7 +72,7 @@ public class PaymentMethod extends BaseIdentifiableModel<Long> {
   public static PaymentMethod fromDatabase(
       Long id,
       Long memberId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       String providerToken,
       PaymentMethodType methodType,
       Boolean defaultMethod,

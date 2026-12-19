@@ -8,7 +8,7 @@ import com.stripe.model.PaymentMethod;
 import com.stripe.model.SetupIntent;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.SetupIntentCreateParams;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
@@ -33,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 @InfraAdapter
 @RequiredArgsConstructor
 public class StripePgServiceAdapter implements ExternalPgServicePort {
-  private static final ExternalProviderType PG_PROVIDER = ExternalProviderType.STRIPE;
+  private static final ExternalPayProviderType PG_PROVIDER = ExternalPayProviderType.STRIPE;
   private static final String WEBHOOK_HEADER_NAME = "Stripe-Signature";
 
   private final StripeClient stripeClient;
@@ -42,7 +42,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
   private final StripeOperationExecutor stripeExecutor;
 
   @Override
-  public boolean supports(ExternalProviderType key) {
+  public boolean supports(ExternalPayProviderType key) {
     return key == PG_PROVIDER;
   }
 

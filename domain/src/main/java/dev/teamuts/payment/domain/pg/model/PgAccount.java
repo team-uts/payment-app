@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.model;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PgAccountStatus;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
@@ -15,7 +15,7 @@ import lombok.Getter;
 public class PgAccount extends BaseIdentifiableModel<Long> {
   private Long memberId;
   private String pgAccountId;
-  private ExternalProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
   private PgAccountStatus status;
 
   @Builder(access = AccessLevel.PRIVATE, toBuilder = true)
@@ -24,7 +24,7 @@ public class PgAccount extends BaseIdentifiableModel<Long> {
       @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
       Long memberId,
       String pgAccountId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PgAccountStatus status) {
     super(id, sourceType);
     this.memberId = memberId;
@@ -47,7 +47,7 @@ public class PgAccount extends BaseIdentifiableModel<Long> {
       Long id,
       Long memberId,
       String pgAccountId,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PgAccountStatus status) {
     return PgAccount.builder()
         .id(id)

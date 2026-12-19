@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.usecase;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.service.ExtPGServiceProvider;
@@ -13,10 +13,13 @@ public class ParseValidPGWebhookEventUseCase {
   private final ExtPGServiceProvider pgServiceProvider;
 
   public ExtPgWebhookEventDto execute(
-      PGRequestType requestType, ExternalProviderType extProvider, String secret, String payload) {
+      PGRequestType requestType,
+      ExternalPayProviderType extPayProvider,
+      String secret,
+      String payload) {
 
     return pgServiceProvider
-        .getInstance(extProvider)
+        .getInstance(extPayProvider)
         .parseWebhookEvent(requestType, payload, secret);
   }
 }

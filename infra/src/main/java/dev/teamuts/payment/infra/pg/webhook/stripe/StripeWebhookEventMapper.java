@@ -2,7 +2,7 @@ package dev.teamuts.payment.infra.pg.webhook.stripe;
 
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.infra.common.error.InfraErrorCode;
 import dev.teamuts.payment.infra.common.error.InfraException;
 import dev.teamuts.payment.infra.pg.constant.StripeWebhookEventType;
@@ -21,6 +21,6 @@ public abstract class StripeWebhookEventMapper implements ProviderService<Stripe
             InfraException.of(
                 InfraErrorCode.PG_WEBHOOK_DESERIALIZATION_FAILED,
                 "[%s] Webhook event deserialization failed"
-                    .formatted(ExternalProviderType.STRIPE)));
+                    .formatted(ExternalPayProviderType.STRIPE)));
   }
 }

@@ -1,6 +1,6 @@
 package dev.teamuts.payment.app.api.pg;
 
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PGRequestType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.usecase.GetPGWebhookHeaderNameUseCase;
@@ -45,8 +45,8 @@ public class PGWebhookArgumentResolver implements HandlerMethodArgumentResolver 
     assert request != null;
 
     PGRequestType requestType = PGRequestType.fromPathName(getPathVariable(request, "requestType"));
-    ExternalProviderType pextProvider =
-        ExternalProviderType.fromPGName(getPathVariable(request, "extProvider"));
+    ExternalPayProviderType pextProvider =
+        ExternalPayProviderType.fromPGName(getPathVariable(request, "extPayProvider"));
 
     // Get the webhook header name based on the PG provider
     String secretHeaderName = getPGWebhookHeaderNameUseCase.execute(pextProvider);

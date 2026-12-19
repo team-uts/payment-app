@@ -34,7 +34,7 @@ public class SetupPaymentMethodRegistrationUseCase {
         pgAccountService
             .getPgAccountOrNull(command.memberId(), command.extProvider())
             .orElseGet(
-                // if not present, create new PG Account in both extProvider and database
+                // if not present, create new PG Account in both extPayProvider and database
                 () ->
                     pgAccountService.registerPGAccount(
                         command.memberId(), command.email(), command.extProvider()));

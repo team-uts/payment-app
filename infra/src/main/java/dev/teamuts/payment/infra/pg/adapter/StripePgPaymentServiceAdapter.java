@@ -7,7 +7,7 @@ import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.param.PaymentIntentCreateParams.AutomaticPaymentMethods.AllowRedirects;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
@@ -22,14 +22,14 @@ import lombok.RequiredArgsConstructor;
 @InfraAdapter
 @RequiredArgsConstructor
 public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePort {
-  private static final ExternalProviderType PG_PROVIDER = ExternalProviderType.STRIPE;
+  private static final ExternalPayProviderType PG_PROVIDER = ExternalPayProviderType.STRIPE;
 
   private final StripeClient stripeClient;
   private final StripePayTransactionConverter stripePayTransactionConverter;
   private final StripeOperationExecutor stripeExecutor;
 
   @Override
-  public boolean supports(ExternalProviderType key) {
+  public boolean supports(ExternalPayProviderType key) {
     return key == PG_PROVIDER;
   }
 

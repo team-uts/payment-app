@@ -7,7 +7,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.error.PaymentTransactionErrorCode;
-import dev.teamuts.payment.domain.pg.constant.ExternalProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
@@ -34,7 +34,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private final AppServiceType serviceType;
   private final PaymentType paymentType;
   private Money amount;
-  private ExternalProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
   private String pgTransactionId;
   private ZonedDateTime pgCompletedAt;
   private String pgResponseCode;
@@ -61,7 +61,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       Money amount,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       String pgTransactionId,
       ZonedDateTime pgCompletedAt,
       String pgResponseCode,
@@ -128,7 +128,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .serviceType(payment.getServiceType())
         .paymentType(payment.getPaymentType())
         .amount(Money.fromPoint(payment.getPointAmount()))
-        .pgProvider(ExternalProviderType.NONE)
+        .pgProvider(ExternalPayProviderType.NONE)
         .status(PaymentTransactionStatus.INIT)
         .sequenceType(PaySequenceType.POINT)
         .build();
@@ -145,7 +145,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       PaymentType paymentType,
       BigDecimal amount,
       Currency currency,
-      ExternalProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       String pgTransactionId,
       ZonedDateTime pgCompletedAt,
       String pgResponseCode,
