@@ -31,7 +31,7 @@ public class PaymentMethodSetupWebhookEventProcessor extends AbstractPgWebhookEv
   protected boolean checkAlreadyProcessed(ExtPgWebhookEventDto event) {
     // If the payment method is already registered, we can skip processing this event
     return paymentMethodService.isAlreadyPaymentMethodRegistered(
-        event.getMemberId(), event.getPgProviderToken(), event.getExtProvider());
+        event.getMemberId(), event.getPgProviderToken(), event.getExtPayProvider());
   }
 
   /**
@@ -47,13 +47,13 @@ public class PaymentMethodSetupWebhookEventProcessor extends AbstractPgWebhookEv
 
     // Retrieve the PGAccount Information from DB using the memberId
     PgAccount pgAccount =
-        pgAccountService.getPgAccountByMemberId(event.getMemberId(), event.getExtProvider());
+        pgAccountService.getPgAccountByMemberId(event.getMemberId(), event.getExtPayProvider());
 
     // Retrieve the PG PaymentMethod Information from PG provider using the pgProviderToken
     // to get the necessary details to store a relevant Model (e.g., Card)
     ExtPgPaymentMethodDto extPgPaymentMethod =
         pgServiceProvider
-            .getInstance(event.getExtProvider())
+            .getInstance(event.getExtPayProvider())
             .retrievePgPaymentMethod(pgAccount, pgPaymentMethodId);
 
     // Store new PaymentMethod

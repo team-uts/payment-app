@@ -31,7 +31,7 @@ public class ExtPointPaymentTransaction extends ExtPaymentTransaction {
         pointOperation);
   }
 
-  public static ExtPointPaymentTransaction fromPoint(
+  public static ExtPointPaymentTransaction fromPointWithResultOk(
       PaymentTransaction transaction,
       String pointTransactionId,
       String pointResponseCode,

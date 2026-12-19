@@ -56,7 +56,7 @@ public class ProcessPgWebhookEventUseCase {
     PgExternalRequest sourceRequest =
         pgExternalRequestService.getPgExternalRequest(
             event.getPgRequestId(),
-            event.getExtProvider(),
+            event.getExtPayProvider(),
             event.getMemberId(),
             event.getPgBaseOperationName());
 

@@ -46,7 +46,8 @@ public class UserPointApiAdapter implements PointApiPort {
             pointPayTransactionConverter.convertResponseToModel(
                 transaction, response.pointTransaction(), operationType))
         .onFailure((operationType, error) ->
-            pointPayTransactionConverter.convertErrorToModel(transaction, operationType, error))
+            pointPayTransactionConverter.convertBusinessErrorToModel(
+                transaction, operationType, error))
         .onClientException((operationType, exception) ->
             pointPayTransactionConverter.convertToModelWithRestClientException(
                 transaction, operationType, exception))

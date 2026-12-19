@@ -45,18 +45,18 @@ public class PgWebhookArgumentResolver implements HandlerMethodArgumentResolver 
     assert request != null;
 
     PgRequestType requestType = PgRequestType.fromPathName(getPathVariable(request, "requestType"));
-    ExternalPayProviderType extProvider =
+    ExternalPayProviderType extPayProvider =
         ExternalPayProviderType.fromPgName(getPathVariable(request, "extPayProvider"));
 
     // Get the webhook header name based on the PG provider
-    String secretHeaderName = getPgWebhookHeaderNameUseCase.execute(extProvider);
+    String secretHeaderName = getPgWebhookHeaderNameUseCase.execute(extPayProvider);
 
     String payload = getPayloadFromRequest(request);
     String secretFromHeader = request.getHeader(secretHeaderName);
 
     // Validate the webhook and retrieve important information from the webhook event
     return parseValidPgWebhookEventUseCase.execute(
-        requestType, extProvider, secretFromHeader, payload);
+        requestType, extPayProvider, secretFromHeader, payload);
   }
 
   @SuppressWarnings("unchecked")

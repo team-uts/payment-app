@@ -22,7 +22,7 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
             .findLockById(transaction.getId())
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
-    entity.updatePgTransactionInfo(
+    entity.updateExtTransactionInfo(
         transaction.getExtPayTransactionId(),
         transaction.getExtPayCompletedAt(),
         transaction.getExtResponseCode(),

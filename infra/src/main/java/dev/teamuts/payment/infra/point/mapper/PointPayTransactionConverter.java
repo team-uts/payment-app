@@ -3,6 +3,7 @@ package dev.teamuts.payment.infra.point.mapper;
 import dev.teamuts.payment.domain.payment.constant.ExtOperationType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
+import dev.teamuts.payment.domain.pg.constant.ExtOperationResultStatus;
 import dev.teamuts.payment.domain.point.model.ExtPointPaymentTransaction;
 import dev.teamuts.payment.infra.common.error.InfraException;
 import dev.teamuts.payment.infra.point.response.PointTransactionResponse;
@@ -24,7 +25,7 @@ public class PointPayTransactionConverter {
     }
 
     // we've got point transaction successfully, we can mark it as completed.
-    return ExtPointPaymentTransaction.fromPoint(
+    return ExtPointPaymentTransaction.fromPointWithResultOk(
         payTransaction,
         pointTransaction.transactionId().toString(),
         pointTransaction.transactionType(),
@@ -34,11 +35,16 @@ public class PointPayTransactionConverter {
         PaymentTransactionStatus.COMPLETED);
   }
 
-  public ExtPointPaymentTransaction convertErrorToModel(
+  /**
+   * External Operation was succeeded > {@link ExtOperationResultStatus#SUCCEEDED} <br>
+   * However, the request was failed due to business error. <br>
+   * (http status: 200 OK, but response body contains error code and message.)
+   */
+  public ExtPointPaymentTransaction convertBusinessErrorToModel(
       PaymentTransaction payTransaction,
       ExtOperationType operationType,
       ErrorResponse errorResponse) {
-    return ExtPointPaymentTransaction.fromPoint(
+    return ExtPointPaymentTransaction.fromPointWithResultOk(
         payTransaction,
         null,
         errorResponse.getType(),

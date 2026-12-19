@@ -17,7 +17,7 @@ public class PgExternalRequestFacade {
       ExtPgWebhookEventDto event) {
     return pgExternalRequestService
         .getPgExternalRequestOrNull(
-            event.getExtProvider(),
+            event.getExtPayProvider(),
             event.getMemberId(),
             event.getPgRequestId(),
             event.getPgOperationName(),

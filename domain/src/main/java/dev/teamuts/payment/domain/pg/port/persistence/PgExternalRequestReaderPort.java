@@ -6,14 +6,11 @@ import java.util.Optional;
 
 public interface PgExternalRequestReaderPort {
   PgExternalRequest retrieveSingleByParameters(
-      String pgRequestId,
-      ExternalPayProviderType extPayProvider,
-      Long memberId,
-      String extOperation);
+      String pgRequestId, ExternalPayProviderType pgProvider, Long memberId, String extOperation);
 
   Optional<PgExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
-      ExternalPayProviderType extProvider,
+      ExternalPayProviderType pgProvider,
       Long memberId,
       String extOperation,
       String extDetailedMessage);

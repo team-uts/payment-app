@@ -124,19 +124,19 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .build();
   }
 
-  public void updatePgTransactionInfo(
-      String pgTransactionId,
-      ZonedDateTime pgCompletedAt,
-      String pgResponseCode,
-      String pgErrorCode,
-      String pgErrorMessage,
+  public void updateExtTransactionInfo(
+      String extPayTransactionId,
+      ZonedDateTime extPayCompletedAt,
+      String extResponseCode,
+      String extErrorCode,
+      String extErrorMessage,
       String detailMessage,
       PaymentTransactionStatus status) {
-    this.extPayTransactionId = pgTransactionId;
-    this.extPayCompletedAt = pgCompletedAt;
-    this.extResponseCode = pgResponseCode;
-    this.extErrorCode = pgErrorCode;
-    this.extErrorMessage = pgErrorMessage;
+    this.extPayTransactionId = extPayTransactionId;
+    this.extPayCompletedAt = extPayCompletedAt;
+    this.extResponseCode = extResponseCode;
+    this.extErrorCode = extErrorCode;
+    this.extErrorMessage = extErrorMessage;
     this.detailMessage = detailMessage;
     this.status = status;
   }
@@ -150,18 +150,18 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   }
 
   public void updatePayInfo(
-      String pgTransactionId,
+      String extPayTransactionId,
       PaymentTransactionStatus status,
       Long payMethodId,
       PaymentMethodType payMethodType,
-      ExternalPayProviderType pgProvider,
+      ExternalPayProviderType extPayProvider,
       BigDecimal amount,
       Currency currency) {
-    this.extPayTransactionId = pgTransactionId;
+    this.extPayTransactionId = extPayTransactionId;
     this.status = status;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
-    this.extPayProvider = pgProvider;
+    this.extPayProvider = extPayProvider;
     this.amount = amount;
     this.currency = currency;
   }

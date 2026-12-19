@@ -266,7 +266,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     // assign the payment info to the transaction based on the sequence type
     switch (this.sequenceType) {
       case PG_PAY -> {
-        // if the transaction should be updated, reset the pgTransactionId to null.
+        // if the transaction should be updated, reset the extPayTransactionId to null.
         if (payment.canUpdateExistingPgPayTransaction(this)) {
           // pgTransactionId can be updated if only the transaction status is INIT
           // because it could be confirmed after REDAY status.

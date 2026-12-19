@@ -32,12 +32,12 @@ public class SetupPaymentMethodRegistrationUseCase {
     // get PG Account from database
     PgAccount pgAccount =
         pgAccountService
-            .getPgAccountOrNull(command.memberId(), command.extProvider())
+            .getPgAccountOrNull(command.memberId(), command.extPayProvider())
             .orElseGet(
                 // if not present, create new PG Account in both extPayProvider and database
                 () ->
                     pgAccountService.registerPgAccount(
-                        command.memberId(), command.email(), command.extProvider()));
+                        command.memberId(), command.email(), command.extPayProvider()));
 
     // initialize payment method setup with PG and store the request in database
     PgExternalRequest pgExternalRequest =

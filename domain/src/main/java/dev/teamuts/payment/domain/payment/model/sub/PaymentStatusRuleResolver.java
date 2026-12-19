@@ -17,18 +17,83 @@ import java.util.stream.IntStream;
  * decided by a single <b>current step</b> that's the first non-COMPLETED transaction, plus whether
  * any earlier step was already done.
  *
- * <pre>
- * Cases: transaction statuses to payment status
- * 1. ({@code FAILED},                  > {@code INIT})             >> {@code FAILED}     nothing taken yet - the whole payment failed
- * 2. ({@code PENDING},                 > {@code INIT})             >> {@code PENDING}    PG result unknown (e.g. PG timeout)
- * 3. ({@code ACTION_REQUIRED},         > {@code INIT})             >> {@code PENDING}    waiting on the payer (e.g. 3DS)
- * 4. ({@code COMPLETED},               > {@code FAILED})           >> {@code PENDING}    partially taken - need to retry
- * 5. ({@code COMPLETED},               > {@code PENDING})          >> {@code PENDING}    partially taken - need to retry
- * 6. ({@code COMPLETED},               > {@code ACTION_REQUIRED})  >> {@code PENDING}    partially taken - need to retry
- * 7. ({@code COMPLETED},               > {@code COMPLETED})        >> {@code COMPLETED}  all done
- * 8. ({@code COMPLETED},               > {@code CANCELED})         >> NOT ALLOWED
- * 9. ({@code READY} or {@code INIT},   > {@code INIT})             >> {@code PROCESSING}  first step not yet done
- * </pre>
+ * <table>
+ *   <caption>Payment status by transaction sequence</caption>
+ *   <thead>
+ *     <tr>
+ *       <th scope="col">Case</th>
+ *       <th scope="col">First transaction</th>
+ *       <th scope="col">Second transaction</th>
+ *       <th scope="col">Payment status</th>
+ *       <th scope="col">Reason</th>
+ *     </tr>
+ *   </thead>
+ *   <tbody>
+ *     <tr>
+ *       <th scope="row">1</th>
+ *       <td>{@code FAILED}</td>
+ *       <td>{@code INIT}</td>
+ *       <td>{@code FAILED}</td>
+ *       <td>No funds were taken. The payment failed.</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">2</th>
+ *       <td>{@code PENDING}</td>
+ *       <td>{@code INIT}</td>
+ *       <td>{@code PENDING}</td>
+ *       <td>The gateway result is unknown (e.g. a timeout).</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">3</th>
+ *       <td>{@code ACTION_REQUIRED}</td>
+ *       <td>{@code INIT}</td>
+ *       <td>{@code PENDING}</td>
+ *       <td>Waiting for payer action (e.g. 3DS).</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">4</th>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>{@code FAILED}</td>
+ *       <td>{@code PENDING}</td>
+ *       <td>Partial payment. Retry required.</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">5</th>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>{@code PENDING}</td>
+ *       <td>{@code PENDING}</td>
+ *       <td>Partial payment. Retry required.</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">6</th>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>{@code ACTION_REQUIRED}</td>
+ *       <td>{@code PENDING}</td>
+ *       <td>Partial payment. Retry required.</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">7</th>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>Both transactions completed.</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">8</th>
+ *       <td>{@code COMPLETED}</td>
+ *       <td>{@code CANCELED}</td>
+ *       <td>Not allowed</td>
+ *       <td>Invalid transaction sequence.</td>
+ *     </tr>
+ *     <tr>
+ *       <th scope="row">9</th>
+ *       <td>{@code READY} or {@code INIT}</td>
+ *       <td>{@code INIT}</td>
+ *       <td>{@code READY}</td>
+ *       <td>The first step is incomplete.</td>
+ *     </tr>
+ *   </tbody>
+ * </table>
  *
  * <p>The ({@code COMPLETED}, {@code NON_COMPLETED}) cases should be figured out and processed again
  * if needed, because these cases mean that the first step was already done, and they have

@@ -11,7 +11,7 @@ import lombok.Getter;
 @Getter
 @Builder(access = AccessLevel.PRIVATE)
 public class ExtPgWebhookEventDto {
-  private ExternalPayProviderType extProvider;
+  private ExternalPayProviderType extPayProvider;
   private PgRequestType requestType;
   private Long memberId;
   private String pgRequestId;
@@ -22,11 +22,11 @@ public class ExtPgWebhookEventDto {
   private PgWebhookEventStatus status;
 
   public static ExtPgWebhookEventDto of(
-      ExternalPayProviderType extProvider,
+      ExternalPayProviderType extPayProvider,
       PgRequestType requestType,
       PgWebhookPayloadParsable payload) {
     return ExtPgWebhookEventDto.builder()
-        .extProvider(extProvider)
+        .extPayProvider(extPayProvider)
         .requestType(requestType)
         .memberId(payload.getMemberId())
         .pgRequestId(payload.getPgRequestId()) // e.g., SetupIntent, PaymentIntent ID
@@ -45,6 +45,6 @@ public class ExtPgWebhookEventDto {
   public String getBaseInfoForLog() {
     return "extPayProvider: %s / pgRequestId: %s / pgOperationName: %s / pgDetailedMessage: %s"
         .formatted(
-            this.extProvider, this.pgRequestId, this.pgOperationName, this.pgDetailedMessage);
+            this.extPayProvider, this.pgRequestId, this.pgOperationName, this.pgDetailedMessage);
   }
 }

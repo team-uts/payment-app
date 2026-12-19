@@ -26,30 +26,27 @@ public class PgExternalRequestReaderAdapter implements PgExternalRequestReaderPo
    */
   @Override
   public PgExternalRequest retrieveSingleByParameters(
-      String pgRequestId,
-      ExternalPayProviderType extPayProvider,
-      Long memberId,
-      String extOperation) {
+      String pgRequestId, ExternalPayProviderType pgProvider, Long memberId, String extOperation) {
     return pgExternalRequestRepository
         .findTopByPgRequestIdAndMemberIdAndPgProviderAndExtOperationOrderByIdDesc(
-            pgRequestId, memberId, extPayProvider, extOperation)
+            pgRequestId, memberId, pgProvider, extOperation)
         .map(pgExternalRequestConverter::covertToDomainModel)
         .orElseThrow(() ->
             BusinessException.of(
                 PgExternalRequestErrorCode.NOT_FOUND_WITH_PARAMS,
-                ErrorArguments.of(extPayProvider, memberId, pgRequestId, extOperation)));
+                ErrorArguments.of(pgProvider, memberId, pgRequestId, extOperation)));
   }
 
   @Override
   public Optional<PgExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
-      ExternalPayProviderType extProvider,
+      ExternalPayProviderType pgProvider,
       Long memberId,
       String extOperation,
       String extDetailedMessage) {
     return pgExternalRequestRepository
         .findTopByPgRequestIdAndMemberIdAndPgProviderAndExtOperationAndExtDetailedMessageOrderByIdDesc(
-            pgRequestId, memberId, extProvider, extOperation, extDetailedMessage)
+            pgRequestId, memberId, pgProvider, extOperation, extDetailedMessage)
         .map(pgExternalRequestConverter::covertToDomainModel);
   }
 }

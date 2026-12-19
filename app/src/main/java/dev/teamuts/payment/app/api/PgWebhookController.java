@@ -23,7 +23,7 @@ public class PgWebhookController {
   @Operation(
       summary = "Receive Webhook Event",
       description = "Processes webhook events received from various payment gateway providers.")
-  @PostMapping("/{requestType}/{extProvider}")
+  @PostMapping("/{requestType}/{extPayProvider}")
   public ApiCommonResponse<String> processWebhookEvent(
       @PgWebhookPayload ExtPgWebhookEventDto event) {
     processPgWebhookEventUseCase.execute(event);
