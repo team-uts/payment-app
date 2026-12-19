@@ -9,17 +9,18 @@ import dev.teamuts.shared.domain.model.BaseIdentifiableModelCollection;
 import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, PaymentTransaction> {
   private PaymentTransactions(List<PaymentTransaction> transactions) {
-    super(transactions);
+    super(
+        transactions.stream()
+            .sorted((Comparator.comparingInt(tx -> tx.getSequenceType().getSeqNumber())))
+            .toList());
   }
 
   public static PaymentTransactions ofOrEmpty(List<PaymentTransaction> paymentTransactions) {
-    return new PaymentTransactions(
-        paymentTransactions.stream()
-            .sorted((Comparator.comparingInt(tx -> tx.getSequenceType().getSeqNumber())))
-            .toList());
+    return new PaymentTransactions(paymentTransactions);
   }
 
   public static PaymentTransactions of(List<PaymentTransaction> paymentTransactions) {
@@ -30,10 +31,14 @@ public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, P
     return ofOrEmpty(paymentTransactions);
   }
 
+  public static PaymentTransactions empty() {
+    return new PaymentTransactions(Collections.emptyList());
+  }
+
   /**
    * create new init transactions from valid payment.
    *
-   * @param payment target payment to process (only for {@link PaymentStatus#PROCESSING} status)
+   * @param payment target payment to process (only for {@link PaymentStatus#READY} status)
    * @return new INIT transactions for every applicable sequence type
    */
   public static PaymentTransactions initFromPayment(Payment payment) {
@@ -53,8 +58,32 @@ public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, P
     return of(transactions);
   }
 
-  public static PaymentTransactions empty() {
-    return new PaymentTransactions(Collections.emptyList());
+  /**
+   * Initialize missing transactions for the given payment.
+   *
+   * @param payment the payment for which to initialize missing transactions
+   * @return a new PaymentTransactions instance with the missing transactions
+   */
+  public PaymentTransactions initMissingTransactions(Payment payment) {
+    if (payment.isNotUpdatable()) {
+      return PaymentTransactions.empty();
+    }
+
+    Set<PaySequenceType> existingTypes =
+        elements().stream()
+            .filter(PaymentTransaction::isNotDiscarded)
+            .map(PaymentTransaction::getSequenceType)
+            .collect(Collectors.toSet());
+
+    List<PaymentTransaction> missingTransactions =
+        Arrays.stream(PaySequenceType.values())
+            .filter(seqType -> seqType.isApplicableTo(payment))
+            .filter(seqType -> !existingTypes.contains(seqType))
+            .sorted(Comparator.comparingInt(PaySequenceType::getSeqNumber))
+            .map(seqType -> seqType.initTransaction(payment))
+            .toList();
+
+    return ofOrEmpty(missingTransactions);
   }
 
   public void processInSequence(Consumer<PaymentTransaction> processor) {
@@ -100,9 +129,17 @@ public class PaymentTransactions extends BaseIdentifiableModelCollection<Long, P
 
     // currently assume there is at most one getPgCompletedAt value.
     return elements().stream()
-        .map(PaymentTransaction::getPgCompletedAt)
+        .map(PaymentTransaction::getExtPayCompletedAt)
         .filter(Objects::nonNull)
         .findFirst()
         .orElse(null);
+  }
+
+  public PaymentTransactions merge(PaymentTransactions other) {
+    List<PaymentTransaction> mergedTransactions = new ArrayList<>(this.elements());
+
+    mergedTransactions.addAll(other.elements());
+
+    return new PaymentTransactions(mergedTransactions);
   }
 }

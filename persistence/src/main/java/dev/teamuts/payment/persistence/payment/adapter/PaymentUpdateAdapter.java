@@ -21,20 +21,14 @@ public class PaymentUpdateAdapter implements PaymentUpdatePort {
 
   @Override
   public void updateStatus(Payment payment) {
-    PaymentJpaEntity entity =
-        paymentRepository
-            .findLockById(payment.getId())
-            .orElseThrow(() -> PersistenceException.notFound(payment));
+    PaymentJpaEntity entity = findPaymentEntityById(payment.getId());
 
     entity.updateStatus(payment.getStatus());
   }
 
   @Override
   public void updateOutboxEvent(Payment payment) {
-    PaymentJpaEntity entity =
-        paymentRepository
-            .findLockById(payment.getId())
-            .orElseThrow(() -> PersistenceException.notFound(payment));
+    PaymentJpaEntity entity = findPaymentEntityById(payment.getId());
 
     OutboxEventJpaEntity outboxEventEntity =
         outboxEventRepository
@@ -47,11 +41,21 @@ public class PaymentUpdateAdapter implements PaymentUpdatePort {
 
   @Override
   public void updatePaymentAmountsAndMethod(Payment payment) {
-    PaymentJpaEntity entity =
-        paymentRepository
-            .findLockById(payment.getId())
-            .orElseThrow(() -> PersistenceException.notFound(payment));
+    PaymentJpaEntity entity = findPaymentEntityById(payment.getId());
 
     entity.updatePaymentAmountsAndMethod(payment);
+  }
+
+  @Override
+  public void updatePgCompletedAt(Payment payment) {
+    PaymentJpaEntity entity = findPaymentEntityById(payment.getId());
+
+    entity.updatePgCompletedAt(payment.getExtPayCompletedAt());
+  }
+
+  private PaymentJpaEntity findPaymentEntityById(Long paymentId) {
+    return paymentRepository
+        .findLockById(paymentId)
+        .orElseThrow(() -> PersistenceException.notFound(Payment.class, paymentId));
   }
 }

@@ -1,8 +1,8 @@
 package dev.teamuts.payment.domain.pg.model;
 
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PgAccountStatus;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgAccountDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
@@ -15,7 +15,7 @@ import lombok.Getter;
 public class PgAccount extends BaseIdentifiableModel<Long> {
   private Long memberId;
   private String pgAccountId;
-  private PgProviderType pgProvider;
+  private ExternalPayProviderType pgProvider;
   private PgAccountStatus status;
 
   @Builder(access = AccessLevel.PRIVATE, toBuilder = true)
@@ -24,7 +24,7 @@ public class PgAccount extends BaseIdentifiableModel<Long> {
       @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
       Long memberId,
       String pgAccountId,
-      PgProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PgAccountStatus status) {
     super(id, sourceType);
     this.memberId = memberId;
@@ -33,12 +33,12 @@ public class PgAccount extends BaseIdentifiableModel<Long> {
     this.status = status;
   }
 
-  public static PgAccount newActivated(ExtPGAccountDto extPGAccount) {
+  public static PgAccount newActivated(ExtPgAccountDto extPgAccount) {
     return PgAccount.builder()
         .sourceType(ModelSourceType.LOGIC)
-        .memberId(extPGAccount.getMemberId())
-        .pgAccountId(extPGAccount.getPgAccountId())
-        .pgProvider(extPGAccount.getPgProvider())
+        .memberId(extPgAccount.getMemberId())
+        .pgAccountId(extPgAccount.getPgAccountId())
+        .pgProvider(extPgAccount.getPgProvider())
         .status(PgAccountStatus.ACTIVATED)
         .build();
   }
@@ -47,7 +47,7 @@ public class PgAccount extends BaseIdentifiableModel<Long> {
       Long id,
       Long memberId,
       String pgAccountId,
-      PgProviderType pgProvider,
+      ExternalPayProviderType pgProvider,
       PgAccountStatus status) {
     return PgAccount.builder()
         .id(id)

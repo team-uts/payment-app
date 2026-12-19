@@ -1,18 +1,18 @@
 package dev.teamuts.payment.infra.pg.dto;
 
-import dev.teamuts.payment.domain.pg.constant.PGWebhookEventStatus;
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
-import dev.teamuts.payment.domain.pg.port.infra.spec.PGWebhookPayloadParsable;
+import dev.teamuts.payment.domain.pg.constant.PgWebhookEventStatus;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
+import dev.teamuts.payment.domain.pg.port.infra.spec.PgWebhookPayloadParsable;
 import dev.teamuts.payment.infra.pg.constant.StripeWebhookEventType;
 import lombok.Builder;
 import lombok.Getter;
 
 @Getter
 @Builder
-public class StripeWebhookPayload implements PGWebhookPayloadParsable {
+public class StripeWebhookPayload implements PgWebhookPayloadParsable {
   private Long userId;
 
-  /** associated to {@link PGExternalRequest#getPgRequestId()} */
+  /** associated to {@link PgExternalRequest#getPgRequestId()} */
   private String originObjectId;
 
   private StripeWebhookEventType eventType;
@@ -26,32 +26,32 @@ public class StripeWebhookPayload implements PGWebhookPayloadParsable {
   }
 
   @Override
-  public String getPGRequestId() {
+  public String getPgRequestId() {
     return originObjectId;
   }
 
   @Override
-  public String getPGProviderToken() {
+  public String getPgProviderToken() {
     return associatedObjectId;
   }
 
   @Override
-  public String getPGOperationName() {
-    return eventType.getPGOperationName();
+  public String getPgOperationName() {
+    return eventType.getPgOperationName();
   }
 
   @Override
-  public String getPGBaseOperationName() {
+  public String getPgBaseOperationName() {
     return eventType.getBaseOperationType().name();
   }
 
   @Override
-  public String getPGDetailedMessage() {
+  public String getPgDetailedMessage() {
     return eventType.getEventTypeName();
   }
 
   @Override
-  public PGWebhookEventStatus getWebhookEventStatus() {
+  public PgWebhookEventStatus getWebhookEventStatus() {
     return eventType.getStatus();
   }
 }

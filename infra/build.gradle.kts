@@ -16,5 +16,7 @@ dependencies {
   // event streaming (kafka)
   implementation(libs.spring.boot.starter.kafka)
 
+  // REST Client configuration
   implementation(libs.spring.boot.starter.restclient)
+  implementation("org.apache.httpcomponents.client5:httpclient5")
 }

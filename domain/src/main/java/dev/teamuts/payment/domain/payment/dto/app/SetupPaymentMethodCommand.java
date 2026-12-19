@@ -1,5 +1,6 @@
 package dev.teamuts.payment.domain.payment.dto.app;
 
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 
-public record SetupPaymentMethodCommand(Long memberId, String email, PgProviderType pgProvider) {}
+public record SetupPaymentMethodCommand(
+    Long memberId, String email, ExternalPayProviderType extPayProvider) {}

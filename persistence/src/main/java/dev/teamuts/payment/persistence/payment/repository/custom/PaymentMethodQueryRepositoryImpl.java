@@ -23,7 +23,7 @@ public class PaymentMethodQueryRepositoryImpl implements PaymentMethodQueryRepos
                 PaymentMethodListRow.class,
                 paymentMethodJpaEntity.id,
                 paymentMethodJpaEntity.memberId,
-                paymentMethodJpaEntity.pgProvider,
+                paymentMethodJpaEntity.extPayProvider,
                 paymentMethodJpaEntity.methodType,
                 paymentMethodJpaEntity.defaultMethod,
                 paymentMethodJpaEntity.status,

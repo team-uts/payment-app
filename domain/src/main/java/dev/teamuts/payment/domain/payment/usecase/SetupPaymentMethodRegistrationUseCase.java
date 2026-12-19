@@ -4,9 +4,9 @@ import static dev.teamuts.shared.data.annotation.LockKeyPath.*;
 
 import dev.teamuts.payment.domain.common.lock.PaymentLockGroup;
 import dev.teamuts.payment.domain.payment.dto.app.SetupPaymentMethodCommand;
-import dev.teamuts.payment.domain.pg.dto.app.ExtPGOperationInfo.SetupPaymentMethodInfo;
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
+import dev.teamuts.payment.domain.pg.dto.app.ExtPgOperationInfo.SetupPaymentMethodInfo;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
 import dev.teamuts.payment.domain.pg.service.PgAccountService;
 import dev.teamuts.payment.domain.pg.service.PgExternalRequestService;
 import dev.teamuts.shared.data.annotation.LockKeyPath;
@@ -32,15 +32,15 @@ public class SetupPaymentMethodRegistrationUseCase {
     // get PG Account from database
     PgAccount pgAccount =
         pgAccountService
-            .getPGAccountOrNull(command.memberId(), command.pgProvider())
+            .getPgAccountOrNull(command.memberId(), command.extPayProvider())
             .orElseGet(
-                // if not present, create new PG Account in both pgProvider and database
+                // if not present, create new PG Account in both extPayProvider and database
                 () ->
-                    pgAccountService.registerPGAccount(
-                        command.memberId(), command.email(), command.pgProvider()));
+                    pgAccountService.registerPgAccount(
+                        command.memberId(), command.email(), command.extPayProvider()));
 
     // initialize payment method setup with PG and store the request in database
-    PGExternalRequest pgExternalRequest =
+    PgExternalRequest pgExternalRequest =
         pgExternalRequestService.storeInitPaymentMethodRequest(pgAccount);
 
     return SetupPaymentMethodInfo.of(pgExternalRequest);

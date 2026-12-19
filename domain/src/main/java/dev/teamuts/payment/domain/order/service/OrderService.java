@@ -1,9 +1,9 @@
 package dev.teamuts.payment.domain.order.service;
 
-import dev.teamuts.payment.domain.order.dto.PayOrderCommand;
 import dev.teamuts.payment.domain.order.error.OrderErrorCode;
 import dev.teamuts.payment.domain.order.error.OrderException;
 import dev.teamuts.payment.domain.order.model.Order;
+import dev.teamuts.payment.domain.order.model.OrderRequest;
 import dev.teamuts.payment.domain.order.port.persistence.OrderReaderPort;
 import dev.teamuts.payment.domain.order.port.persistence.OrderStorePort;
 import dev.teamuts.payment.domain.order.port.persistence.OrderUpdatePort;
@@ -20,12 +20,12 @@ public class OrderService {
   private final OrderUpdatePort orderUpdatePort;
 
   @AppTransactional
-  public Order getPaymentOrderOrCreateInit(Long memberId, PayOrderCommand command) {
+  public Order getOrderOrCreateInit(Long memberId, OrderRequest orderRequest) {
     Order order =
         orderReaderPort
-            .retrieveOrNullByUnique(command.extOrderNum(), command.serviceType())
+            .retrieveOrNullByUnique(orderRequest.getExternalOrderKey())
             .orElseGet(() -> {
-              Order newOrder = Order.init(memberId, command);
+              Order newOrder = Order.init(memberId, orderRequest);
 
               return orderStorePort.store(newOrder);
             });
@@ -38,17 +38,15 @@ public class OrderService {
   }
 
   @AppTransactional
-  public void prepareForPayment(Order order, Payments payments) {
+  public void prepareForPayment(Order order) {
     // only when the order is in INIT status
     if (order.isNotInit()) {
       return;
     }
 
-    order.updateAmountIfChanged(payments.getTotalAmount());
+    order.created();
 
-    order.paymentPending();
-
-    orderUpdatePort.updateStatusAndAmount(order);
+    orderUpdatePort.updateStatus(order);
   }
 
   @AppTransactional
@@ -57,5 +55,16 @@ public class OrderService {
     order.applyNewPayments(payments);
 
     orderUpdatePort.updateStatus(order);
+  }
+
+  @AppTransactional
+  public void updateWithOrderRequest(Order order, OrderRequest orderRequest) {
+    if (order.cannotUpdateOrder()) {
+      return;
+    }
+
+    order.updateIfChanged(orderRequest);
+
+    orderUpdatePort.updateStatusAndAmount(order);
   }
 }

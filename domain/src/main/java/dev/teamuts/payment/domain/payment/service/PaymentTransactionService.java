@@ -1,12 +1,12 @@
 package dev.teamuts.payment.domain.payment.service;
 
+import dev.teamuts.payment.domain.payment.model.ExtPaymentTransaction;
 import dev.teamuts.payment.domain.payment.model.Payment;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
 import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentTransactionReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentTransactionStorePort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentTransactionUpdatePort;
-import dev.teamuts.payment.domain.pg.model.sub.ExtPgPaymentTransaction;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,8 +20,7 @@ public class PaymentTransactionService {
 
   @AppTransactional
   public PaymentTransactions getTransactionsOrCreateInit(Payment payment) {
-    PaymentTransactions transactions =
-        paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
+    PaymentTransactions transactions = getTransactionsOrEmptyIncludingMissing(payment);
 
     // If transactions already exist, return them without creating new INIT txs
     if (transactions.isNotEmpty()) {
@@ -36,15 +35,11 @@ public class PaymentTransactionService {
   }
 
   @AppTransactional
-  public PaymentTransactions getTransactions(Payment payment) {
-    return paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
-  }
+  public void updateWithExtTransactionResult(
+      PaymentTransaction transaction, ExtPaymentTransaction pgResult) {
+    transaction.updateExtTransactionInfo(pgResult);
 
-  @AppTransactional
-  public void updateWithPGResult(PaymentTransaction transaction, ExtPgPaymentTransaction pgResult) {
-    transaction.updatePGTransactionInfo(pgResult);
-
-    paymentTransactionUpdatePort.updatePGTransactionInfo(transaction);
+    paymentTransactionUpdatePort.updatePgTransactionInfo(transaction);
   }
 
   @AppTransactional
@@ -52,5 +47,45 @@ public class PaymentTransactionService {
     transaction.updateWithAppException(exception);
 
     paymentTransactionUpdatePort.updateDetailMessage(transaction);
+  }
+
+  @AppTransactional
+  public void readyForPay(PaymentTransaction transaction) {
+    transaction.ready();
+
+    paymentTransactionUpdatePort.updateStatus(transaction);
+  }
+
+  @AppTransactional
+  public void updateIfChangedWithPayment(PaymentTransaction transaction, Payment payment) {
+    if (transaction.isNotUpdatable()) {
+      return;
+    }
+
+    transaction.updateWithPayment(payment);
+
+    paymentTransactionUpdatePort.updatePayInfo(transaction);
+  }
+
+  private PaymentTransactions getTransactionsOrEmptyIncludingMissing(Payment payment) {
+    PaymentTransactions transactions =
+        paymentTransactionReaderPort.retrieveAllByPaymentId(payment.getId());
+
+    if (transactions.isEmpty()) {
+      return transactions;
+    }
+
+    // Create an INIT missing txs from payment
+    PaymentTransactions missingTransactions = transactions.initMissingTransactions(payment);
+
+    if (missingTransactions.isEmpty()) {
+      return transactions;
+    }
+
+    // Store all new txs
+    PaymentTransactions storedMissingTransactions =
+        paymentTransactionStorePort.storeAll(missingTransactions);
+
+    return transactions.merge(storedMissingTransactions);
   }
 }

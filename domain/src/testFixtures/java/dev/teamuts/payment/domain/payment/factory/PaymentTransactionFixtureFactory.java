@@ -6,7 +6,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.PaymentTransaction;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.shared.domain.constant.Currency;
 import java.math.BigDecimal;
 import java.util.Random;
@@ -24,7 +24,7 @@ public class PaymentTransactionFixtureFactory {
       AppServiceType serviceType,
       BigDecimal amount,
       Currency currency,
-      PgProviderType pgProvider,
+      ExternalPayProviderType extProvider,
       PaymentTransactionStatus status,
       PaySequenceType sequenceType) {
     return PaymentTransaction.fromDatabase(
@@ -38,7 +38,7 @@ public class PaymentTransactionFixtureFactory {
         PaymentType.fromCustomerServiceType(serviceType),
         amount,
         currency,
-        pgProvider,
+        extProvider,
         null,
         null,
         null,
@@ -73,8 +73,10 @@ public class PaymentTransactionFixtureFactory {
                 () -> MoneyFixtureFactory.createSingle(Currency.AUD))
             .randomize(FieldPredicates.named("currency"), () -> Currency.AUD)
             .randomize(
-                FieldPredicates.named("pgProvider"),
-                () -> PgProviderType.values()[new Random().nextInt(PgProviderType.values().length)])
+                FieldPredicates.named("extPayProvider"),
+                () ->
+                    ExternalPayProviderType.values()[
+                        new Random().nextInt(ExternalPayProviderType.values().length)])
             .randomize(
                 FieldPredicates.named("status"),
                 () ->
@@ -122,8 +124,10 @@ public class PaymentTransactionFixtureFactory {
                 () -> MoneyFixtureFactory.createSingle(Currency.AUD))
             .randomize(FieldPredicates.named("currency"), () -> Currency.AUD)
             .randomize(
-                FieldPredicates.named("pgProvider"),
-                () -> PgProviderType.values()[new Random().nextInt(PgProviderType.values().length)])
+                FieldPredicates.named("extPayProvider"),
+                () ->
+                    ExternalPayProviderType.values()[
+                        new Random().nextInt(ExternalPayProviderType.values().length)])
             .randomize(
                 FieldPredicates.named("status"),
                 () ->

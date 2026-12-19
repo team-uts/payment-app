@@ -6,5 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "services")
 public record ServiceClientProperties(ClientProperties point) {
 
-  public record ClientProperties(String baseUrl, Duration connectTimeout, Duration readTimeout) {}
+  public record ClientProperties(
+      String baseUrl, Duration connectTimeout, Duration readTimeout, Duration socketTimeout) {}
 }

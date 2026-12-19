@@ -1,6 +1,6 @@
 package dev.teamuts.payment.app.common;
 
-import dev.teamuts.payment.domain.common.exception.InfraException;
+import dev.teamuts.payment.infra.common.error.InfraException;
 import dev.teamuts.shared.config.AppProfile;
 import dev.teamuts.shared.data.PersistenceException;
 import dev.teamuts.shared.error.ProblemDetailGenerator;

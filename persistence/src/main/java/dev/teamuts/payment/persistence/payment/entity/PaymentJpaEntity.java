@@ -7,12 +7,13 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.Payment;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseTimeEntity;
 import dev.teamuts.payment.persistence.event.entity.OutboxEventJpaEntity;
 import dev.teamuts.shared.domain.constant.Currency;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -75,8 +76,11 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   private PaymentMethodType payMethodType;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "pg_provider", nullable = false)
-  private PgProviderType pgProvider;
+  @Column(name = "ext_pay_provider", nullable = false)
+  private ExternalPayProviderType extPayProvider;
+
+  @Column(name = "ext_pay_completed_at")
+  private ZonedDateTime extPayCompletedAt;
 
   @OneToMany(mappedBy = "payment", fetch = FetchType.LAZY)
   private List<PaymentTransactionJpaEntity> transactions;
@@ -97,7 +101,8 @@ public class PaymentJpaEntity extends BaseTimeEntity {
         .currency(model.getCurrency())
         .payMethodId(model.getPayMethodId())
         .payMethodType(model.getPayMethodType())
-        .pgProvider(model.getPgProvider())
+        .extPayProvider(model.getExtPayProvider())
+        .extPayCompletedAt(model.getExtPayCompletedAt())
         .build();
   }
 
@@ -115,6 +120,10 @@ public class PaymentJpaEntity extends BaseTimeEntity {
     this.currency = payment.getCurrency();
     this.payMethodId = payment.getPayMethodId();
     this.payMethodType = payment.getPayMethodType();
-    this.pgProvider = payment.getPgProvider();
+    this.extPayProvider = payment.getExtPayProvider();
+  }
+
+  public void updatePgCompletedAt(ZonedDateTime pgCompletedAt) {
+    this.extPayCompletedAt = pgCompletedAt;
   }
 }

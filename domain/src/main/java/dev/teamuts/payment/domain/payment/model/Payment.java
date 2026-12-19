@@ -10,7 +10,7 @@ import dev.teamuts.payment.domain.payment.error.PaymentErrorCode;
 import dev.teamuts.payment.domain.payment.error.PaymentException;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentAmounts;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentRequest;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
@@ -18,29 +18,31 @@ import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.function.Function;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.experimental.Delegate;
+import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
 @DomainModel
 @Getter
 public class Payment extends BaseIdentifiableModel<Long> {
-  private Long orderId;
-  private Long memberId;
-  private AppServiceType serviceType;
-  private PaymentType paymentType;
+  private final Long orderId;
+  private final Long memberId;
+  private final AppServiceType serviceType;
+  private final PaymentType paymentType;
 
   @Delegate private PaymentStatus status;
 
   @Delegate(excludes = PaymentAmounts.AmountComparable.class)
   private PaymentAmounts amounts;
 
-  private Long payMethodId;
+  @Nullable private Long payMethodId;
   private PaymentMethodType payMethodType;
-  private PgProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
+  @Nullable private ZonedDateTime extPayCompletedAt;
 
   @Getter(AccessLevel.NONE)
   private OutboxEvent outboxEvent;
@@ -58,9 +60,10 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentType paymentType,
       PaymentStatus status,
       PaymentAmounts amounts,
-      Long payMethodId,
+      @Nullable Long payMethodId,
       PaymentMethodType payMethodType,
-      PgProviderType pgProvider,
+      ExternalPayProviderType extPayProvider,
+      @Nullable ZonedDateTime extPayCompletedAt,
       OutboxEvent outboxEvent,
       PaymentTransactions transactions) {
     super(id, sourceType);
@@ -72,7 +75,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.amounts = amounts;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
-    this.pgProvider = pgProvider;
+    this.extPayProvider = extPayProvider;
+    this.extPayCompletedAt = extPayCompletedAt;
     this.outboxEvent = outboxEvent;
     this.transactions = transactions;
   }
@@ -97,12 +101,12 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .amounts(paymentRequest.getAmounts())
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
-        .pgProvider(paymentMethod.getPgProvider())
+        .extPayProvider(paymentMethod.getExtPayProviderType())
+        .extPayCompletedAt(null)
         .build();
   }
 
   public static Payment initOnlyPoint(Order order, PaymentRequest paymentRequest) {
-    // TODO: need refactoring
     Assert.notNull(order, "order cannot be null");
     Assert.notNull(paymentRequest, "paymentRequest cannot be null");
 
@@ -122,7 +126,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .amounts(paymentRequest.getAmounts())
         .payMethodId(null) // when only point usage, payment method id > null
         .payMethodType(PaymentMethodType.POINT)
-        .pgProvider(PgProviderType.NONE)
+        .extPayProvider(ExternalPayProviderType.NONE)
+        .extPayCompletedAt(null)
         .build();
   }
 
@@ -133,7 +138,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      PgProviderType pgProvider,
+      ExternalPayProviderType extPayProvider,
+      ZonedDateTime extPayCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
@@ -147,7 +153,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .serviceType(serviceType)
         .paymentType(paymentType)
         .status(status)
-        .pgProvider(pgProvider)
+        .extPayProvider(extPayProvider)
+        .extPayCompletedAt(extPayCompletedAt)
         .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
@@ -161,7 +168,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
       AppServiceType serviceType,
       PaymentType paymentType,
       PaymentStatus status,
-      PgProviderType pgProvider,
+      ExternalPayProviderType extPayProvider,
+      ZonedDateTime extPayCompletedAt,
       BigDecimal payAmount,
       BigDecimal pointAmount,
       Currency currency,
@@ -177,7 +185,8 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .serviceType(serviceType)
         .paymentType(paymentType)
         .status(status)
-        .pgProvider(pgProvider)
+        .extPayProvider(extPayProvider)
+        .extPayCompletedAt(extPayCompletedAt)
         .amounts(PaymentAmounts.of(payAmount, pointAmount, currency))
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
@@ -246,22 +255,12 @@ public class Payment extends BaseIdentifiableModel<Long> {
     return this.outboxEvent.copy();
   }
 
-  public ZonedDateTime getPgCompletedAt() {
-    if (hasNoPayTransactions()) {
-      return null;
-    }
-
-    return this.transactions.getPgCompletedAtOrNull();
-  }
-
-  public void loadPayTransactionsIfEmpty(Function<Payment, PaymentTransactions> action) {
-    if (hasNoPayTransactions()) {
-      injectTransactionsOnlyIfEmpty(action.apply(this));
-    }
-  }
-
   public void updateFromPaymentRequest(PaymentRequest paymentRequest, PaymentMethod paymentMethod) {
     checkPersisted();
+
+    if (this.isNotUpdatable()) {
+      return;
+    }
 
     // if the payment method is not point type, check the persistence state.
     if (paymentMethod.isNotPointType()) {
@@ -271,16 +270,54 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.amounts = paymentRequest.getAmounts();
     this.payMethodId = paymentRequest.getPayMethodId();
     this.payMethodType = paymentMethod.getMethodType();
-    this.pgProvider = paymentMethod.getPgProvider();
+    this.extPayProvider = paymentMethod.getExtPayProviderType();
   }
 
-  public void processing() {
+  public void ready() {
     checkPersisted();
 
     if (this.status != PaymentStatus.INIT) {
       throw PaymentException.of(PaymentErrorCode.CANNOT_UPDATE_STATUS, this.getId());
     }
 
-    this.status = PaymentStatus.PROCESSING;
+    this.status = PaymentStatus.READY;
+  }
+
+  public void markPgCompletedAt(ZonedDateTime pgCompletedAt) {
+    checkPersisted();
+
+    this.extPayCompletedAt = pgCompletedAt;
+  }
+
+  public ZonedDateTime resolvePgCompletedAt(ZonedDateTime defaultTime) {
+    if (this.extPayCompletedAt != null) {
+      return this.extPayCompletedAt;
+    }
+
+    if (this.transactions != null
+        && this.transactions.isNotEmpty()
+        && this.transactions.getPgCompletedAtOrNull() != null) {
+      return this.transactions.getPgCompletedAtOrNull();
+    }
+
+    if (defaultTime != null) {
+      return defaultTime;
+    }
+
+    throw new IllegalStateException(
+        "pgCompletedAt is not available for payment (id: " + this.getId() + ")");
+  }
+
+  public boolean canUpdateExistingPgPayTransaction(PaymentTransaction transaction) {
+    if (transaction.isNotPgPay()) {
+      return false;
+    }
+
+    return this.isUpdatable()
+        && Objects.equals(
+            this.payMethodId, transaction.getPayMethodId()) // includes null comparison
+        && this.payMethodType == transaction.getPayMethodType()
+        && this.extPayProvider == transaction.getExtPayProvider()
+        && this.getPayAmount().equals(transaction.getAmount());
   }
 }

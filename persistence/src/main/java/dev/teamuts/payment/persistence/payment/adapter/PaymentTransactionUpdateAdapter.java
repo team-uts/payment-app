@@ -16,18 +16,18 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
   private final PaymentTransactionRepository paymentTransactionRepository;
 
   @Override
-  public void updatePGTransactionInfo(PaymentTransaction transaction) {
+  public void updatePgTransactionInfo(PaymentTransaction transaction) {
     PaymentTransactionJpaEntity entity =
         paymentTransactionRepository
             .findLockById(transaction.getId())
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
-    entity.updatePGTransactionInfo(
-        transaction.getPgTransactionId(),
-        transaction.getPgCompletedAt(),
-        transaction.getPgResponseCode(),
-        transaction.getPgErrorCode(),
-        transaction.getPgErrorMessage(),
+    entity.updateExtTransactionInfo(
+        transaction.getExtPayTransactionId(),
+        transaction.getExtPayCompletedAt(),
+        transaction.getExtResponseCode(),
+        transaction.getExtErrorCode(),
+        transaction.getExtErrorMessage(),
         transaction.getDetailMessage(),
         transaction.getStatus());
   }
@@ -40,5 +40,32 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
     entity.updateDetailMessage(transaction.getDetailMessage());
+  }
+
+  @Override
+  public void updateStatus(PaymentTransaction transaction) {
+    PaymentTransactionJpaEntity entity =
+        paymentTransactionRepository
+            .findLockById(transaction.getId())
+            .orElseThrow(() -> PersistenceException.notFound(transaction));
+
+    entity.updateStatus(transaction.getStatus());
+  }
+
+  @Override
+  public void updatePayInfo(PaymentTransaction transaction) {
+    PaymentTransactionJpaEntity entity =
+        paymentTransactionRepository
+            .findLockById(transaction.getId())
+            .orElseThrow(() -> PersistenceException.notFound(transaction));
+
+    entity.updatePayInfo(
+        transaction.getExtPayTransactionId(),
+        transaction.getStatus(),
+        transaction.getPayMethodId(),
+        transaction.getPayMethodType(),
+        transaction.getExtPayProvider(),
+        transaction.getAmount().getValue(),
+        transaction.getAmount().getCurrency());
   }
 }

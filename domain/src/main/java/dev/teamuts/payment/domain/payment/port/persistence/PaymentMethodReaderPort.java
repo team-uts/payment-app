@@ -1,7 +1,7 @@
 package dev.teamuts.payment.domain.payment.port.persistence;
 
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import java.util.List;
 
 public interface PaymentMethodReaderPort {
@@ -9,5 +9,6 @@ public interface PaymentMethodReaderPort {
 
   PaymentMethod retrievePaymentMethodById(Long id);
 
-  boolean existsByParameters(Long memberId, String pgProviderToken, PgProviderType pgProvider);
+  boolean existsByParameters(
+      Long memberId, String providerToken, ExternalPayProviderType extPayProvider);
 }

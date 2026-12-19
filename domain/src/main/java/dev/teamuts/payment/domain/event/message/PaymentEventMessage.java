@@ -6,7 +6,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
 import dev.teamuts.payment.domain.payment.model.Payment;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.event.BaseEventMessage;
 import java.math.BigDecimal;
@@ -29,7 +29,7 @@ public class PaymentEventMessage extends BaseEventMessage {
   private BigDecimal pointAmount;
   private Currency currency;
   private PaymentMethodType payMethodType;
-  private PgProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
   private ZonedDateTime pgCompletedAt;
 
   public static PaymentEventMessage of(Order order, Payment payment) {
@@ -45,8 +45,8 @@ public class PaymentEventMessage extends BaseEventMessage {
         .pointAmount(payment.getPointAmount().getValue())
         .currency(payment.getCurrency())
         .payMethodType(payment.getPayMethodType())
-        .pgProvider(payment.getPgProvider())
-        .pgCompletedAt(payment.getPgCompletedAt())
+        .extPayProvider(payment.getExtPayProvider())
+        .pgCompletedAt(payment.resolvePgCompletedAt(null))
         .build();
   }
 }

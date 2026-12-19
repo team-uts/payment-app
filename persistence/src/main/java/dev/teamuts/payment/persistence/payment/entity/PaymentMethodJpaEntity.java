@@ -5,7 +5,7 @@ import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,9 +41,9 @@ public class PaymentMethodJpaEntity extends BaseAuditableEntity {
   @Column(name = "member_id", nullable = false)
   private Long memberId;
 
-  @Column(name = "pg_provider", nullable = false)
+  @Column(name = "ext_pay_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PgProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
 
   @Column(name = "method_type", nullable = false)
   @Enumerated(EnumType.STRING)
@@ -64,7 +64,7 @@ public class PaymentMethodJpaEntity extends BaseAuditableEntity {
     return PaymentMethodJpaEntity.builder()
         .id(paymentMethod.getId())
         .memberId(paymentMethod.getMemberId())
-        .pgProvider(paymentMethod.getPgProvider())
+        .extPayProvider(paymentMethod.getExtPayProviderType())
         .providerToken(paymentMethod.getProviderToken())
         .methodType(paymentMethod.getMethodType())
         .defaultMethod(paymentMethod.getDefaultMethod())

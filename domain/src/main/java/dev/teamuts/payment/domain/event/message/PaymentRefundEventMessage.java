@@ -4,7 +4,7 @@ import dev.teamuts.payment.domain.order.constant.AppServiceType;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.shared.domain.constant.Currency;
 import dev.teamuts.shared.event.BaseEventMessage;
 import java.math.BigDecimal;
@@ -27,5 +27,5 @@ public class PaymentRefundEventMessage extends BaseEventMessage {
   private BigDecimal pointAmount;
   private Currency currency;
   private PaymentMethodType payMethodType;
-  private PgProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
 }

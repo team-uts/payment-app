@@ -3,9 +3,9 @@ package dev.teamuts.payment.infra.pg.constant;
 import com.stripe.model.PaymentMethod;
 import com.stripe.model.PaymentMethod.Card;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
-import dev.teamuts.payment.domain.pg.constant.PgProviderType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGCardDetail;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGPaymentMethodDetail;
+import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgCardDetail;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgPaymentMethodDetail;
 import java.util.EnumSet;
 import java.util.function.Function;
 import lombok.AllArgsConstructor;
@@ -19,7 +19,7 @@ public enum StripePaymentMethodType {
       PaymentMethodType.CARD,
       pm -> {
         Card card = pm.getCard();
-        return ExtPGCardDetail.builder()
+        return ExtPgCardDetail.builder()
             .brand(card.getBrand())
             .last4(card.getLast4())
             .expMonth(card.getExpMonth().intValue())
@@ -32,7 +32,7 @@ public enum StripePaymentMethodType {
       pm -> {
         // TODO: Implement US_BANK_ACCOUNT support in the future.
         throw new UnsupportedOperationException(
-            "[%s] BANK_ACCOUNT is not supported yet".formatted(PgProviderType.STRIPE));
+            "[%s] BANK_ACCOUNT is not supported yet".formatted(ExternalPayProviderType.STRIPE));
       }),
   NZ_BANK_ACCOUNT(
       "nz_bank_account",
@@ -40,12 +40,12 @@ public enum StripePaymentMethodType {
       pm -> {
         // TODO: Implement NZ_BANK_ACCOUNT support in the future.
         throw new UnsupportedOperationException(
-            "[%s] BANK_ACCOUNT is not supported yet".formatted(PgProviderType.STRIPE));
+            "[%s] BANK_ACCOUNT is not supported yet".formatted(ExternalPayProviderType.STRIPE));
       });
 
   private final String typeName;
   private final PaymentMethodType domainMethodType;
-  private final Function<PaymentMethod, ExtPGPaymentMethodDetail> converter;
+  private final Function<PaymentMethod, ExtPgPaymentMethodDetail> converter;
 
   // Only CARD is supported for demo in Stripe G/W.
   private static final EnumSet<StripePaymentMethodType> STRIPE_SUPPORTIVE_METHODS =

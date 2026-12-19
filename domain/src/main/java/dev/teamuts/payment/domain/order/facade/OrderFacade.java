@@ -4,6 +4,7 @@ import dev.teamuts.payment.domain.event.message.PaymentEventMessage;
 import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.event.service.OutboxEventService;
 import dev.teamuts.payment.domain.order.model.Order;
+import dev.teamuts.payment.domain.order.model.OrderRequest;
 import dev.teamuts.payment.domain.order.service.OrderService;
 import dev.teamuts.payment.domain.payment.model.Payments;
 import dev.teamuts.payment.domain.payment.service.PaymentService;
@@ -17,6 +18,16 @@ public class OrderFacade {
   private final OrderService orderService;
   private final PaymentService paymentService;
   private final OutboxEventService outboxEventService;
+
+  @AppTransactional
+  public Order prepareOrderForPayment(Long memberId, OrderRequest orderRequest) {
+    Order order = orderService.getOrderOrCreateInit(memberId, orderRequest);
+
+    // update the order amounts based on the order request.
+    orderService.updateWithOrderRequest(order, orderRequest);
+
+    return order;
+  }
 
   @AppTransactional
   public void finalizePayOrder(Order order, Payments payments) {

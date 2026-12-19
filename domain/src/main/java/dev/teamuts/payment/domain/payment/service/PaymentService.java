@@ -2,10 +2,7 @@ package dev.teamuts.payment.domain.payment.service;
 
 import dev.teamuts.payment.domain.event.model.OutboxEvent;
 import dev.teamuts.payment.domain.order.model.Order;
-import dev.teamuts.payment.domain.payment.model.Payment;
-import dev.teamuts.payment.domain.payment.model.PaymentMethod;
-import dev.teamuts.payment.domain.payment.model.PaymentTransactions;
-import dev.teamuts.payment.domain.payment.model.Payments;
+import dev.teamuts.payment.domain.payment.model.*;
 import dev.teamuts.payment.domain.payment.model.sub.PaymentRequest;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentStorePort;
@@ -21,12 +18,16 @@ public class PaymentService {
   private final PaymentStorePort paymentStorePort;
   private final PaymentUpdatePort paymentUpdatePort;
 
+  public Payment getPayment(Long id) {
+    return paymentReaderPort.retrieveById(id);
+  }
+
   @AppTransactional
   public Payment getAnyPaymentOrCreateInit(
       Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     return paymentReaderPort
         // retrieve the payment by orderId, serviceType, and paymentType
-        .retrievePaymentByOrderIdAndServiceTypeAndPaymentType(
+        .retrieveOrNullByOrderIdAndServiceTypeAndPaymentType(
             order.getId(), order.getServiceType(), paymentRequest.getPaymentType())
         .orElseGet(() -> {
           // If the payment doesn't exist, create a new Payment (PROCESSING)
@@ -57,8 +58,13 @@ public class PaymentService {
   }
 
   @AppTransactional
-  public void readyForProcess(Payment payment) {
-    payment.processing();
+  public void readyForProcessing(Payment payment) {
+    if (payment.isNotInit()) {
+      return;
+    }
+
+    payment.ready();
+
     paymentUpdatePort.updateStatus(payment);
   }
 
@@ -73,7 +79,7 @@ public class PaymentService {
   public void updatePaymentIfRequestChanged(
       Payment payment, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
     // If the payment request is the same as the existing payment, no update is needed
-    if (paymentRequest.isSameWith(payment)) {
+    if (payment.isNotUpdatable() || paymentRequest.isSameWith(payment)) {
       return;
     }
 
@@ -82,13 +88,16 @@ public class PaymentService {
     paymentUpdatePort.updatePaymentAmountsAndMethod(payment);
   }
 
-  private Payment createInit(
-      Order order, PaymentMethod paymentMethod, PaymentRequest paymentRequest) {
-    Payment newPayment =
-        paymentMethod.isPointType()
-            ? Payment.initOnlyPoint(order, paymentRequest)
-            : Payment.initPay(order, paymentMethod, paymentRequest);
+  @AppTransactional
+  public void recordPgCompletedTimeWithTransaction(PaymentTransaction transaction) {
+    if (transaction.isNotPgPay() || transaction.notMarkedCompleted()) {
+      return;
+    }
 
-    return paymentStorePort.store(newPayment);
+    Payment payment = paymentReaderPort.retrieveByIdWithLock(transaction.getPaymentId());
+
+    payment.markPgCompletedAt(transaction.getExtPayCompletedAt());
+
+    paymentUpdatePort.updatePgCompletedAt(payment);
   }
 }

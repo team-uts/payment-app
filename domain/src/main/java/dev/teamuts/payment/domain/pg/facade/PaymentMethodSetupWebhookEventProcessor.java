@@ -3,11 +3,11 @@ package dev.teamuts.payment.domain.pg.facade;
 import dev.teamuts.payment.domain.payment.facade.PaymentMethodFacade;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.service.PaymentMethodService;
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGWebhookEventDto;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.service.ExtPGServiceProvider;
+import dev.teamuts.payment.domain.pg.service.ExtPgServiceProvider;
 import dev.teamuts.payment.domain.pg.service.PgAccountService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,49 +16,49 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class PaymentMethodSetupWebhookEventProcessor extends AbstractPGWebhookEventProcessor {
-  private final ExtPGServiceProvider pgServiceProvider;
+public class PaymentMethodSetupWebhookEventProcessor extends AbstractPgWebhookEventProcessor {
+  private final ExtPgServiceProvider pgServiceProvider;
   private final PaymentMethodFacade paymentMethodFacade;
   private final PaymentMethodService paymentMethodService;
   private final PgAccountService pgAccountService;
 
   @Override
-  public boolean supports(PGRequestType key) {
-    return key == PGRequestType.PAYMENT_METHOD_SETUP;
+  public boolean supports(PgRequestType key) {
+    return key == PgRequestType.PAYMENT_METHOD_SETUP;
   }
 
   @Override
-  protected boolean checkAlreadyProcessed(ExtPGWebhookEventDto event) {
+  protected boolean checkAlreadyProcessed(ExtPgWebhookEventDto event) {
     // If the payment method is already registered, we can skip processing this event
     return paymentMethodService.isAlreadyPaymentMethodRegistered(
-        event.getMemberId(), event.getPgProviderToken(), event.getPgProvider());
+        event.getMemberId(), event.getPgProviderToken(), event.getExtPayProvider());
   }
 
   /**
    * Processes a payment method setup event.
    *
    * @param event Webhook Event from Payment Gateway. {@link
-   *     ExtPGWebhookEventDto#getPgProviderToken()} = pgPaymentMethodId from PG provider, which is
+   *     ExtPgWebhookEventDto#getPgProviderToken()} = pgPaymentMethodId from PG provider, which is
    *     {@link PaymentMethod#getProviderToken()}.
    */
   @Override
-  protected void process(ExtPGWebhookEventDto event) {
+  protected void process(ExtPgWebhookEventDto event) {
     String pgPaymentMethodId = event.getPgProviderToken();
 
     // Retrieve the PGAccount Information from DB using the memberId
     PgAccount pgAccount =
-        pgAccountService.getPGAccountByMemberId(event.getMemberId(), event.getPgProvider());
+        pgAccountService.getPgAccountByMemberId(event.getMemberId(), event.getExtPayProvider());
 
     // Retrieve the PG PaymentMethod Information from PG provider using the pgProviderToken
     // to get the necessary details to store a relevant Model (e.g., Card)
-    ExtPGPaymentMethodDto extPGPaymentMethod =
+    ExtPgPaymentMethodDto extPgPaymentMethod =
         pgServiceProvider
-            .getInstance(event.getPgProvider())
-            .retrievePGPaymentMethod(pgAccount, pgPaymentMethodId);
+            .getInstance(event.getExtPayProvider())
+            .retrievePgPaymentMethod(pgAccount, pgPaymentMethodId);
 
     // Store new PaymentMethod
     PaymentMethod paymentMethod =
-        paymentMethodFacade.registerPaymentMethodWithDetail(extPGPaymentMethod);
+        paymentMethodFacade.registerPaymentMethodWithDetail(extPgPaymentMethod);
 
     log.info("PaymentMethod successfully stored: {}", paymentMethod.getId());
   }

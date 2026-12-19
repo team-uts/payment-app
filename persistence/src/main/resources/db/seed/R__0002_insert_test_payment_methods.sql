@@ -1,4 +1,4 @@
-INSERT INTO `payment_methods` (member_id, pg_provider, method_type, provider_token, default_method,
+INSERT INTO `payment_methods` (member_id, ext_pay_provider, method_type, provider_token, default_method,
                                status, created_at, created_by, updated_at, updated_by)
 SELECT 1,
        'TEST',
@@ -11,5 +11,5 @@ SELECT 1,
        now(),
        'system' WHERE NOT EXISTS (
    SELECT 1 FROM `payment_methods`
-   WHERE member_id = 1 AND pg_provider = 'TEST' AND method_type = 'TEST'
+   WHERE member_id = 1 AND ext_pay_provider = 'TEST' AND method_type = 'TEST'
  );
