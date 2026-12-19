@@ -4,7 +4,7 @@ import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.model.PaymentMethodDetail;
 import dev.teamuts.payment.domain.payment.service.CardService;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGPaymentMethodDetail;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgPaymentMethodDetail;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -23,7 +23,7 @@ public class CardDetailProcessor implements PaymentMethodDetailProcessor {
   @Override
   @AppTransactional
   public PaymentMethodDetail registerPaymentMethodDetail(
-      PaymentMethod paymentMethod, ExtPGPaymentMethodDetail detail) {
+      PaymentMethod paymentMethod, ExtPgPaymentMethodDetail detail) {
     return cardService.registerNewCard(paymentMethod, detail);
   }
 }

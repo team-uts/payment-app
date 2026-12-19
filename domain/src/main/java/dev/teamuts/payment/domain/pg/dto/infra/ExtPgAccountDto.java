@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class ExtPGAccountDto {
+public class ExtPgAccountDto {
   private Long memberId;
   private String pgAccountId;
   private ExternalPayProviderType pgProvider;

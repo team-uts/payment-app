@@ -29,7 +29,7 @@ public class PaymentEventMessage extends BaseEventMessage {
   private BigDecimal pointAmount;
   private Currency currency;
   private PaymentMethodType payMethodType;
-  private ExternalPayProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
   private ZonedDateTime pgCompletedAt;
 
   public static PaymentEventMessage of(Order order, Payment payment) {
@@ -45,7 +45,7 @@ public class PaymentEventMessage extends BaseEventMessage {
         .pointAmount(payment.getPointAmount().getValue())
         .currency(payment.getCurrency())
         .payMethodType(payment.getPayMethodType())
-        .pgProvider(payment.getExtPayProvider())
+        .extPayProvider(payment.getExtPayProvider())
         .pgCompletedAt(payment.resolvePgCompletedAt(null))
         .build();
   }

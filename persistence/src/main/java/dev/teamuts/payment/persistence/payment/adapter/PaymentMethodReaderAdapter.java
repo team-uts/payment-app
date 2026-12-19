@@ -37,8 +37,8 @@ public class PaymentMethodReaderAdapter implements PaymentMethodReaderPort {
 
   @Override
   public boolean existsByParameters(
-      Long memberId, String pgProviderToken, ExternalPayProviderType pgProvider) {
-    return paymentMethodRepository.existsByMemberIdAndProviderTokenAndPgProvider(
-        memberId, pgProviderToken, pgProvider);
+      Long memberId, String providerToken, ExternalPayProviderType extPayProvider) {
+    return paymentMethodRepository.existsByMemberIdAndProviderTokenAndExtPayProvider(
+        memberId, providerToken, extPayProvider);
   }
 }

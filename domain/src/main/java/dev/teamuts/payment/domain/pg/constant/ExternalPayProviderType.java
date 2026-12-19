@@ -20,7 +20,7 @@ public enum ExternalPayProviderType {
       Arrays.stream(ExternalPayProviderType.values())
           .collect(Collectors.toUnmodifiableMap(ExternalPayProviderType::getPgName, e -> e));
 
-  public static ExternalPayProviderType fromPGName(String pgName) {
+  public static ExternalPayProviderType fromPgName(String pgName) {
     return PG_NAME_MAP.getOrDefault(pgName, NONE);
   }
 }

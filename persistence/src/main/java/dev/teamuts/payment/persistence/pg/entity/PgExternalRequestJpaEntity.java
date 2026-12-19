@@ -3,8 +3,8 @@ package dev.teamuts.payment.persistence.pg.entity;
 import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
 
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
-import dev.teamuts.payment.domain.pg.constant.PGRequestStatus;
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
+import dev.teamuts.payment.domain.pg.constant.PgRequestStatus;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
 import dev.teamuts.payment.persistence.common.entity.BaseAuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,7 +35,7 @@ import org.hibernate.annotations.DynamicUpdate;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder(access = AccessLevel.PRIVATE)
-public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
+public class PgExternalRequestJpaEntity extends BaseAuditableEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -57,7 +57,7 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "request_type", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGRequestType requestType;
+  private PgRequestType requestType;
 
   @Column(name = "ext_operation", nullable = false)
   private String extOperation;
@@ -70,19 +70,19 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
 
   @Column(name = "status", nullable = false)
   @Enumerated(EnumType.STRING)
-  private PGRequestStatus status;
+  private PgRequestStatus status;
 
-  public static PGExternalRequestJpaEntity newEntity(
+  public static PgExternalRequestJpaEntity newEntity(
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
       ExternalPayProviderType pgProvider,
-      PGRequestType requestType,
+      PgRequestType requestType,
       String extOperation,
       String extDetailedMessage,
       String providerSecret,
-      PGRequestStatus status) {
-    return PGExternalRequestJpaEntity.builder()
+      PgRequestStatus status) {
+    return PgExternalRequestJpaEntity.builder()
         .pgRequestId(pgRequestId)
         .memberId(memberId)
         .sourceRequestId(sourceRequestId)
@@ -95,7 +95,7 @@ public class PGExternalRequestJpaEntity extends BaseAuditableEntity {
         .build();
   }
 
-  public void updateStatus(PGRequestStatus newStatus) {
+  public void updateStatus(PgRequestStatus newStatus) {
     this.status = newStatus;
   }
 

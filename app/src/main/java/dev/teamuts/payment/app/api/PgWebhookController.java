@@ -2,7 +2,7 @@ package dev.teamuts.payment.app.api;
 
 import dev.teamuts.payment.app.api.pg.PgWebhookPayload;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
-import dev.teamuts.payment.domain.pg.usecase.ProcessPGWebhookEventUseCase;
+import dev.teamuts.payment.domain.pg.usecase.ProcessPgWebhookEventUseCase;
 import dev.teamuts.shared.http.response.ApiCommonResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/v1/webhook")
 @RequiredArgsConstructor
-public class PGWebhookController {
-  private final ProcessPGWebhookEventUseCase processPGWebhookEventUseCase;
+public class PgWebhookController {
+  private final ProcessPgWebhookEventUseCase processPgWebhookEventUseCase;
 
   @Operation(
       summary = "Receive Webhook Event",
@@ -26,7 +26,7 @@ public class PGWebhookController {
   @PostMapping("/{requestType}/{extProvider}")
   public ApiCommonResponse<String> processWebhookEvent(
       @PgWebhookPayload ExtPgWebhookEventDto event) {
-    processPGWebhookEventUseCase.execute(event);
+    processPgWebhookEventUseCase.execute(event);
 
     return ApiCommonResponse.success("ok");
   }

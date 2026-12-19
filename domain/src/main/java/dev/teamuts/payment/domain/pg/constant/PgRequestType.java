@@ -8,7 +8,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum PGRequestType {
+public enum PgRequestType {
   NONE("none"),
   ACCOUNT("account"),
   PAYMENT_METHOD_SETUP("payment-method-setup"),
@@ -17,11 +17,11 @@ public enum PGRequestType {
 
   private final String pathName;
 
-  private static final Map<String, PGRequestType> PATH_NAME_MAP =
+  private static final Map<String, PgRequestType> PATH_NAME_MAP =
       Arrays.stream(values())
-          .collect(Collectors.toUnmodifiableMap(PGRequestType::getPathName, e -> e));
+          .collect(Collectors.toUnmodifiableMap(PgRequestType::getPathName, e -> e));
 
-  public static PGRequestType fromPathName(String pathName) {
+  public static PgRequestType fromPathName(String pathName) {
     return PATH_NAME_MAP.getOrDefault(pathName, NONE);
   }
 }

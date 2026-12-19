@@ -4,7 +4,7 @@ import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentMethodReaderPort;
 import dev.teamuts.payment.domain.payment.port.persistence.PaymentMethodStorePort;
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -30,14 +30,14 @@ public class PaymentMethodService {
   }
 
   @AppTransactional
-  public PaymentMethod registerNewPaymentMethod(ExtPGPaymentMethodDto extPGPaymentMethod) {
-    PaymentMethod paymentMethod = PaymentMethod.newActiveMethod(extPGPaymentMethod);
+  public PaymentMethod registerNewPaymentMethod(ExtPgPaymentMethodDto extPgPaymentMethod) {
+    PaymentMethod paymentMethod = PaymentMethod.newActivePgMethod(extPgPaymentMethod);
 
     return paymentMethodStorePort.store(paymentMethod);
   }
 
   public boolean isAlreadyPaymentMethodRegistered(
-      Long memberId, String pgProviderToken, ExternalPayProviderType pgProvider) {
-    return paymentMethodReaderPort.existsByParameters(memberId, pgProviderToken, pgProvider);
+      Long memberId, String providerToken, ExternalPayProviderType extPayProvider) {
+    return paymentMethodReaderPort.existsByParameters(memberId, providerToken, extPayProvider);
   }
 }

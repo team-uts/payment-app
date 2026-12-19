@@ -2,7 +2,7 @@ package dev.teamuts.payment.domain.pg.model;
 
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.constant.PgAccountStatus;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgAccountDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import dev.teamuts.shared.domain.model.BaseIdentifiableModel;
@@ -33,12 +33,12 @@ public class PgAccount extends BaseIdentifiableModel<Long> {
     this.status = status;
   }
 
-  public static PgAccount newActivated(ExtPGAccountDto extPGAccount) {
+  public static PgAccount newActivated(ExtPgAccountDto extPgAccount) {
     return PgAccount.builder()
         .sourceType(ModelSourceType.LOGIC)
-        .memberId(extPGAccount.getMemberId())
-        .pgAccountId(extPGAccount.getPgAccountId())
-        .pgProvider(extPGAccount.getPgProvider())
+        .memberId(extPgAccount.getMemberId())
+        .pgAccountId(extPgAccount.getPgAccountId())
+        .pgProvider(extPgAccount.getPgProvider())
         .status(PgAccountStatus.ACTIVATED)
         .build();
   }

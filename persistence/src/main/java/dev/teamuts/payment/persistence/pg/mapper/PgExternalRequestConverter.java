@@ -1,13 +1,13 @@
 package dev.teamuts.payment.persistence.pg.mapper;
 
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
-import dev.teamuts.payment.persistence.pg.entity.PGExternalRequestJpaEntity;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
+import dev.teamuts.payment.persistence.pg.entity.PgExternalRequestJpaEntity;
 import org.springframework.stereotype.Component;
 
 @Component
-public class PGExternalRequestConverter {
-  public PGExternalRequest covertToDomainModel(PGExternalRequestJpaEntity entity) {
-    return PGExternalRequest.fromDatabase(
+public class PgExternalRequestConverter {
+  public PgExternalRequest covertToDomainModel(PgExternalRequestJpaEntity entity) {
+    return PgExternalRequest.fromDatabase(
         entity.getId(),
         entity.getPgRequestId(),
         entity.getMemberId(),
@@ -20,8 +20,8 @@ public class PGExternalRequestConverter {
         entity.getStatus());
   }
 
-  public PGExternalRequestJpaEntity covertToJpaEntity(PGExternalRequest model) {
-    return PGExternalRequestJpaEntity.newEntity(
+  public PgExternalRequestJpaEntity covertToJpaEntity(PgExternalRequest model) {
+    return PgExternalRequestJpaEntity.newEntity(
         model.getPgRequestId(),
         model.getMemberId(),
         model.getSourceRequestId(),

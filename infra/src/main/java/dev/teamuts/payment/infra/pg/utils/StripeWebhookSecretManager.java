@@ -1,6 +1,6 @@
 package dev.teamuts.payment.infra.pg.utils;
 
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
 import dev.teamuts.payment.infra.common.config.StripeProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class StripeWebhookSecretManager {
   private final StripeProperties stripeProperties;
 
-  public String getEndpointSecret(PGRequestType requestType) {
+  public String getEndpointSecret(PgRequestType requestType) {
     return switch (requestType) {
       case PAYMENT_METHOD_SETUP -> stripeProperties.webhook().secret().setupIntent();
       case PAYMENT -> stripeProperties.webhook().secret().paymentIntent();

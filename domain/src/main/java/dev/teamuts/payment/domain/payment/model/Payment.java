@@ -101,13 +101,12 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .amounts(paymentRequest.getAmounts())
         .payMethodId(paymentMethod.getId())
         .payMethodType(paymentMethod.getMethodType())
-        .extPayProvider(paymentMethod.getPgProvider())
+        .extPayProvider(paymentMethod.getExtPayProviderType())
         .extPayCompletedAt(null)
         .build();
   }
 
   public static Payment initOnlyPoint(Order order, PaymentRequest paymentRequest) {
-    // TODO: need refactoring
     Assert.notNull(order, "order cannot be null");
     Assert.notNull(paymentRequest, "paymentRequest cannot be null");
 
@@ -271,7 +270,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
     this.amounts = paymentRequest.getAmounts();
     this.payMethodId = paymentRequest.getPayMethodId();
     this.payMethodType = paymentMethod.getMethodType();
-    this.extPayProvider = paymentMethod.getPgProvider();
+    this.extPayProvider = paymentMethod.getExtPayProviderType();
   }
 
   public void ready() {

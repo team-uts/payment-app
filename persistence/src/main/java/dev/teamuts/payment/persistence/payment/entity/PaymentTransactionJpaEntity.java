@@ -124,7 +124,7 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .build();
   }
 
-  public void updatePGTransactionInfo(
+  public void updatePgTransactionInfo(
       String pgTransactionId,
       ZonedDateTime pgCompletedAt,
       String pgResponseCode,

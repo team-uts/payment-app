@@ -1,7 +1,7 @@
 package dev.teamuts.payment.domain.pg.facade;
 
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
 import dev.teamuts.payment.domain.pg.service.PgExternalRequestService;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
@@ -9,14 +9,14 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class PGExternalRequestFacade {
+public class PgExternalRequestFacade {
   private final PgExternalRequestService pgExternalRequestService;
 
   @AppTransactional
-  public PGExternalRequest getInitWebhookRequestOrCreateInitWebhookRequest(
+  public PgExternalRequest getInitWebhookRequestOrCreateInitWebhookRequest(
       ExtPgWebhookEventDto event) {
     return pgExternalRequestService
-        .getPGExternalRequestOrNull(
+        .getPgExternalRequestOrNull(
             event.getExtProvider(),
             event.getMemberId(),
             event.getPgRequestId(),

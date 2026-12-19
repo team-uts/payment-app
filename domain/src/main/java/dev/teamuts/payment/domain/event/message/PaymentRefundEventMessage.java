@@ -27,5 +27,5 @@ public class PaymentRefundEventMessage extends BaseEventMessage {
   private BigDecimal pointAmount;
   private Currency currency;
   private PaymentMethodType payMethodType;
-  private ExternalPayProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
 }

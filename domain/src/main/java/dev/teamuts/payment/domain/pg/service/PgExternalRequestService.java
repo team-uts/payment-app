@@ -1,14 +1,14 @@
 package dev.teamuts.payment.domain.pg.service;
 
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
-import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
+import dev.teamuts.payment.domain.pg.constant.PgWebhookEventProcessResultType;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodOperationDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestStorePort;
-import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestUpdatePort;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
 import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestReaderPort;
+import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestStorePort;
+import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestUpdatePort;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -19,22 +19,22 @@ import org.springframework.stereotype.Service;
 @AppTransactional
 public class PgExternalRequestService {
   private final PgExternalRequestReaderPort pgExternalRequestReaderPort;
-  private final PGExternalRequestStorePort pgExternalRequestStorePort;
-  private final PGExternalRequestUpdatePort pgExternalRequestUpdatePort;
-  private final ExtPGServiceProvider pgServiceProvider;
+  private final PgExternalRequestStorePort pgExternalRequestStorePort;
+  private final PgExternalRequestUpdatePort pgExternalRequestUpdatePort;
+  private final ExtPgServiceProvider pgServiceProvider;
 
-  public PGExternalRequest storeInitPaymentMethodRequest(PgAccount pgAccount) {
-    ExtPGPaymentMethodOperationDto response =
+  public PgExternalRequest storeInitPaymentMethodRequest(PgAccount pgAccount) {
+    ExtPgPaymentMethodOperationDto response =
         pgServiceProvider
             .getInstance(pgAccount.getPgProvider())
             .setupPaymentMethodRequest(pgAccount);
 
-    PGExternalRequest newExternalRequest = PGExternalRequest.initPaymentMethodSetup(response);
+    PgExternalRequest newExternalRequest = PgExternalRequest.initPaymentMethodSetup(response);
 
     return pgExternalRequestStorePort.storeNew(newExternalRequest);
   }
 
-  public PGExternalRequest getPGExternalRequest(
+  public PgExternalRequest getPgExternalRequest(
       String pgRequestId,
       ExternalPayProviderType extPayProvider,
       Long memberId,
@@ -43,7 +43,7 @@ public class PgExternalRequestService {
         pgRequestId, extPayProvider, memberId, extOperation);
   }
 
-  public Optional<PGExternalRequest> getPGExternalRequestOrNull(
+  public Optional<PgExternalRequest> getPgExternalRequestOrNull(
       ExternalPayProviderType pgProvider,
       Long memberId,
       String pgRequestId,
@@ -59,23 +59,23 @@ public class PgExternalRequestService {
    * @param webhookEvent The webhook event data.
    * @return The newly created PGExternalRequest.
    */
-  public PGExternalRequest createInitWebhookRequest(ExtPgWebhookEventDto webhookEvent) {
-    PGExternalRequest newPgExternalRequest = PGExternalRequest.initWebhookEvent(webhookEvent);
+  public PgExternalRequest createInitWebhookRequest(ExtPgWebhookEventDto webhookEvent) {
+    PgExternalRequest newPgExternalRequest = PgExternalRequest.initWebhookEvent(webhookEvent);
 
     return pgExternalRequestStorePort.storeNew(newPgExternalRequest);
   }
 
   public void associateWithSourceAfterProcessWebhook(
-      PGExternalRequest targetRequest,
-      PGExternalRequest sourceRequest,
-      PGWebhookEventProcessResultType processResultType) {
+      PgExternalRequest targetRequest,
+      PgExternalRequest sourceRequest,
+      PgWebhookEventProcessResultType processResultType) {
     targetRequest.associateWithSource(sourceRequest);
     targetRequest.updateStatusBasedOnWebhookProcessingResult(processResultType);
 
     pgExternalRequestUpdatePort.updateSourceRequestIdAndStatus(targetRequest);
   }
 
-  public void completeSourceRequest(PGExternalRequest pgExternalRequest) {
+  public void completeSourceRequest(PgExternalRequest pgExternalRequest) {
     pgExternalRequest.completed();
 
     pgExternalRequestUpdatePort.updateStatus(pgExternalRequest);

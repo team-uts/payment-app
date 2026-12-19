@@ -1,9 +1,9 @@
 package dev.teamuts.payment.infra.pg.constant;
 
-import static dev.teamuts.payment.domain.pg.constant.PGRequestType.*;
+import static dev.teamuts.payment.domain.pg.constant.PgRequestType.*;
 
 import dev.teamuts.payment.domain.payment.constant.ExtOperationType;
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -20,7 +20,7 @@ public enum StripeOperationType implements ExtOperationType {
   WEBHOOK_PAYMENT_INTENT(PAYMENT, null, true),
   ;
 
-  private final PGRequestType requestType;
+  private final PgRequestType requestType;
   private final String metadataKey;
   private final Boolean webhookOperation;
 }

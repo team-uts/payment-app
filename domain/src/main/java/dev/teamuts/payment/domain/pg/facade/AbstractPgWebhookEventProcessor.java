@@ -1,23 +1,23 @@
 package dev.teamuts.payment.domain.pg.facade;
 
-import static dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType.*;
+import static dev.teamuts.payment.domain.pg.constant.PgWebhookEventProcessResultType.*;
 
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
+import dev.teamuts.payment.domain.pg.constant.PgWebhookEventProcessResultType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import dev.teamuts.shared.utils.provider.ProviderService;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * They can have {@link PGWebhookEventProcessResultType#PENDING} result. For example, the network
+ * They can have {@link PgWebhookEventProcessResultType#PENDING} result. For example, the network
  * issue happens when requesting to PG API, we can return PENDING to let the PGExternalRequest to
  * retry later.
  *
  * <p>The PENDING status is not supported at the moment.
  */
 @Slf4j
-public abstract class AbstractPGWebhookEventProcessor implements ProviderService<PGRequestType> {
+public abstract class AbstractPgWebhookEventProcessor implements ProviderService<PgRequestType> {
 
   /**
    * Consider {@link AppTransactional#propagation()}. This method should be executed in a separate
@@ -25,7 +25,7 @@ public abstract class AbstractPGWebhookEventProcessor implements ProviderService
    * from the *PG webhook event* processing transaction)
    */
   @AppTransactional
-  public PGWebhookEventProcessResultType processEvent(ExtPgWebhookEventDto event) {
+  public PgWebhookEventProcessResultType processEvent(ExtPgWebhookEventDto event) {
     // If the event is not succeeded, just return true and leave this processor
     // to complete the PGExternalRequest
     if (event.isNotSucceeded()) {

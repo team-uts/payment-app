@@ -9,10 +9,10 @@ import com.stripe.model.SetupIntent;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.SetupIntentCreateParams;
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGAccountDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgAccountDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodOperationDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.payment.domain.pg.error.PgProviderErrorCode;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
@@ -54,7 +54,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    * @return Account DTO from PG containing the created Stripe "Customer ID"
    */
   @Override
-  public ExtPGAccountDto createNewAccount(Long memberId, String email) {
+  public ExtPgAccountDto createNewAccount(Long memberId, String email) {
     return stripeExecutor.execute(
         StripeOperationType.CREATE_CUSTOMER,
         operationType -> {
@@ -68,7 +68,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
           Customer customer = stripeClient.v1().customers().create(params);
           String userId = customer.getName();
 
-          return ExtPGAccountDto.builder()
+          return ExtPgAccountDto.builder()
               .memberId(Long.parseLong(userId))
               .pgAccountId(customer.getId())
               .pgProvider(PG_PROVIDER)
@@ -84,7 +84,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    * @return The result of the payment method setup.
    */
   @Override
-  public ExtPGPaymentMethodOperationDto setupPaymentMethodRequest(PgAccount pgAccount) {
+  public ExtPgPaymentMethodOperationDto setupPaymentMethodRequest(PgAccount pgAccount) {
     return stripeExecutor.execute(
         StripeOperationType.CREATE_SETUP_INTENT,
         operationType -> {
@@ -103,7 +103,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
           SetupIntent setupIntent = stripeClient.v1().setupIntents().create(params);
           String userId = setupIntent.getMetadata().get(operationType.getMetadataKey());
 
-          return ExtPGPaymentMethodOperationDto.builder()
+          return ExtPgPaymentMethodOperationDto.builder()
               .memberId(Long.parseLong(userId))
               .pgOperationId(setupIntent.getId())
               .pgOperationName(operationType.name())
@@ -124,7 +124,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    * @return The retrieved payment method DTO.
    */
   @Override
-  public ExtPGPaymentMethodDto retrievePGPaymentMethod(
+  public ExtPgPaymentMethodDto retrievePgPaymentMethod(
       PgAccount pgAccount, String pgPaymentMethodId) {
     return stripeExecutor.execute(
         StripeOperationType.RETRIEVE_PAYMENT_METHOD,
@@ -139,7 +139,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
           StripePaymentMethodType stripePaymentMethodType =
               StripePaymentMethodType.fromTypeName(stripePaymentMethod.getType());
 
-          return ExtPGPaymentMethodDto.builder()
+          return ExtPgPaymentMethodDto.builder()
               .memberId(pgAccount.getMemberId())
               .pgPaymentMethodId(stripePaymentMethod.getId())
               .pgProvider(PG_PROVIDER)
@@ -162,7 +162,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
    */
   @Override
   public ExtPgWebhookEventDto parseWebhookEvent(
-      PGRequestType requestType, String payload, String secret) {
+      PgRequestType requestType, String payload, String secret) {
     String endpointSecret = webhookSecretManager.getEndpointSecret(requestType);
 
     try {

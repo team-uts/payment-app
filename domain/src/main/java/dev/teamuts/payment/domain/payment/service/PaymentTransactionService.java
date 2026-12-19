@@ -39,7 +39,7 @@ public class PaymentTransactionService {
       PaymentTransaction transaction, ExtPaymentTransaction pgResult) {
     transaction.updateExtTransactionInfo(pgResult);
 
-    paymentTransactionUpdatePort.updatePGTransactionInfo(transaction);
+    paymentTransactionUpdatePort.updatePgTransactionInfo(transaction);
   }
 
   @AppTransactional

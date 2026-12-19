@@ -1,8 +1,8 @@
 package dev.teamuts.payment.domain.payment.model;
 
 import dev.teamuts.payment.domain.payment.constant.CardStatus;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGCardDetail;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGPaymentMethodDetail;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgCardDetail;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgPaymentMethodDetail;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
 import lombok.AccessLevel;
@@ -41,14 +41,14 @@ public class Card extends PaymentMethodDetail {
     this.status = status;
   }
 
-  public static Card newActiveCard(PaymentMethod paymentMethod, ExtPGPaymentMethodDetail detail) {
+  public static Card newActiveCard(PaymentMethod paymentMethod, ExtPgPaymentMethodDetail detail) {
     if (paymentMethod.getMethodType() != detail.methodType()) {
       throw new IllegalArgumentException(
           "PaymentMethodType mismatch: PaymentMethod (%s) - ExtDetail (%s)"
               .formatted(paymentMethod.getMethodType(), detail.methodType()));
     }
 
-    if (!(detail instanceof ExtPGCardDetail cardDetail)) {
+    if (!(detail instanceof ExtPgCardDetail cardDetail)) {
       throw new IllegalArgumentException("Invalid detail type for Card: " + detail.getClass());
     }
 

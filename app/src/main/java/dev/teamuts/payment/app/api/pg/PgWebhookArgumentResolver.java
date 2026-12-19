@@ -1,10 +1,10 @@
 package dev.teamuts.payment.app.api.pg;
 
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
-import dev.teamuts.payment.domain.pg.constant.PGRequestType;
+import dev.teamuts.payment.domain.pg.constant.PgRequestType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
-import dev.teamuts.payment.domain.pg.usecase.GetPGWebhookHeaderNameUseCase;
-import dev.teamuts.payment.domain.pg.usecase.ParseValidPGWebhookEventUseCase;
+import dev.teamuts.payment.domain.pg.usecase.GetPgWebhookHeaderNameUseCase;
+import dev.teamuts.payment.domain.pg.usecase.ParseValidPgWebhookEventUseCase;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -25,9 +25,9 @@ import org.springframework.web.servlet.HandlerMapping;
 @NullMarked
 @Component
 @RequiredArgsConstructor
-public class PGWebhookArgumentResolver implements HandlerMethodArgumentResolver {
-  private final GetPGWebhookHeaderNameUseCase getPGWebhookHeaderNameUseCase;
-  private final ParseValidPGWebhookEventUseCase parseValidPGWebhookEventUseCase;
+public class PgWebhookArgumentResolver implements HandlerMethodArgumentResolver {
+  private final GetPgWebhookHeaderNameUseCase getPgWebhookHeaderNameUseCase;
+  private final ParseValidPgWebhookEventUseCase parseValidPgWebhookEventUseCase;
 
   @Override
   public boolean supportsParameter(MethodParameter parameter) {
@@ -44,19 +44,19 @@ public class PGWebhookArgumentResolver implements HandlerMethodArgumentResolver 
     HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
     assert request != null;
 
-    PGRequestType requestType = PGRequestType.fromPathName(getPathVariable(request, "requestType"));
-    ExternalPayProviderType pextProvider =
-        ExternalPayProviderType.fromPGName(getPathVariable(request, "extPayProvider"));
+    PgRequestType requestType = PgRequestType.fromPathName(getPathVariable(request, "requestType"));
+    ExternalPayProviderType extProvider =
+        ExternalPayProviderType.fromPgName(getPathVariable(request, "extPayProvider"));
 
     // Get the webhook header name based on the PG provider
-    String secretHeaderName = getPGWebhookHeaderNameUseCase.execute(pextProvider);
+    String secretHeaderName = getPgWebhookHeaderNameUseCase.execute(extProvider);
 
     String payload = getPayloadFromRequest(request);
     String secretFromHeader = request.getHeader(secretHeaderName);
 
     // Validate the webhook and retrieve important information from the webhook event
-    return parseValidPGWebhookEventUseCase.execute(
-        requestType, pextProvider, secretFromHeader, payload);
+    return parseValidPgWebhookEventUseCase.execute(
+        requestType, extProvider, secretFromHeader, payload);
   }
 
   @SuppressWarnings("unchecked")

@@ -10,5 +10,5 @@ public interface PaymentMethodReaderPort {
   PaymentMethod retrievePaymentMethodById(Long id);
 
   boolean existsByParameters(
-      Long memberId, String pgProviderToken, ExternalPayProviderType pgProvider);
+      Long memberId, String providerToken, ExternalPayProviderType extPayProvider);
 }

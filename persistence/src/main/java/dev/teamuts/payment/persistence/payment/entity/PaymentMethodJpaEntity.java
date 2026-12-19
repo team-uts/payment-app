@@ -41,9 +41,9 @@ public class PaymentMethodJpaEntity extends BaseAuditableEntity {
   @Column(name = "member_id", nullable = false)
   private Long memberId;
 
-  @Column(name = "pg_provider", nullable = false)
+  @Column(name = "ext_pay_provider", nullable = false)
   @Enumerated(EnumType.STRING)
-  private ExternalPayProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
 
   @Column(name = "method_type", nullable = false)
   @Enumerated(EnumType.STRING)
@@ -64,7 +64,7 @@ public class PaymentMethodJpaEntity extends BaseAuditableEntity {
     return PaymentMethodJpaEntity.builder()
         .id(paymentMethod.getId())
         .memberId(paymentMethod.getMemberId())
-        .pgProvider(paymentMethod.getPgProvider())
+        .extPayProvider(paymentMethod.getExtPayProviderType())
         .providerToken(paymentMethod.getProviderToken())
         .methodType(paymentMethod.getMethodType())
         .defaultMethod(paymentMethod.getDefaultMethod())

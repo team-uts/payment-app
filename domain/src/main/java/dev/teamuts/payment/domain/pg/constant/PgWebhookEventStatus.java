@@ -1,7 +1,7 @@
 package dev.teamuts.payment.domain.pg.constant;
 
-public enum PGRequestStatus {
-  INIT,
+public enum PgWebhookEventStatus {
+  SUCCEEDED,
   FAILED,
-  COMPLETED
+  PENDING
 }

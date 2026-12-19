@@ -7,13 +7,13 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class ExtPGPaymentMethodDto {
+public class ExtPgPaymentMethodDto {
   private Long memberId;
   private String pgPaymentMethodId;
   private ExternalPayProviderType pgProvider;
-  private ExtPGPaymentMethodDetail detail;
+  private ExtPgPaymentMethodDetail detail;
 
-  public sealed interface ExtPGPaymentMethodDetail {
+  public sealed interface ExtPgPaymentMethodDetail {
     PaymentMethodType methodType();
   }
 
@@ -22,7 +22,7 @@ public class ExtPGPaymentMethodDto {
    */
   @Getter
   @Builder
-  public static final class ExtPGCardDetail implements ExtPGPaymentMethodDetail {
+  public static final class ExtPgCardDetail implements ExtPgPaymentMethodDetail {
     private String brand;
     private String last4;
     private Integer expMonth;
@@ -42,7 +42,7 @@ public class ExtPGPaymentMethodDto {
    */
   @Getter
   @Builder
-  public static final class ExtPGBankAccountDetail implements ExtPGPaymentMethodDetail {
+  public static final class ExtPgBankAccountDetail implements ExtPgPaymentMethodDetail {
     private String bankName;
     private String accountNumber;
     private String routingNumber;

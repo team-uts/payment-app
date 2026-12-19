@@ -2,9 +2,9 @@ package dev.teamuts.payment.persistence.pg.adapter;
 
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
 import dev.teamuts.payment.domain.pg.error.PgExternalRequestErrorCode;
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
 import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestReaderPort;
-import dev.teamuts.payment.persistence.pg.mapper.PGExternalRequestConverter;
+import dev.teamuts.payment.persistence.pg.mapper.PgExternalRequestConverter;
 import dev.teamuts.payment.persistence.pg.repository.PgExternalRequestRepository;
 import dev.teamuts.shared.domain.annotation.PersistenceAdapter;
 import dev.teamuts.shared.error.exception.BusinessException;
@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PgExternalRequestReaderAdapter implements PgExternalRequestReaderPort {
   private final PgExternalRequestRepository pgExternalRequestRepository;
-  private final PGExternalRequestConverter pgExternalRequestConverter;
+  private final PgExternalRequestConverter pgExternalRequestConverter;
 
   /**
    * Be careful not to lock by these parameters,<br>
@@ -25,7 +25,7 @@ public class PgExternalRequestReaderAdapter implements PgExternalRequestReaderPo
    * be used for multiple requests, which can lead to gap lock or unintended lock.
    */
   @Override
-  public PGExternalRequest retrieveSingleByParameters(
+  public PgExternalRequest retrieveSingleByParameters(
       String pgRequestId,
       ExternalPayProviderType extPayProvider,
       Long memberId,
@@ -41,7 +41,7 @@ public class PgExternalRequestReaderAdapter implements PgExternalRequestReaderPo
   }
 
   @Override
-  public Optional<PGExternalRequest> retrieveSingleOrNullByParameters(
+  public Optional<PgExternalRequest> retrieveSingleOrNullByParameters(
       String pgRequestId,
       ExternalPayProviderType extProvider,
       Long memberId,

@@ -7,9 +7,9 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ExtPGPaymentServiceProvider
+public class ExtPgPaymentServiceProvider
     extends Provider<ExternalPayProviderType, ExternalPgPaymentServicePort> {
-  protected ExtPGPaymentServiceProvider(List<ExternalPgPaymentServicePort> services) {
+  protected ExtPgPaymentServiceProvider(List<ExternalPgPaymentServicePort> services) {
     super(services);
   }
 }

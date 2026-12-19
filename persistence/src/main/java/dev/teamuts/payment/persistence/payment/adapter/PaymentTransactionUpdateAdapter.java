@@ -16,13 +16,13 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
   private final PaymentTransactionRepository paymentTransactionRepository;
 
   @Override
-  public void updatePGTransactionInfo(PaymentTransaction transaction) {
+  public void updatePgTransactionInfo(PaymentTransaction transaction) {
     PaymentTransactionJpaEntity entity =
         paymentTransactionRepository
             .findLockById(transaction.getId())
             .orElseThrow(() -> PersistenceException.notFound(transaction));
 
-    entity.updatePGTransactionInfo(
+    entity.updatePgTransactionInfo(
         transaction.getExtPayTransactionId(),
         transaction.getExtPayCompletedAt(),
         transaction.getExtResponseCode(),

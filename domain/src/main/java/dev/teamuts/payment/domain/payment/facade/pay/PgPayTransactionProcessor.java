@@ -9,7 +9,7 @@ import dev.teamuts.payment.domain.payment.service.PaymentMethodService;
 import dev.teamuts.payment.domain.pg.model.ExtPgPaymentTransaction;
 import dev.teamuts.payment.domain.pg.model.PgAccount;
 import dev.teamuts.payment.domain.pg.port.infra.ExternalPgPaymentServicePort;
-import dev.teamuts.payment.domain.pg.service.ExtPGPaymentServiceProvider;
+import dev.teamuts.payment.domain.pg.service.ExtPgPaymentServiceProvider;
 import dev.teamuts.payment.domain.pg.service.PgAccountService;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class PgPayTransactionProcessor implements PayTransactionProcessor {
   private final PayTransactionHelperProcessor payTransactionHelperProcessor;
   private final PgAccountService pgAccountService;
   private final PaymentMethodService paymentMethodService;
-  private final ExtPGPaymentServiceProvider pgPaymentServiceProvider;
+  private final ExtPgPaymentServiceProvider pgPaymentServiceProvider;
 
   @Override
   public boolean supports(PaySequenceType key) {

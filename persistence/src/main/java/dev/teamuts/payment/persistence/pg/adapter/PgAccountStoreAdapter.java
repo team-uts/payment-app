@@ -1,7 +1,7 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
 import dev.teamuts.payment.domain.pg.model.PgAccount;
-import dev.teamuts.payment.domain.pg.port.persistence.PGAccountStorePort;
+import dev.teamuts.payment.domain.pg.port.persistence.PgAccountStorePort;
 import dev.teamuts.payment.persistence.pg.entity.PgAccountJpaEntity;
 import dev.teamuts.payment.persistence.pg.mapper.PgAccountConverter;
 import dev.teamuts.payment.persistence.pg.repository.PgAccountRepository;
@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 @PersistenceAdapter
 @RequiredArgsConstructor
-public class PGAccountStoreAdapter implements PGAccountStorePort {
+public class PgAccountStoreAdapter implements PgAccountStorePort {
   private final PgAccountRepository pgAccountRepository;
   private final PgAccountConverter pgAccountConverter;
 

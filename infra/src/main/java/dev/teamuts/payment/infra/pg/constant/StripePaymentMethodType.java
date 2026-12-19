@@ -4,8 +4,8 @@ import com.stripe.model.PaymentMethod;
 import com.stripe.model.PaymentMethod.Card;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.pg.constant.ExternalPayProviderType;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGCardDetail;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodDto.ExtPGPaymentMethodDetail;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgCardDetail;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodDto.ExtPgPaymentMethodDetail;
 import java.util.EnumSet;
 import java.util.function.Function;
 import lombok.AllArgsConstructor;
@@ -19,7 +19,7 @@ public enum StripePaymentMethodType {
       PaymentMethodType.CARD,
       pm -> {
         Card card = pm.getCard();
-        return ExtPGCardDetail.builder()
+        return ExtPgCardDetail.builder()
             .brand(card.getBrand())
             .last4(card.getLast4())
             .expMonth(card.getExpMonth().intValue())
@@ -45,7 +45,7 @@ public enum StripePaymentMethodType {
 
   private final String typeName;
   private final PaymentMethodType domainMethodType;
-  private final Function<PaymentMethod, ExtPGPaymentMethodDetail> converter;
+  private final Function<PaymentMethod, ExtPgPaymentMethodDetail> converter;
 
   // Only CARD is supported for demo in Stripe G/W.
   private static final EnumSet<StripePaymentMethodType> STRIPE_SUPPORTIVE_METHODS =

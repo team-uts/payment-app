@@ -1,8 +1,8 @@
 package dev.teamuts.payment.persistence.pg.adapter;
 
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
-import dev.teamuts.payment.domain.pg.port.persistence.PGExternalRequestUpdatePort;
-import dev.teamuts.payment.persistence.pg.entity.PGExternalRequestJpaEntity;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
+import dev.teamuts.payment.domain.pg.port.persistence.PgExternalRequestUpdatePort;
+import dev.teamuts.payment.persistence.pg.entity.PgExternalRequestJpaEntity;
 import dev.teamuts.payment.persistence.pg.repository.PgExternalRequestRepository;
 import dev.teamuts.shared.data.PersistenceException;
 import dev.teamuts.shared.data.annotation.AppTransactional;
@@ -12,12 +12,12 @@ import lombok.RequiredArgsConstructor;
 @AppTransactional
 @PersistenceAdapter
 @RequiredArgsConstructor
-public class PGExternalRequestUpdateAdapter implements PGExternalRequestUpdatePort {
+public class PgExternalRequestUpdateAdapter implements PgExternalRequestUpdatePort {
   private final PgExternalRequestRepository pgExternalRequestRepository;
 
   @Override
-  public void updateStatus(PGExternalRequest pgExternalRequest) {
-    PGExternalRequestJpaEntity entity =
+  public void updateStatus(PgExternalRequest pgExternalRequest) {
+    PgExternalRequestJpaEntity entity =
         pgExternalRequestRepository
             .findLockById(pgExternalRequest.getId())
             .orElseThrow(() -> PersistenceException.notFound(pgExternalRequest));
@@ -26,8 +26,8 @@ public class PGExternalRequestUpdateAdapter implements PGExternalRequestUpdatePo
   }
 
   @Override
-  public void updateSourceRequestIdAndStatus(PGExternalRequest pgExternalRequest) {
-    PGExternalRequestJpaEntity entity =
+  public void updateSourceRequestIdAndStatus(PgExternalRequest pgExternalRequest) {
+    PgExternalRequestJpaEntity entity =
         pgExternalRequestRepository
             .findLockById(pgExternalRequest.getId())
             .orElseThrow(() -> PersistenceException.notFound(pgExternalRequest));

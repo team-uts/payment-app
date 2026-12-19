@@ -1,10 +1,10 @@
 package dev.teamuts.payment.domain.pg.usecase;
 
-import dev.teamuts.payment.domain.pg.constant.PGWebhookEventProcessResultType;
+import dev.teamuts.payment.domain.pg.constant.PgWebhookEventProcessResultType;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
-import dev.teamuts.payment.domain.pg.facade.PGExternalRequestFacade;
-import dev.teamuts.payment.domain.pg.facade.PGWebhookEventProcessorProvider;
-import dev.teamuts.payment.domain.pg.model.PGExternalRequest;
+import dev.teamuts.payment.domain.pg.facade.PgExternalRequestFacade;
+import dev.teamuts.payment.domain.pg.facade.PgWebhookEventProcessorProvider;
+import dev.teamuts.payment.domain.pg.model.PgExternalRequest;
 import dev.teamuts.payment.domain.pg.service.PgExternalRequestService;
 import dev.teamuts.shared.data.annotation.AppTransactional;
 import dev.teamuts.shared.domain.annotation.UseCase;
@@ -14,10 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @UseCase
 @RequiredArgsConstructor
-public class ProcessPGWebhookEventUseCase {
+public class ProcessPgWebhookEventUseCase {
   private final PgExternalRequestService pgExternalRequestService;
-  private final PGExternalRequestFacade pgExternalRequestFacade;
-  private final PGWebhookEventProcessorProvider webhookEventProcessorProvider;
+  private final PgExternalRequestFacade pgExternalRequestFacade;
+  private final PgWebhookEventProcessorProvider webhookEventProcessorProvider;
 
   /**
    * {@link AppTransactional} should not be declared here.
@@ -39,7 +39,7 @@ public class ProcessPGWebhookEventUseCase {
 
     // register new PGExternalRequest for the webhook event
     // Be careful here that REPEATABLE_READ isolation level of MySQL could cause issues.
-    PGExternalRequest webhookRequest =
+    PgExternalRequest webhookRequest =
         pgExternalRequestFacade.getInitWebhookRequestOrCreateInitWebhookRequest(event);
 
     // For idempotency, skip processing the event if the webhook is already completed
@@ -49,12 +49,12 @@ public class ProcessPGWebhookEventUseCase {
     }
 
     // process the event data based on the pg webhook type when the event is succeeded
-    PGWebhookEventProcessResultType processResultType =
+    PgWebhookEventProcessResultType processResultType =
         webhookEventProcessorProvider.getInstance(event.getRequestType()).processEvent(event);
 
     // retrieve base PGExternalRequest of webhook event
-    PGExternalRequest sourceRequest =
-        pgExternalRequestService.getPGExternalRequest(
+    PgExternalRequest sourceRequest =
+        pgExternalRequestService.getPgExternalRequest(
             event.getPgRequestId(),
             event.getExtProvider(),
             event.getMemberId(),

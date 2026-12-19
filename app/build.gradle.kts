@@ -1,3 +1,4 @@
+import com.diffplug.gradle.spotless.SpotlessApply
 import com.diffplug.gradle.spotless.SpotlessCheck
 
 afterEvaluate {
@@ -15,6 +16,10 @@ afterEvaluate {
     }
     // spotless checking for all submodules
     this.withType<SpotlessCheck> {
+      dependsOn(multiModules.map { "$it:spotlessCheck" })
+    }
+    // spotless apply for all submodules
+    this.withType<SpotlessApply> {
       dependsOn(multiModules.map { "$it:spotlessCheck" })
     }
   }

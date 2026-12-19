@@ -17,7 +17,7 @@ public class PaymentMethodConverter {
     return PaymentMethod.fromDatabase(
         entity.getId(),
         entity.getMemberId(),
-        entity.getPgProvider(),
+        entity.getExtPayProvider(),
         entity.getProviderToken(),
         entity.getMethodType(),
         entity.getDefaultMethod(),

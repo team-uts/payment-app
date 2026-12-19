@@ -1,9 +1,9 @@
 package dev.teamuts.payment.infra.pg.constant;
 
-import static dev.teamuts.payment.domain.pg.constant.PGWebhookEventStatus.*;
+import static dev.teamuts.payment.domain.pg.constant.PgWebhookEventStatus.*;
 import static dev.teamuts.payment.infra.pg.constant.StripeOperationType.*;
 
-import dev.teamuts.payment.domain.pg.constant.PGWebhookEventStatus;
+import dev.teamuts.payment.domain.pg.constant.PgWebhookEventStatus;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,7 +25,7 @@ public enum StripeWebhookEventType {
   private final StripeOperationType operationType;
   private final StripeOperationType baseOperationType;
   private final String eventTypeName;
-  private final PGWebhookEventStatus status;
+  private final PgWebhookEventStatus status;
 
   private static final Map<String, StripeWebhookEventType> EVENT_TYPE_NAME_MAP =
       Arrays.stream(values())
@@ -41,7 +41,7 @@ public enum StripeWebhookEventType {
     return eventType;
   }
 
-  public String getPGOperationName() {
+  public String getPgOperationName() {
     return this.getOperationType().name();
   }
 }

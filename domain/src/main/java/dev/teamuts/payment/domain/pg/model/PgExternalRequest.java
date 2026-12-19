@@ -1,7 +1,7 @@
 package dev.teamuts.payment.domain.pg.model;
 
 import dev.teamuts.payment.domain.pg.constant.*;
-import dev.teamuts.payment.domain.pg.dto.infra.ExtPGPaymentMethodOperationDto;
+import dev.teamuts.payment.domain.pg.dto.infra.ExtPgPaymentMethodOperationDto;
 import dev.teamuts.payment.domain.pg.dto.infra.ExtPgWebhookEventDto;
 import dev.teamuts.shared.domain.annotation.DomainModel;
 import dev.teamuts.shared.domain.constant.ModelSourceType;
@@ -13,31 +13,31 @@ import org.springframework.util.Assert;
 
 @DomainModel
 @Getter
-public class PGExternalRequest extends BaseIdentifiableModel<Long> {
+public class PgExternalRequest extends BaseIdentifiableModel<Long> {
   private String pgRequestId;
   private Long memberId;
   // the ID of the original request that triggered this external request
   private Long sourceRequestId;
   private ExternalPayProviderType pgProvider;
-  private PGRequestType requestType;
+  private PgRequestType requestType;
   private String extOperation;
   private String extDetailedMessage;
   private String providerSecret;
-  private PGRequestStatus status;
+  private PgRequestStatus status;
 
   @Builder(access = AccessLevel.PRIVATE, toBuilder = true)
-  private PGExternalRequest(
+  private PgExternalRequest(
       @Builder.ObtainVia(method = "getId") Long id,
       @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
       ExternalPayProviderType pgProvider,
-      PGRequestType requestType,
+      PgRequestType requestType,
       String extOperation,
       String extDetailedMessage,
       String providerSecret,
-      PGRequestStatus status) {
+      PgRequestStatus status) {
     super(id, sourceType);
     this.pgRequestId = pgRequestId;
     this.memberId = memberId;
@@ -50,22 +50,22 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
     this.status = status;
   }
 
-  public static PGExternalRequest initPaymentMethodSetup(
-      ExtPGPaymentMethodOperationDto paymentMethodOperation) {
-    return PGExternalRequest.builder()
+  public static PgExternalRequest initPaymentMethodSetup(
+      ExtPgPaymentMethodOperationDto paymentMethodOperation) {
+    return PgExternalRequest.builder()
         .sourceType(ModelSourceType.LOGIC)
         .pgRequestId(paymentMethodOperation.getPgOperationId())
         .memberId(paymentMethodOperation.getMemberId())
         .pgProvider(paymentMethodOperation.getPgProvider())
-        .requestType(PGRequestType.PAYMENT_METHOD_SETUP)
+        .requestType(PgRequestType.PAYMENT_METHOD_SETUP)
         .extOperation(paymentMethodOperation.getPgOperationName())
         .providerSecret(paymentMethodOperation.getPgProviderSecret())
-        .status(PGRequestStatus.INIT)
+        .status(PgRequestStatus.INIT)
         .build();
   }
 
-  public static PGExternalRequest initWebhookEvent(ExtPgWebhookEventDto webhookEvent) {
-    return PGExternalRequest.builder()
+  public static PgExternalRequest initWebhookEvent(ExtPgWebhookEventDto webhookEvent) {
+    return PgExternalRequest.builder()
         .sourceType(ModelSourceType.LOGIC)
         .pgRequestId(webhookEvent.getPgRequestId())
         .memberId(webhookEvent.getMemberId())
@@ -73,22 +73,22 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
         .requestType(webhookEvent.getRequestType())
         .extOperation(webhookEvent.getPgOperationName())
         .extDetailedMessage(webhookEvent.getPgDetailedMessage())
-        .status(PGRequestStatus.INIT)
+        .status(PgRequestStatus.INIT)
         .build();
   }
 
-  public static PGExternalRequest fromDatabase(
+  public static PgExternalRequest fromDatabase(
       Long id,
       String pgRequestId,
       Long memberId,
       Long sourceRequestId,
       ExternalPayProviderType pgProvider,
-      PGRequestType requestType,
+      PgRequestType requestType,
       String extOperation,
       String extDetailedMessage,
       String providerSecret,
-      PGRequestStatus status) {
-    return PGExternalRequest.builder()
+      PgRequestStatus status) {
+    return PgExternalRequest.builder()
         .id(id)
         .sourceType(ModelSourceType.DATABASE)
         .pgRequestId(pgRequestId)
@@ -103,26 +103,26 @@ public class PGExternalRequest extends BaseIdentifiableModel<Long> {
         .build();
   }
 
-  public boolean isSameRequestTypeWith(PGExternalRequest other) {
+  public boolean isSameRequestTypeWith(PgExternalRequest other) {
     return this.requestType == other.requestType;
   }
 
   public boolean isCompleted() {
-    return this.status == PGRequestStatus.COMPLETED;
+    return this.status == PgRequestStatus.COMPLETED;
   }
 
   public void completed() {
     this.checkPersisted();
 
-    this.status = PGRequestStatus.COMPLETED;
+    this.status = PgRequestStatus.COMPLETED;
   }
 
   public void updateStatusBasedOnWebhookProcessingResult(
-      PGWebhookEventProcessResultType processResultType) {
-    this.status = processResultType.getPGRequestStatus();
+      PgWebhookEventProcessResultType processResultType) {
+    this.status = processResultType.getPgRequestStatus();
   }
 
-  public void associateWithSource(PGExternalRequest source) {
+  public void associateWithSource(PgExternalRequest source) {
     source.checkPersisted();
     this.checkPersisted();
 

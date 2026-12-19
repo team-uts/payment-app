@@ -11,7 +11,7 @@ import lombok.Getter;
 @Builder
 public class PaymentMethodInfo {
   private Long id;
-  private ExternalPayProviderType pgProvider;
+  private ExternalPayProviderType extPayProvider;
   private PaymentMethodType methodType;
   private Boolean defaultMethod;
   private PaymentMethodStatus status;
@@ -20,7 +20,7 @@ public class PaymentMethodInfo {
   public static PaymentMethodInfo of(PaymentMethod paymentMethod) {
     return PaymentMethodInfo.builder()
         .id(paymentMethod.getId())
-        .pgProvider(paymentMethod.getPgProvider())
+        .extPayProvider(paymentMethod.getExtPayProviderType())
         .methodType(paymentMethod.getMethodType())
         .defaultMethod(paymentMethod.getDefaultMethod())
         .status(paymentMethod.getStatus())
