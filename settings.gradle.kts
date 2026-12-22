@@ -31,6 +31,7 @@ rootProject.name = "payment-app"
 
 include(
   "app",
+  "batch",
   "domain",
   "persistence",
   "infra",

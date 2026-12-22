@@ -27,6 +27,7 @@ dependencies {
   implementation(libs.spring.boot.h2console)
   implementation(libs.spring.boot.starter.data.jpa)
   implementation(libs.spring.boot.starter.data.redis)
+  implementation(libs.spring.boot.starter.batch.jdbc)
 
   implementation(libs.redisson.spring.boot) // for distributed lock
   implementation(libs.apache.commons.pool)

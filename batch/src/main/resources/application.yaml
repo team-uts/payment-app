@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: payment-batch
+  profiles:
+    active: local
+    include: batch
+
+  batch:
+    param-prefix: payment
+    job:
+      enabled: true
+      name: ${job.name}
+    jdbc:
+      initialize-schema: never # don't touch!!
