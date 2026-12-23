@@ -1,4 +1,4 @@
-package dev.teamuts.payment.batch;
+package dev.teamuts.payment;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;

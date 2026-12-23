@@ -1,7 +1,6 @@
-package dev.teamuts.payment.batch.job;
+package dev.teamuts.payment.batch.job.hello;
 
 import dev.teamuts.shared.batch.BatchJobFactory;
-import dev.teamuts.shared.batch.UniqueRunIdIncrementer;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,16 +17,10 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 public class HelloJobConfig {
   private final BatchJobFactory batchJobFactory;
-  private final UniqueRunIdIncrementer uniqueRunIdIncrementer;
 
   @Bean
   Job helloJob(Step helloStep1, Step helloStep2) {
-    return batchJobFactory
-        .job("helloJob")
-        .incrementer(uniqueRunIdIncrementer)
-        .start(helloStep1)
-        .next(helloStep2)
-        .build();
+    return batchJobFactory.job("helloJob").start(helloStep1).next(helloStep2).build();
   }
 
   @Bean

@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: payment-batch-test
   profiles:
     active: test
     include: batch

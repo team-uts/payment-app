@@ -1,6 +1,5 @@
 import com.diffplug.gradle.spotless.SpotlessApply
 import com.diffplug.gradle.spotless.SpotlessCheck
-import org.gradle.kotlin.dsl.withType
 
 afterEvaluate {
   val multiModules =
@@ -12,9 +11,11 @@ afterEvaluate {
 
   project.tasks.apply {
     // depends on submodules test tasks
-    this.withType<Test> {
+    this.register("moduleTest") {
+      description = "Run all submodules test before code build."
       dependsOn(multiModules.map { "$it:test" })
     }
+
     // spotless checking for all submodules
     this.withType<SpotlessCheck> {
       dependsOn(multiModules.map { "$it:spotlessCheck" })
@@ -30,6 +31,7 @@ dependencies {
   implementation(project(":domain"))
   implementation(project(":infra"))
   implementation(project(":persistence"))
+  testImplementation(testFixtures(project(":persistence")))
 
   implementation(libs.spring.boot.starter.batch)
   implementation(libs.spring.boot.starter.batch.jdbc)

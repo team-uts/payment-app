@@ -1,6 +1,6 @@
 [versions]
 payment-convention = "0.2.2"
-payment-shared = "0.10.3"
+payment-shared = "0.10.5"
 
 java = "21"
 
@@ -40,6 +40,7 @@ google-osdetector = { id = "com.google.osdetector", version.ref = "google-osdete
 teamuts-payment-shared = { module = "dev.teamuts.shared:payment-shared", version.ref = "payment-shared" }
 
 spring-tx = { module = "org.springframework:spring-tx" }
+spring-batch-test = { module = "org.springframework.batch:spring-batch-test" }
 
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
@@ -55,12 +56,12 @@ spring-boot-h2console = { module = "org.springframework.boot:spring-boot-h2conso
 spring-boot-starter-batch = { module = "org.springframework.boot:spring-boot-starter-batch" }
 spring-boot-starter-batch-jdbc = { module = "org.springframework.boot:spring-boot-starter-batch-jdbc" }
 spring-boot-starter-batch-jdbc-test = { module = "org.springframework.boot:spring-boot-starter-batch-jdbc-test" }
-
-spring-batch-test = { module = "org.springframework.batch:spring-batch-test" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 
 # cache
 redisson-spring-boot = { module = "org.redisson:redisson-spring-boot-starter", version.ref = "redisson" }
 apache-commons-pool = { module = "org.apache.commons:commons-pool2", version.ref = "apache-pool" }
+embedded-redis = { module = "com.github.codemonstur:embedded-redis", version = "1.4.4" }
 
 # database
 database-mysql = { module = "com.mysql:mysql-connector-j" }

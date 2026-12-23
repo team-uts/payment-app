@@ -6,14 +6,14 @@ spring:
       hikari:
         poolName: source-test-pool
         driverClassName: org.h2.Driver
-        jdbcUrl: jdbc:h2:mem:test;INIT=CREATE SCHEMA IF NOT EXISTS PRAYERHOUSE;
+        jdbcUrl: jdbc:h2:mem:payment;MODE=MySQL;INIT=CREATE SCHEMA IF NOT EXISTS PAYMENT
         username: sa
         password:
     replica:
       hikari:
         poolName: replica-test-pool
         driverClassName: org.h2.Driver
-        jdbcUrl: jdbc:h2:mem:test;INIT=CREATE SCHEMA IF NOT EXISTS PRAYERHOUSE;
+        jdbcUrl: jdbc:h2:mem:payment;MODE=MySQL;INIT=CREATE SCHEMA IF NOT EXISTS PAYMENT;
         username: sa
         password:
 
@@ -29,7 +29,11 @@ spring:
 
   data:
     redis:
-      port: 6379
+      host: 127.0.0.1
+      port: 16379
+      database: 0
+      timeout: 3000
+      connect-timeout: 3000
       redisson:
         enabled: false
 
