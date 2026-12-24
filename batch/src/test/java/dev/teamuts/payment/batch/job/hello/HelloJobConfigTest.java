@@ -2,15 +2,15 @@ package dev.teamuts.payment.batch.job.hello;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.teamuts.payment.batch.AbstractBatchJobTest;
+import dev.teamuts.payment.batch.job.AbstractBatchJobTest;
 import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.context.annotation.Import;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-@Import(HelloJobConfig.class)
+@SpringJUnitConfig(HelloJobConfig.class)
 public class HelloJobConfigTest extends AbstractBatchJobTest {
   @Test
   @Override
