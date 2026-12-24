@@ -135,7 +135,7 @@ class PaymentTransactionTest {
     assertThat(tx.getAmount()).isEqualTo(Money.of(BigDecimal.TEN, Currency.AUD));
     assertThat(tx.getSequenceType()).isEqualTo(PaySequenceType.PG_PAY);
     assertThat(tx.getExtPayTransactionId()).isEqualTo("pg");
-    assertThat(tx.getExtPayCompletedAt()).isEqualTo(time);
+    assertThat(tx.getPayCompletedAt()).isEqualTo(time);
     assertThat(tx.getExtResponseCode()).isEqualTo("response");
     assertThat(tx.getExtErrorCode()).isEqualTo("code");
     assertThat(tx.getExtErrorMessage()).isEqualTo("message");
@@ -223,7 +223,7 @@ class PaymentTransactionTest {
     assertThat(tx.getExtErrorMessage()).isNull();
     assertThat(tx.getDetailMessage()).isEqualTo("CONFIRM");
     assertThat(tx.getStatus()).isEqualTo(PaymentTransactionStatus.COMPLETED);
-    assertThat(tx.getExtPayCompletedAt()).isNotNull();
+    assertThat(tx.getPayCompletedAt()).isNotNull();
     assertThat(tx.notMarkedCompleted()).isFalse();
   }
 
@@ -241,7 +241,7 @@ class PaymentTransactionTest {
             "m".repeat(256),
             () -> "d".repeat(256)) {});
     assertThat(tx.getStatus()).isEqualTo(PaymentTransactionStatus.FAILED);
-    assertThat(tx.getExtPayCompletedAt()).isNull();
+    assertThat(tx.getPayCompletedAt()).isNull();
     assertThat(tx.getExtResponseCode()).isEqualTo("r".repeat(255));
     assertThat(tx.getExtErrorCode()).isEqualTo("c".repeat(255));
     assertThat(tx.getExtErrorMessage()).isEqualTo("m".repeat(255));

@@ -51,7 +51,7 @@ public class PointPayTransactionProcessor implements PayTransactionProcessor {
                   () ->
                       // resolvePgCompletedAt(defaultTime) >> user can pay only with points.
                       pointService.redeemPointsForPayment(
-                          tx, payment.resolvePgCompletedAt(AppTimeUtils.getNowTime())));
+                          tx, payment.resolvePayCompletedAt(AppTimeUtils.getNowTime())));
             });
   }
 }

@@ -29,7 +29,7 @@ public class PaymentTransactionConverter {
         entity.getExtResponseCode(),
         entity.getExtErrorCode(),
         entity.getExtErrorMessage(),
-        entity.getExtPayCompletedAt(),
+        entity.getPayCompletedAt(),
         entity.getPgReconciledAt(),
         entity.getDetailMessage(),
         entity.getStatus(),

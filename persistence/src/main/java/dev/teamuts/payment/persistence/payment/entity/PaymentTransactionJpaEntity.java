@@ -88,11 +88,11 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "ext_error_message")
   private String extErrorMessage;
 
-  @Column(name = "pg_reconciled_at")
-  private ZonedDateTime pgReconciledAt;
+  @Column(name = "pay_completed_at", comment = "app pay completed at")
+  private ZonedDateTime payCompletedAt;
 
-  @Column(name = "ext_pay_completed_at")
-  private ZonedDateTime extPayCompletedAt;
+  @Column(name = "pg_reconciled_at", comment = "external pg completed at for reconciliation")
+  private ZonedDateTime pgReconciledAt;
 
   @Column(name = "detail_message")
   private String detailMessage;
@@ -122,7 +122,7 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .extResponseCode(paymentTransaction.getExtResponseCode())
         .extErrorCode(paymentTransaction.getExtErrorCode())
         .extErrorMessage(paymentTransaction.getExtErrorMessage())
-        .extPayCompletedAt(paymentTransaction.getExtPayCompletedAt())
+        .payCompletedAt(paymentTransaction.getPayCompletedAt())
         .pgReconciledAt(paymentTransaction.getPgReconciledAt())
         .detailMessage(paymentTransaction.getDetailMessage())
         .status(paymentTransaction.getStatus())
@@ -139,7 +139,7 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
       String detailMessage,
       PaymentTransactionStatus status) {
     this.extPayTransactionId = extPayTransactionId;
-    this.extPayCompletedAt = extPayCompletedAt;
+    this.payCompletedAt = extPayCompletedAt;
     this.extResponseCode = extResponseCode;
     this.extErrorCode = extErrorCode;
     this.extErrorMessage = extErrorMessage;

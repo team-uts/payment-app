@@ -24,7 +24,7 @@ public class PaymentTransactionUpdateAdapter implements PaymentTransactionUpdate
 
     entity.updateExtTransactionInfo(
         transaction.getExtPayTransactionId(),
-        transaction.getExtPayCompletedAt(),
+        transaction.getPayCompletedAt(),
         transaction.getExtResponseCode(),
         transaction.getExtErrorCode(),
         transaction.getExtErrorMessage(),

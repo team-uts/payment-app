@@ -54,7 +54,7 @@ class OutboxEventTest {
     assertThat(payload.has("pg_provider")).isFalse();
     assertThat(payload.path("ext_pay_provider").asString())
         .isEqualTo(payment.getExtPayProvider().name());
-    assertThat(ZonedDateTime.parse(payload.path("pg_completed_at").asString()))
+    assertThat(ZonedDateTime.parse(payload.path("pay_completed_at").asString()))
         .isEqualTo(pgCompletedAt);
     assertThat(payload.has("transaction")).isFalse();
   }

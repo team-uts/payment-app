@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS `payment_transactions`
     ext_response_code       VARCHAR(255)        NULL     COMMENT 'external response code',
     ext_error_code          VARCHAR(255)        NULL     COMMENT 'external error code',
     ext_error_message       VARCHAR(255)        NULL     COMMENT 'external error message',
-    ext_pay_completed_at    DATETIME(6)         NULL     COMMENT 'external pay completed at',
+    pay_completed_at        DATETIME(6)         NULL     COMMENT 'app pay completed at',
     pg_reconciled_at        DATETIME(6)         NULL     COMMENT 'external pg completed at for reconciliation',
     detail_message          VARCHAR(255)        NULL     COMMENT 'detail message',
     status                  VARCHAR(32)         NOT NULL COMMENT 'payment status',

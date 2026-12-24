@@ -96,7 +96,7 @@ public class PaymentService {
 
     Payment payment = paymentReaderPort.retrieveByIdWithLock(transaction.getPaymentId());
 
-    payment.markPgCompletedAt(transaction.getExtPayCompletedAt());
+    payment.markPgCompletedAt(transaction.getPayCompletedAt());
 
     paymentUpdatePort.updatePgCompletedAt(payment);
   }

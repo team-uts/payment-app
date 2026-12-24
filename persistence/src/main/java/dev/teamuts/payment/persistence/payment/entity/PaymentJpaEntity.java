@@ -79,8 +79,8 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   @Column(name = "ext_pay_provider", nullable = false)
   private ExternalPayProviderType extPayProvider;
 
-  @Column(name = "ext_pay_completed_at")
-  private ZonedDateTime extPayCompletedAt;
+  @Column(name = "pay_completed_at", comment = "app pay completed at")
+  private ZonedDateTime payCompletedAt;
 
   @OneToMany(mappedBy = "payment", fetch = FetchType.LAZY)
   private List<PaymentTransactionJpaEntity> transactions;
@@ -102,7 +102,7 @@ public class PaymentJpaEntity extends BaseTimeEntity {
         .payMethodId(model.getPayMethodId())
         .payMethodType(model.getPayMethodType())
         .extPayProvider(model.getExtPayProvider())
-        .extPayCompletedAt(model.getExtPayCompletedAt())
+        .payCompletedAt(model.getPayCompletedAt())
         .build();
   }
 
@@ -124,6 +124,6 @@ public class PaymentJpaEntity extends BaseTimeEntity {
   }
 
   public void updatePgCompletedAt(ZonedDateTime pgCompletedAt) {
-    this.extPayCompletedAt = pgCompletedAt;
+    this.payCompletedAt = pgCompletedAt;
   }
 }

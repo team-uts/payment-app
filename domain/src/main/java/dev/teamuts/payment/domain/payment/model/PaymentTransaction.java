@@ -39,8 +39,8 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private String extResponseCode;
   private String extErrorCode;
   private String extErrorMessage;
-  private ZonedDateTime extPayCompletedAt;
-  private ZonedDateTime pgReconciledAt;
+  @Nullable private ZonedDateTime payCompletedAt;
+  @Nullable private ZonedDateTime pgReconciledAt;
   private String detailMessage;
   @Delegate private PaymentTransactionStatus status;
   private final PaySequenceType sequenceType;
@@ -67,8 +67,8 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       String extResponseCode,
       String extErrorCode,
       String extErrorMessage,
-      ZonedDateTime extPayCompletedAt,
-      ZonedDateTime pgReconciledAt,
+      @Nullable ZonedDateTime payCompletedAt,
+      @Nullable ZonedDateTime pgReconciledAt,
       String detailMessage,
       PaymentTransactionStatus status,
       PaySequenceType sequenceType) {
@@ -86,7 +86,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     this.extResponseCode = extResponseCode;
     this.extErrorCode = extErrorCode;
     this.extErrorMessage = extErrorMessage;
-    this.extPayCompletedAt = extPayCompletedAt;
+    this.payCompletedAt = payCompletedAt;
     this.pgReconciledAt = pgReconciledAt;
     this.detailMessage = detailMessage;
     this.status = status;
@@ -153,7 +153,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       String extResponseCode,
       String extErrorCode,
       String extErrorMessage,
-      ZonedDateTime extPayCompletedAt,
+      ZonedDateTime payCompletedAt,
       ZonedDateTime pgReconciledAt,
       String detailMessage,
       PaymentTransactionStatus status,
@@ -174,7 +174,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .extResponseCode(extResponseCode)
         .extErrorCode(extErrorCode)
         .extErrorMessage(extErrorMessage)
-        .extPayCompletedAt(extPayCompletedAt)
+        .payCompletedAt(payCompletedAt)
         .pgReconciledAt(pgReconciledAt)
         .detailMessage(detailMessage)
         .status(status)
@@ -196,7 +196,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
 
     // only when the transaction is completed
     if (isCompleted()) {
-      this.extPayCompletedAt = AppTimeUtils.getNowTime();
+      this.payCompletedAt = AppTimeUtils.getNowTime();
     }
   }
 
@@ -253,7 +253,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   }
 
   public boolean notMarkedCompleted() {
-    return isNotCompleted() || this.extPayCompletedAt == null;
+    return isNotCompleted() || this.payCompletedAt == null;
   }
 
   public void updateWithPayment(Payment payment) {
