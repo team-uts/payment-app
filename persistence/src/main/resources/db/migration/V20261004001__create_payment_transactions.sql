@@ -12,13 +12,14 @@ CREATE TABLE IF NOT EXISTS `payment_transactions`
     currency                CHAR(3)             NOT NULL COMMENT 'currency type (AUD)',
     ext_pay_provider        VARCHAR(32)         NOT NULL COMMENT 'external pay provider',
     ext_pay_transaction_id  VARCHAR(64)         NULL     COMMENT 'external pay transaction ID',
-    ext_pay_completed_at    DATETIME(6)         NULL     COMMENT 'external pay completed at',
     ext_response_code       VARCHAR(255)        NULL     COMMENT 'external response code',
     ext_error_code          VARCHAR(255)        NULL     COMMENT 'external error code',
     ext_error_message       VARCHAR(255)        NULL     COMMENT 'external error message',
+    ext_pay_completed_at    DATETIME(6)         NULL     COMMENT 'external pay completed at',
+    pg_reconciled_at        DATETIME(6)         NULL     COMMENT 'external pg completed at for reconciliation',
     detail_message          VARCHAR(255)        NULL     COMMENT 'detail message',
     status                  VARCHAR(32)         NOT NULL COMMENT 'payment status',
-    seq                     INT UNSIGNED        NOT NULL COMMENT 'payment transaction sequence',
+    seq_type                VARCHAR(32)         NOT NULL COMMENT 'payment transaction sequence',
     created_at              DATETIME(6)         NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at              DATETIME(6)         NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

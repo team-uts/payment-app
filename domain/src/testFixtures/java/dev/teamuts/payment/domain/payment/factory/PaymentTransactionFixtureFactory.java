@@ -45,8 +45,9 @@ public class PaymentTransactionFixtureFactory {
         null,
         null,
         null,
+        null,
         status,
-        sequenceType.getSeqNumber());
+        sequenceType);
   }
 
   public static PaymentTransaction createSingleRandom(

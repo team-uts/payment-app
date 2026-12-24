@@ -57,13 +57,14 @@ class PaymentTransactionTest {
         Currency.AUD,
         ExternalPayProviderType.STRIPE,
         pgId,
-        completedAt,
         "response",
         "code",
         "message",
+        completedAt,
+        completedAt,
         "detail",
         status,
-        1);
+        PaySequenceType.PG_PAY);
   }
 
   @Test
@@ -186,8 +187,9 @@ class PaymentTransactionTest {
             null,
             null,
             null,
+            null,
             status,
-            2);
+            PaySequenceType.POINT);
     boolean blocked = status != INIT && status != READY;
     assertThat(pg.cannotContinueProcessingPay()).isEqualTo(blocked);
     assertThat(point.cannotContinueProcessingPay()).isEqualTo(blocked);

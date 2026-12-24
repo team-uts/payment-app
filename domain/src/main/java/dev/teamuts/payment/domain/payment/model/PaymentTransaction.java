@@ -36,10 +36,11 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private Money amount;
   private ExternalPayProviderType extPayProvider;
   private String extPayTransactionId;
-  private ZonedDateTime extPayCompletedAt;
   private String extResponseCode;
   private String extErrorCode;
   private String extErrorMessage;
+  private ZonedDateTime extPayCompletedAt;
+  private ZonedDateTime pgReconciledAt;
   private String detailMessage;
   @Delegate private PaymentTransactionStatus status;
   private final PaySequenceType sequenceType;
@@ -63,10 +64,11 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Money amount,
       ExternalPayProviderType extPayProvider,
       String extPayTransactionId,
-      ZonedDateTime extPayCompletedAt,
       String extResponseCode,
       String extErrorCode,
       String extErrorMessage,
+      ZonedDateTime extPayCompletedAt,
+      ZonedDateTime pgReconciledAt,
       String detailMessage,
       PaymentTransactionStatus status,
       PaySequenceType sequenceType) {
@@ -81,10 +83,11 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     this.amount = amount;
     this.extPayProvider = extPayProvider;
     this.extPayTransactionId = extPayTransactionId;
-    this.extPayCompletedAt = extPayCompletedAt;
     this.extResponseCode = extResponseCode;
     this.extErrorCode = extErrorCode;
     this.extErrorMessage = extErrorMessage;
+    this.extPayCompletedAt = extPayCompletedAt;
+    this.pgReconciledAt = pgReconciledAt;
     this.detailMessage = detailMessage;
     this.status = status;
     this.sequenceType = sequenceType;
@@ -147,13 +150,14 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Currency currency,
       ExternalPayProviderType extPayProvider,
       String extPayTransactionId,
-      ZonedDateTime extPayCompletedAt,
       String extResponseCode,
       String extErrorCode,
       String extErrorMessage,
+      ZonedDateTime extPayCompletedAt,
+      ZonedDateTime pgReconciledAt,
       String detailMessage,
       PaymentTransactionStatus status,
-      Integer sequence) {
+      PaySequenceType sequenceType) {
     return PaymentTransaction.builder()
         .id(id)
         .sourceType(ModelSourceType.DATABASE)
@@ -167,13 +171,14 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .amount(Money.of(amount, currency))
         .extPayProvider(extPayProvider)
         .extPayTransactionId(extPayTransactionId)
-        .extPayCompletedAt(extPayCompletedAt)
         .extResponseCode(extResponseCode)
         .extErrorCode(extErrorCode)
         .extErrorMessage(extErrorMessage)
+        .extPayCompletedAt(extPayCompletedAt)
+        .pgReconciledAt(pgReconciledAt)
         .detailMessage(detailMessage)
         .status(status)
-        .sequenceType(PaySequenceType.of(sequence))
+        .sequenceType(sequenceType)
         .build();
   }
 

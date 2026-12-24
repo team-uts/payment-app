@@ -26,12 +26,13 @@ public class PaymentTransactionConverter {
         entity.getCurrency(),
         entity.getExtPayProvider(),
         entity.getExtPayTransactionId(),
-        entity.getExtPayCompletedAt(),
         entity.getExtResponseCode(),
         entity.getExtErrorCode(),
         entity.getExtErrorMessage(),
+        entity.getExtPayCompletedAt(),
+        entity.getPgReconciledAt(),
         entity.getDetailMessage(),
         entity.getStatus(),
-        entity.getSequence());
+        entity.getSequenceType());
   }
 }

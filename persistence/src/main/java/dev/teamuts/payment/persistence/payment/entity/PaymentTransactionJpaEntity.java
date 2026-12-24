@@ -3,6 +3,7 @@ package dev.teamuts.payment.persistence.payment.entity;
 import static dev.teamuts.shared.data.constant.DatabaseNaming.PREFIX_INDEX;
 
 import dev.teamuts.payment.domain.order.constant.AppServiceType;
+import dev.teamuts.payment.domain.payment.constant.PaySequenceType;
 import dev.teamuts.payment.domain.payment.constant.PaymentMethodType;
 import dev.teamuts.payment.domain.payment.constant.PaymentTransactionStatus;
 import dev.teamuts.payment.domain.payment.constant.PaymentType;
@@ -78,9 +79,6 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "ext_pay_transaction_id")
   private String extPayTransactionId;
 
-  @Column(name = "ext_pay_completed_at")
-  private ZonedDateTime extPayCompletedAt;
-
   @Column(name = "ext_response_code")
   private String extResponseCode;
 
@@ -90,6 +88,12 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "ext_error_message")
   private String extErrorMessage;
 
+  @Column(name = "pg_reconciled_at")
+  private ZonedDateTime pgReconciledAt;
+
+  @Column(name = "ext_pay_completed_at")
+  private ZonedDateTime extPayCompletedAt;
+
   @Column(name = "detail_message")
   private String detailMessage;
 
@@ -97,8 +101,9 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "status", nullable = false)
   private PaymentTransactionStatus status;
 
-  @Column(name = "seq", nullable = false)
-  private Integer sequence;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "seq_type", nullable = false)
+  private PaySequenceType sequenceType;
 
   public static PaymentTransactionJpaEntity newEntity(
       PaymentTransaction paymentTransaction, PaymentJpaEntity payment) {
@@ -114,13 +119,14 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .currency(paymentTransaction.getAmount().getCurrency())
         .extPayProvider(paymentTransaction.getExtPayProvider())
         .extPayTransactionId(paymentTransaction.getExtPayTransactionId())
-        .extPayCompletedAt(paymentTransaction.getExtPayCompletedAt())
         .extResponseCode(paymentTransaction.getExtResponseCode())
         .extErrorCode(paymentTransaction.getExtErrorCode())
         .extErrorMessage(paymentTransaction.getExtErrorMessage())
+        .extPayCompletedAt(paymentTransaction.getExtPayCompletedAt())
+        .pgReconciledAt(paymentTransaction.getPgReconciledAt())
         .detailMessage(paymentTransaction.getDetailMessage())
         .status(paymentTransaction.getStatus())
-        .sequence(paymentTransaction.getSequenceType().getSeqNumber())
+        .sequenceType(paymentTransaction.getSequenceType())
         .build();
   }
 
