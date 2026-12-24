@@ -29,6 +29,7 @@ dependencies {
   implementation(project(":domain"))
   implementation(project(":infra"))
   implementation(project(":persistence"))
+
   implementation(libs.spring.boot.starter.actuator)
   implementation(libs.spring.boot.starter.security)
 

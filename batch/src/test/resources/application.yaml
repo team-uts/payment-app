@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: payment-batch-test
+  profiles:
+    active: test
+    include: batch
+
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: always
