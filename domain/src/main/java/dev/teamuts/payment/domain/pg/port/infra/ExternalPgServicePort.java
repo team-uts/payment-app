@@ -18,8 +18,5 @@ public interface ExternalPgServicePort extends ProviderService<ExternalPayProvid
 
   ExtPgPaymentMethodDto retrievePgPaymentMethod(PgAccount pgAccount, String pgPaymentMethodId);
 
-  // Webhook
-  String getWebhookHeaderName();
-
   ExtPgWebhookEventDto parseWebhookEvent(PgRequestType requestType, String payload, String secret);
 }

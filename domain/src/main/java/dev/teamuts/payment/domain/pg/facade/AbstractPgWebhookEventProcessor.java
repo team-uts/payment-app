@@ -32,6 +32,7 @@ public abstract class AbstractPgWebhookEventProcessor implements ProviderService
       return SUCCESS;
     }
 
+    // for idempotency, skip processing the event if the webhook is already completed
     if (checkAlreadyProcessed(event)) {
       return SUCCESS;
     }

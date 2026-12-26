@@ -14,19 +14,20 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class PaymentMethodFacade {
+public class PaymentMethodProcessor {
   private final PaymentMethodService paymentMethodService;
   private final PaymentMethodDetailProcessorProvider pmDetailProcessorProvider;
 
   /**
-   * Registers a new PaymentMethod and new PaymentMethodDetail ({@link Card}, {@link BankAccount}
-   * ...) in the database based on {@link PaymentMethodType}.
+   * Processes the registration of a new PaymentMethod and new PaymentMethodDetail <br>
+   * ({@link Card}, {@link BankAccount} ...) in the database based on {@link PaymentMethodType}.
    *
    * @param extPgPaymentMethod PaymentMethod from PG with its detail information
    * @return PaymentMethod registered in the database with its corresponding Card or BankAccount...
    */
   @AppTransactional
-  public PaymentMethod registerPaymentMethodWithDetail(ExtPgPaymentMethodDto extPgPaymentMethod) {
+  public PaymentMethod processRegistrationWithDetail(ExtPgPaymentMethodDto extPgPaymentMethod) {
+
     PaymentMethod storedPaymentMethod =
         paymentMethodService.registerNewPaymentMethod(extPgPaymentMethod);
 

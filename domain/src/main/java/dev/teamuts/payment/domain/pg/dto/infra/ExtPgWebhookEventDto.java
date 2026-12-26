@@ -7,6 +7,7 @@ import dev.teamuts.payment.domain.pg.port.infra.spec.PgWebhookPayloadParsable;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 @Getter
 @Builder(access = AccessLevel.PRIVATE)
@@ -14,12 +15,13 @@ public class ExtPgWebhookEventDto {
   private ExternalPayProviderType extPayProvider;
   private PgRequestType requestType;
   private Long memberId;
-  private String pgRequestId;
-  private String pgProviderToken; // e.g., PaymentMethod ID in SetupIntent
+  private String originObjectId;
+  private String associatedObjectId; // e.g., PaymentMethod ID in SetupIntent
   private String pgOperationName;
   private String pgBaseOperationName;
   private String pgDetailedMessage;
   private PgWebhookEventStatus status;
+  @Nullable private Long paymentId; // Optional, only for payment-related events
 
   public static ExtPgWebhookEventDto of(
       ExternalPayProviderType extPayProvider,
@@ -29,8 +31,8 @@ public class ExtPgWebhookEventDto {
         .extPayProvider(extPayProvider)
         .requestType(requestType)
         .memberId(payload.getMemberId())
-        .pgRequestId(payload.getPgRequestId()) // e.g., SetupIntent, PaymentIntent ID
-        .pgProviderToken(payload.getPgProviderToken()) // e.g., Stripe PaymentMethod ID
+        .originObjectId(payload.getOriginObjectId()) // e.g., SetupIntent, PaymentIntent ID
+        .associatedObjectId(payload.getAssociatedObjectId()) // e.g., Stripe PaymentMethod ID
         .pgOperationName(payload.getPgOperationName())
         .pgBaseOperationName(payload.getPgBaseOperationName())
         .pgDetailedMessage(payload.getPgDetailedMessage()) // e.g., setup_intent.succeeded, ...
@@ -43,8 +45,8 @@ public class ExtPgWebhookEventDto {
   }
 
   public String getBaseInfoForLog() {
-    return "extPayProvider: %s / pgRequestId: %s / pgOperationName: %s / pgDetailedMessage: %s"
+    return "extPayProvider: %s / originObjectId: %s / pgOperationName: %s / pgDetailedMessage: %s"
         .formatted(
-            this.extPayProvider, this.pgRequestId, this.pgOperationName, this.pgDetailedMessage);
+            this.extPayProvider, this.originObjectId, this.pgOperationName, this.pgDetailedMessage);
   }
 }

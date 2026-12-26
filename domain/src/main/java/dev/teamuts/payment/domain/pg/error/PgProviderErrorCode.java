@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 public enum PgProviderErrorCode implements SystemErrorCode {
   WEBHOOK_VERIFICATION_FAILED("PGP-0001", HttpStatus.INTERNAL_SERVER_ERROR),
   WEBHOOK_PAYLOAD_PARSING_FAILED("PGP-0002", HttpStatus.INTERNAL_SERVER_ERROR),
+  WEBHOOK_PAYMENT_PROCESSING_FAILED("PGP-0003", HttpStatus.INTERNAL_SERVER_ERROR),
   ;
   private final String code;
   private final HttpStatus httpStatus;

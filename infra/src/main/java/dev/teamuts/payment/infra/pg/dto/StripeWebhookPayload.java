@@ -26,16 +26,6 @@ public class StripeWebhookPayload implements PgWebhookPayloadParsable {
   }
 
   @Override
-  public String getPgRequestId() {
-    return originObjectId;
-  }
-
-  @Override
-  public String getPgProviderToken() {
-    return associatedObjectId;
-  }
-
-  @Override
   public String getPgOperationName() {
     return eventType.getPgOperationName();
   }

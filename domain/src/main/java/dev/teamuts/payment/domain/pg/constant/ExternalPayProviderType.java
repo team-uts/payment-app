@@ -9,12 +9,13 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ExternalPayProviderType {
-  NONE("none"),
-  TEST("local-test"),
-  STRIPE("stripe"),
+  NONE("none", null),
+  TEST("local-test", null),
+  STRIPE("stripe", "Stripe-Signature"),
   ;
 
   private final String pgName;
+  private final String webhookHeader;
 
   private static final Map<String, ExternalPayProviderType> PG_NAME_MAP =
       Arrays.stream(ExternalPayProviderType.values())

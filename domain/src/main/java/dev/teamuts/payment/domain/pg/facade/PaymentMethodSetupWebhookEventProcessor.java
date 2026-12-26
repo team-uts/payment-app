@@ -1,6 +1,6 @@
 package dev.teamuts.payment.domain.pg.facade;
 
-import dev.teamuts.payment.domain.payment.facade.PaymentMethodFacade;
+import dev.teamuts.payment.domain.payment.facade.PaymentMethodProcessor;
 import dev.teamuts.payment.domain.payment.model.PaymentMethod;
 import dev.teamuts.payment.domain.payment.service.PaymentMethodService;
 import dev.teamuts.payment.domain.pg.constant.PgRequestType;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class PaymentMethodSetupWebhookEventProcessor extends AbstractPgWebhookEventProcessor {
   private final ExtPgServiceProvider pgServiceProvider;
-  private final PaymentMethodFacade paymentMethodFacade;
+  private final PaymentMethodProcessor paymentMethodProcessor;
   private final PaymentMethodService paymentMethodService;
   private final PgAccountService pgAccountService;
 
@@ -31,19 +31,19 @@ public class PaymentMethodSetupWebhookEventProcessor extends AbstractPgWebhookEv
   protected boolean checkAlreadyProcessed(ExtPgWebhookEventDto event) {
     // If the payment method is already registered, we can skip processing this event
     return paymentMethodService.isAlreadyPaymentMethodRegistered(
-        event.getMemberId(), event.getPgProviderToken(), event.getExtPayProvider());
+        event.getMemberId(), event.getAssociatedObjectId(), event.getExtPayProvider());
   }
 
   /**
    * Processes a payment method setup event.
    *
    * @param event Webhook Event from Payment Gateway. {@link
-   *     ExtPgWebhookEventDto#getPgProviderToken()} = pgPaymentMethodId from PG provider, which is
-   *     {@link PaymentMethod#getProviderToken()}.
+   *     ExtPgWebhookEventDto#getAssociatedObjectId()} = pgPaymentMethodId from PG provider, which
+   *     is {@link PaymentMethod#getProviderToken()}.
    */
   @Override
   protected void process(ExtPgWebhookEventDto event) {
-    String pgPaymentMethodId = event.getPgProviderToken();
+    String pgPaymentMethodId = event.getAssociatedObjectId();
 
     // Retrieve the PGAccount Information from DB using the memberId
     PgAccount pgAccount =
@@ -58,7 +58,7 @@ public class PaymentMethodSetupWebhookEventProcessor extends AbstractPgWebhookEv
 
     // Store new PaymentMethod
     PaymentMethod paymentMethod =
-        paymentMethodFacade.registerPaymentMethodWithDetail(extPgPaymentMethod);
+        paymentMethodProcessor.processRegistrationWithDetail(extPgPaymentMethod);
 
     log.info("PaymentMethod successfully stored: {}", paymentMethod.getId());
   }

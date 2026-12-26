@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class StripeWebhookEventMapperProvider
-    extends Provider<StripeWebhookEventType, StripeWebhookEventMapper> {
+    extends Provider<StripeWebhookEventType, StripeWebhookEventMapper<?>> {
 
-  protected StripeWebhookEventMapperProvider(List<StripeWebhookEventMapper> services) {
+  protected StripeWebhookEventMapperProvider(List<StripeWebhookEventMapper<?>> services) {
     super(services);
   }
 }

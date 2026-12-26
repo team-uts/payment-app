@@ -67,7 +67,7 @@ public class PgExternalRequest extends BaseIdentifiableModel<Long> {
   public static PgExternalRequest initWebhookEvent(ExtPgWebhookEventDto webhookEvent) {
     return PgExternalRequest.builder()
         .sourceType(ModelSourceType.LOGIC)
-        .pgRequestId(webhookEvent.getPgRequestId())
+        .pgRequestId(webhookEvent.getOriginObjectId())
         .memberId(webhookEvent.getMemberId())
         .pgProvider(webhookEvent.getExtPayProvider())
         .requestType(webhookEvent.getRequestType())

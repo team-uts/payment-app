@@ -13,13 +13,12 @@ public class PgExternalRequestFacade {
   private final PgExternalRequestService pgExternalRequestService;
 
   @AppTransactional
-  public PgExternalRequest getInitWebhookRequestOrCreateInitWebhookRequest(
-      ExtPgWebhookEventDto event) {
+  public PgExternalRequest getWebhookRequestOrCreateInitWebhookRequest(ExtPgWebhookEventDto event) {
     return pgExternalRequestService
         .getPgExternalRequestOrNull(
             event.getExtPayProvider(),
             event.getMemberId(),
-            event.getPgRequestId(),
+            event.getOriginObjectId(),
             event.getPgOperationName(),
             event.getPgDetailedMessage())
         .orElseGet(() -> pgExternalRequestService.createInitWebhookRequest(event));

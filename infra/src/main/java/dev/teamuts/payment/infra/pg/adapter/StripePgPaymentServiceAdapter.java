@@ -78,6 +78,12 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
                           .setEnabled(true)
                           .setAllowRedirects(AllowRedirects.NEVER)
                           .build())
+                  .putAllMetadata(
+                      // order is important
+                      operationType.generateMetadataMap(
+                          transaction.getMemberId(),
+                          transaction.getPaymentId(),
+                          transaction.getOrderId()))
                   .build();
 
           PaymentIntent paymentIntent = stripeClient.v1().paymentIntents().create(params);

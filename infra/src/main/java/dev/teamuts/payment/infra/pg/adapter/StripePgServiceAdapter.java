@@ -34,7 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class StripePgServiceAdapter implements ExternalPgServicePort {
   private static final ExternalPayProviderType PG_PROVIDER = ExternalPayProviderType.STRIPE;
-  private static final String WEBHOOK_HEADER_NAME = "Stripe-Signature";
 
   private final StripeClient stripeClient;
   private final StripeWebhookSecretManager webhookSecretManager;
@@ -62,7 +61,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
               CustomerCreateParams.builder()
                   .setEmail(email)
                   .setName(memberId.toString())
-                  .putMetadata(operationType.getMetadataKey(), memberId.toString())
+                  .putAllMetadata(operationType.generateMetadataMap(memberId))
                   .build();
 
           Customer customer = stripeClient.v1().customers().create(params);
@@ -97,11 +96,11 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
                       SetupIntentCreateParams.AutomaticPaymentMethods.builder()
                           .setEnabled(true)
                           .build())
-                  .putMetadata(operationType.getMetadataKey(), pgAccount.getMemberId().toString())
+                  .putAllMetadata(operationType.generateMetadataMap(pgAccount.getMemberId()))
                   .build();
 
           SetupIntent setupIntent = stripeClient.v1().setupIntents().create(params);
-          String userId = setupIntent.getMetadata().get(operationType.getMetadataKey());
+          String userId = setupIntent.getMetadata().get(operationType.getMetadataKeys().getFirst());
 
           return ExtPgPaymentMethodOperationDto.builder()
               .memberId(Long.parseLong(userId))
@@ -148,11 +147,6 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
         });
   }
 
-  @Override
-  public String getWebhookHeaderName() {
-    return WEBHOOK_HEADER_NAME;
-  }
-
   /**
    * Parses a webhook event from the Stripe API based on the {@link StripeWebhookEventType}.
    *
@@ -171,7 +165,7 @@ public class StripePgServiceAdapter implements ExternalPgServicePort {
 
       // convert to StripeWebhookPayload based on the StripeWebhookEventType
       StripeWebhookPayload stripePayload =
-          webhookEventMapperProvider.getInstance(eventType).convert(event);
+          webhookEventMapperProvider.getInstance(eventType).convert(event, eventType);
 
       return ExtPgWebhookEventDto.of(PG_PROVIDER, requestType, stripePayload);
     } catch (SignatureVerificationException e) {

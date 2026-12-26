@@ -5,9 +5,9 @@ import dev.teamuts.payment.domain.pg.constant.PgWebhookEventStatus;
 public interface PgWebhookPayloadParsable {
   Long getMemberId();
 
-  String getPgRequestId();
+  String getOriginObjectId();
 
-  String getPgProviderToken();
+  String getAssociatedObjectId();
 
   String getPgOperationName();
 
