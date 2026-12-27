@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS `payments`
 (
     id                      BIGINT UNSIGNED     NOT NULL AUTO_INCREMENT    PRIMARY  KEY,
     order_id                BIGINT UNSIGNED     NOT NULL COMMENT 'order ID',
+    ext_order_no            VARCHAR(64)         NOT NULL COMMENT 'external order number',
     member_id               BIGINT UNSIGNED     NOT NULL COMMENT 'member ID',
 
     service_type            VARCHAR(32)         NOT NULL COMMENT 'app service type',

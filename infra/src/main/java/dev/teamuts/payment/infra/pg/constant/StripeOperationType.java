@@ -17,7 +17,7 @@ public enum StripeOperationType implements ExtOperationType {
   CREATE_CUSTOMER(ACCOUNT, List.of("user_id"), false),
   CREATE_SETUP_INTENT(PAYMENT_METHOD_SETUP, List.of("user_id"), false),
   RETRIEVE_PAYMENT_METHOD(PAYMENT_METHOD, null, false),
-  CREATE_PAYMENT_INTENT(PAYMENT, List.of("user_id", "payment_id", "order_id"), false),
+  CREATE_PAYMENT_INTENT(PAYMENT, List.of("user_id", "payment_id", "ext_order_no"), false),
   CONFIRM_PAYMENT_INTENT(PAYMENT, null, false),
   RETRIEVE_PAYMENT_INTENT(PAYMENT, null, false),
   WEBHOOK_SETUP_INTENT(PAYMENT_METHOD_SETUP, List.of("user_id"), true),

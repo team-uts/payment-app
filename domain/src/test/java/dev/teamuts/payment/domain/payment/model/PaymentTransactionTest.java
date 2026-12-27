@@ -29,6 +29,7 @@ class PaymentTransactionTest {
     return Payment.fromDatabase(
         1L,
         2L,
+        "taxi-123",
         3L,
         AppServiceType.TAXI,
         PaymentType.TAXI_FARE,
@@ -49,6 +50,7 @@ class PaymentTransactionTest {
         3L,
         1L,
         2L,
+        "taxi-123",
         4L,
         PaymentMethodType.CARD,
         AppServiceType.TAXI,
@@ -174,6 +176,7 @@ class PaymentTransactionTest {
             3L,
             1L,
             2L,
+            "taxi-123",
             null,
             PaymentMethodType.POINT,
             AppServiceType.TAXI,
@@ -190,7 +193,9 @@ class PaymentTransactionTest {
             null,
             status,
             PaySequenceType.POINT);
+
     boolean blocked = status != INIT && status != READY;
+
     assertThat(pg.cannotContinueProcessingPay()).isEqualTo(blocked);
     assertThat(point.cannotContinueProcessingPay()).isEqualTo(blocked);
     assertThat(pg.canBeConfirmed()).isEqualTo(status == READY);

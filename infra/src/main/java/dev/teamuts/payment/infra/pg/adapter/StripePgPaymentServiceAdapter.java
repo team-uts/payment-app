@@ -83,7 +83,7 @@ public class StripePgPaymentServiceAdapter implements ExternalPgPaymentServicePo
                       operationType.generateMetadataMap(
                           transaction.getMemberId(),
                           transaction.getPaymentId(),
-                          transaction.getOrderId()))
+                          transaction.getExtOrderNum()))
                   .build();
 
           PaymentIntent paymentIntent = stripeClient.v1().paymentIntents().create(params);

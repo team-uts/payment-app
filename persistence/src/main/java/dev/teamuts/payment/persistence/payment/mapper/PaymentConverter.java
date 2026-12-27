@@ -17,6 +17,7 @@ public class PaymentConverter {
     return Payment.fromDatabase(
         entity.getId(),
         entity.getOrderId(),
+        entity.getExtOrderNum(),
         entity.getMemberId(),
         entity.getServiceType(),
         entity.getPaymentType(),
@@ -35,6 +36,7 @@ public class PaymentConverter {
     return Payment.fromDatabaseWithAllAssociations(
         entity.getId(),
         entity.getOrderId(),
+        entity.getExtOrderNum(),
         entity.getMemberId(),
         entity.getServiceType(),
         entity.getPaymentType(),

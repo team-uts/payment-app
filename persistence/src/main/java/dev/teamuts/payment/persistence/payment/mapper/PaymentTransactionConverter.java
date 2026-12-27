@@ -18,6 +18,7 @@ public class PaymentTransactionConverter {
         entity.getMemberId(),
         entity.getPayment().getId(),
         entity.getOrderId(),
+        entity.getExtOrderNum(),
         entity.getPayMethodId(),
         entity.getPayMethodType(),
         entity.getServiceType(),

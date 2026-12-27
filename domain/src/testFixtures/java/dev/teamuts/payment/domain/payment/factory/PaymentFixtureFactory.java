@@ -35,6 +35,7 @@ public class PaymentFixtureFactory {
     return Payment.fromDatabase(
         paymentId,
         orderId,
+        "taxi-123",
         memberId,
         AppServiceType.TAXI,
         PaymentType.TAXI_FARE,

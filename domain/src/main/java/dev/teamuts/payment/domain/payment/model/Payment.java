@@ -30,6 +30,7 @@ import org.springframework.util.Assert;
 @Getter
 public class Payment extends BaseIdentifiableModel<Long> {
   private final Long orderId;
+  private final String extOrderNum;
   private final Long memberId;
   private final AppServiceType serviceType;
   private final PaymentType paymentType;
@@ -55,6 +56,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       @Builder.ObtainVia(method = "getId") Long id,
       @Builder.ObtainVia(method = "getSourceType") ModelSourceType sourceType,
       Long orderId,
+      String extOrderNum,
       Long memberId,
       AppServiceType serviceType,
       PaymentType paymentType,
@@ -68,6 +70,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
       PaymentTransactions transactions) {
     super(id, sourceType);
     this.orderId = orderId;
+    this.extOrderNum = extOrderNum;
     this.memberId = memberId;
     this.serviceType = serviceType;
     this.paymentType = paymentType;
@@ -94,6 +97,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
     return Payment.builder()
         .sourceType(ModelSourceType.LOGIC)
         .orderId(order.getId())
+        .extOrderNum(order.getExtOrderNum())
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
         .paymentType(paymentRequest.getPaymentType())
@@ -119,6 +123,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
     return Payment.builder()
         .sourceType(ModelSourceType.LOGIC)
         .orderId(order.getId())
+        .extOrderNum(order.getExtOrderNum())
         .memberId(order.getMemberId())
         .serviceType(order.getServiceType())
         .paymentType(paymentRequest.getPaymentType())
@@ -134,6 +139,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
   public static Payment fromDatabase(
       Long id,
       Long orderId,
+      String extOrderNum,
       Long memberId,
       AppServiceType serviceType,
       PaymentType paymentType,
@@ -149,6 +155,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .id(id)
         .sourceType(ModelSourceType.DATABASE)
         .orderId(orderId)
+        .extOrderNum(extOrderNum)
         .memberId(memberId)
         .serviceType(serviceType)
         .paymentType(paymentType)
@@ -164,6 +171,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
   public static Payment fromDatabaseWithAllAssociations(
       Long id,
       Long orderId,
+      String extOrderNum,
       Long memberId,
       AppServiceType serviceType,
       PaymentType paymentType,
@@ -181,6 +189,7 @@ public class Payment extends BaseIdentifiableModel<Long> {
         .id(id)
         .sourceType(ModelSourceType.DATABASE)
         .orderId(orderId)
+        .extOrderNum(extOrderNum)
         .memberId(memberId)
         .serviceType(serviceType)
         .paymentType(paymentType)

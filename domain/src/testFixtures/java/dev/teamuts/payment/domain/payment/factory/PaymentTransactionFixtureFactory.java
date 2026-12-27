@@ -32,6 +32,7 @@ public class PaymentTransactionFixtureFactory {
         memberId,
         paymentId,
         orderId,
+        "taxi-123",
         ThreadLocalRandom.current().nextLong(1L, 10_000L),
         methodType,
         serviceType,

@@ -29,6 +29,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
   private final Long memberId;
   private final Long paymentId;
   private final Long orderId;
+  private final String extOrderNum;
   @Nullable private Long payMethodId;
   private PaymentMethodType payMethodType;
   private final AppServiceType serviceType;
@@ -57,6 +58,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Long memberId,
       Long paymentId,
       Long orderId,
+      String extOrderNum,
       @Nullable Long payMethodId,
       PaymentMethodType payMethodType,
       AppServiceType serviceType,
@@ -76,6 +78,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
     this.memberId = memberId;
     this.paymentId = paymentId;
     this.orderId = orderId;
+    this.extOrderNum = extOrderNum;
     this.payMethodId = payMethodId;
     this.payMethodType = payMethodType;
     this.serviceType = serviceType;
@@ -104,6 +107,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .memberId(payment.getMemberId())
         .paymentId(payment.getId())
         .orderId(payment.getOrderId())
+        .extOrderNum(payment.getExtOrderNum())
         .payMethodId(payment.getPayMethodId())
         .payMethodType(payment.getPayMethodType())
         .serviceType(payment.getServiceType())
@@ -126,6 +130,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .memberId(payment.getMemberId())
         .paymentId(payment.getId())
         .orderId(payment.getOrderId())
+        .extOrderNum(payment.getExtOrderNum())
         .payMethodId(null) // POINT > payMethodId = null
         .payMethodType(PaymentMethodType.POINT)
         .serviceType(payment.getServiceType())
@@ -142,6 +147,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
       Long memberId,
       Long paymentId,
       Long orderId,
+      String extOrderNum,
       Long payMethodId,
       PaymentMethodType payMethodType,
       AppServiceType serviceType,
@@ -164,6 +170,7 @@ public class PaymentTransaction extends BaseIdentifiableModel<Long> {
         .memberId(memberId)
         .paymentId(paymentId)
         .orderId(orderId)
+        .extOrderNum(extOrderNum)
         .payMethodId(payMethodId)
         .payMethodType(payMethodType)
         .serviceType(serviceType)

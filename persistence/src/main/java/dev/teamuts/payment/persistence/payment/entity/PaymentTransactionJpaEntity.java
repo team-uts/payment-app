@@ -50,6 +50,13 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
   @Column(name = "order_id", nullable = false)
   private Long orderId;
 
+  @Column(
+      name = "ext_order_no",
+      nullable = false,
+      updatable = false,
+      comment = "external order number")
+  private String extOrderNum;
+
   @Column(name = "payment_method_id")
   private Long payMethodId;
 
@@ -111,6 +118,7 @@ public class PaymentTransactionJpaEntity extends BaseTimeEntity {
         .memberId(paymentTransaction.getMemberId())
         .payment(payment)
         .orderId(paymentTransaction.getOrderId())
+        .extOrderNum(paymentTransaction.getExtOrderNum())
         .payMethodId(paymentTransaction.getPayMethodId())
         .payMethodType(paymentTransaction.getPayMethodType())
         .serviceType(paymentTransaction.getServiceType())
